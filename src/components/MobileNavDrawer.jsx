@@ -1,34 +1,18 @@
 import { useEffect, useImperativeHandle, useRef } from 'react';
 import CuriexLogo from './CuriexLogo.jsx';
 import { closeTopLayer } from '../utils/topLayerAnimation.js';
+import { CURIEX } from '../content/curiex.js';
 
-const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const content = CURIEX;
 
-const SECTION_LINKS = [
-  { href: '#about', label: 'Overview' },
-  { href: '#pillars', label: 'Temple Pillars' },
-  { href: '#schedule', label: 'Agora Itinerary' },
-  { href: '#buildathon', label: 'Aegis Trial' },
-  { href: '#tracks', label: 'Four Arenas' },
-  { href: '#faq', label: 'Scrolls of Inquiry' },
-];
-
-const EXTERNAL_LINKS = [
-  { href: 'https://www.ieeespskc.in/', label: 'IEEE SPS Kerala Chapter' },
-  {
-    href: 'https://signalprocessingsociety.org/community-involvement/women-signal-processing',
-    label: 'WISP Global Initiative',
-  },
-  { href: 'https://www.ieee.org/', label: 'IEEE.org' },
-  { href: 'https://ieeekerala.org/', label: 'IEEE Kerala Section' },
-];
-
-const SPS_LOGO_ONLINE = 'https://www.ieeespskc.in/img/logo/sps%20kc%20png.png';
-
-/**
- * Native top-layer modal drawer for mobile navigation.
- */
-export default function MobileNavDrawer({ ref, onOpenRegister, onOpenChange }) {
+export default function MobileNavDrawer({
+  ref,
+  onOpenChange,
+  links = content.navigation.tabs,
+  externalLinks = content.navigation.externalLinks,
+  registrationUrl = content.registration.url,
+  registrationIsOpen = false,
+}) {
   const drawerRef = useRef(null);
 
   useImperativeHandle(ref, () => ({
@@ -44,31 +28,26 @@ export default function MobileNavDrawer({ ref, onOpenRegister, onOpenChange }) {
 
   useEffect(() => {
     const dialog = drawerRef.current;
-    if (!dialog) return;
+    if (!dialog) return undefined;
 
     const handleClose = () => {
       dialog.returnValue = '';
       dialog.removeAttribute('data-closing');
       onOpenChange?.(false);
     };
-
     const handleCancel = (event) => {
       if (event.cancelable) {
         event.preventDefault();
         closeTopLayer(dialog);
       }
     };
-
     const handleClick = (event) => {
-      if (event.target === dialog) {
-        closeTopLayer(dialog);
-      }
+      if (event.target === dialog) closeTopLayer(dialog);
     };
 
     dialog.addEventListener('close', handleClose);
     dialog.addEventListener('cancel', handleCancel);
     dialog.addEventListener('click', handleClick);
-
     return () => {
       dialog.removeEventListener('close', handleClose);
       dialog.removeEventListener('cancel', handleCancel);
@@ -76,51 +55,40 @@ export default function MobileNavDrawer({ ref, onOpenRegister, onOpenChange }) {
     };
   }, [onOpenChange]);
 
-  const handleLinkClick = () => {
-    closeTopLayer(drawerRef.current);
-  };
-
-  const handleRegisterClick = async () => {
-    await closeTopLayer(drawerRef.current);
-    onOpenRegister?.();
-  };
+  const handleLinkClick = () => closeTopLayer(drawerRef.current);
+  const registrationLabel = registrationIsOpen
+    ? content.labels.register
+    : registrationUrl
+      ? content.labels.registrationOpens
+      : content.labels.registrationFallback;
+  const communityUrl = content.community.url || content.community.whatsapp || content.community.discord || content.community.instagram || content.community.linkedin || content.community.website;
 
   return (
-    <dialog
-      ref={drawerRef}
-      id="mobile-nav-drawer"
-      className="mobile-drawer"
-      aria-label="Navigation menu"
-    >
+    <dialog ref={drawerRef} id="mobile-nav-drawer" className="mobile-drawer" aria-label={content.accessibility.mobileNav}>
       <div className="mobile-drawer__panel">
         <div className="mobile-drawer__header">
-          <a href="#hero" className="brand-link" aria-label="CURIEX Home" onClick={handleLinkClick}>
-            <CuriexLogo variant="nav" />
+          <a href="#hero" className="brand-link" aria-label={content.footer.homeLabel} onClick={handleLinkClick}>
+            <CuriexLogo variant="nav" ariaLabel={content.event.name} />
           </a>
           <button
             type="button"
             className="dialog-close"
-            aria-label="Close navigation menu"
+            aria-label={content.accessibility.closeMenu}
             autoFocus
             onClick={() => closeTopLayer(drawerRef.current)}
           >
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path
-                d="M3 3L13 13M13 3L3 13"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinecap="round"
-              />
+              <path d="M3 3L13 13M13 3L3 13" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
           </button>
         </div>
 
-        <nav className="mobile-drawer__nav" aria-label="Mobile navigation">
+        <nav className="mobile-drawer__nav" aria-label={content.accessibility.sectionLabel}>
           <ul className="mobile-drawer__list">
-            {SECTION_LINKS.map((item, idx) => (
-              <li key={item.href} style={{ '--item-idx': idx }}>
-                <a href={item.href} onClick={handleLinkClick}>
-                  <span className="mobile-drawer__idx">{ROMAN_NUMERALS[idx] || String(idx + 1)}</span>
+            {links.map((item, index) => (
+              <li key={item.id} style={{ '--item-idx': index }}>
+                <a href={`#${item.id}`} onClick={handleLinkClick}>
+                  <span className="mobile-drawer__idx">{content.navigation.indexSymbols[index]}</span>
                   <span>{item.label}</span>
                 </a>
               </li>
@@ -128,20 +96,14 @@ export default function MobileNavDrawer({ ref, onOpenRegister, onOpenChange }) {
           </ul>
 
           <div className="mobile-drawer__external">
-            <p className="mobile-drawer__sublabel">Official Portals</p>
+            <p className="mobile-drawer__sublabel">{content.navigation.externalLinksLabel}</p>
             <ul className="mobile-drawer__ext-list">
-              {EXTERNAL_LINKS.map((item) => (
+              {externalLinks.map((item) => (
                 <li key={item.href}>
-                  <a href={item.href} target="_blank" rel="noopener noreferrer">
+                  <a href={item.href} target="_blank" rel="noopener noreferrer" onClick={handleLinkClick}>
                     <span>{item.label}</span>
                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                      <path
-                        d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5"
-                        stroke="currentColor"
-                        strokeWidth="1.3"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
+                      <path d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </a>
                 </li>
@@ -151,33 +113,25 @@ export default function MobileNavDrawer({ ref, onOpenRegister, onOpenChange }) {
         </nav>
 
         <div className="mobile-drawer__footer">
-          <button type="button" className="btn btn--primary mobile-drawer__cta" onClick={handleRegisterClick}>
-            Register for Curie X
-          </button>
+          {registrationIsOpen && registrationUrl ? (
+            <a className="btn btn--primary mobile-drawer__cta" href={registrationUrl}>{registrationLabel}</a>
+          ) : (
+            <button type="button" className="btn btn--primary mobile-drawer__cta" disabled>{registrationLabel}</button>
+          )}
+          {communityUrl && <a className="btn btn--secondary" href={communityUrl}>{content.labels.joinCommunity}</a>}
           <div className="mobile-drawer__logos">
-            <a href="https://www.ieeespskc.in/" target="_blank" rel="noopener noreferrer" aria-label="IEEE SPS Kerala Chapter">
+            <a href={externalLinks[0].href} target="_blank" rel="noopener noreferrer" aria-label={content.footer.chapterAlt}>
               <img
-                src={SPS_LOGO_ONLINE}
-                alt="IEEE Signal Processing Society Kerala Chapter"
+                src={content.assets.spsLogoOnline}
+                alt={content.footer.chapterAlt}
                 width="100"
                 height="68"
-                onError={(e) => {
-                  e.currentTarget.src = '/assets/logos/ieee-sps-kerala.png';
-                }}
+                loading="lazy"
+                onError={(event) => { event.currentTarget.src = content.assets.spsLogoFallback; }}
               />
             </a>
-            <a
-              href="https://signalprocessingsociety.org/community-involvement/women-signal-processing"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="IEEE SPS Kerala Chapter WISP — Women in Signal Processing"
-            >
-              <img
-                src="/assets/logos/wisp-kerala.png"
-                alt="IEEE SPS Kerala Chapter WISP — Women in Signal Processing"
-                width="96"
-                height="45"
-              />
+            <a href={externalLinks[1].href} target="_blank" rel="noopener noreferrer" aria-label={content.footer.wispAlt}>
+              <img src={content.assets.wispLogo} alt={content.footer.wispAlt} width="96" height="45" loading="lazy" />
             </a>
           </div>
         </div>
