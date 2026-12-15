@@ -166,6 +166,18 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <div className="site-fixed-backdrop" aria-hidden="true">
+        <img
+          src="/assets/minerva-hero-bg.jpg"
+          alt=""
+          className="hero-statue-img"
+          width="1200"
+          height="900"
+          fetchPriority="high"
+        />
+        <div className="hero-vignette"></div>
+      </div>
+
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
@@ -281,18 +293,6 @@ export default function App() {
             <line x1="1230" y1="0" x2="1230" y2="900" stroke="#65162B" strokeWidth="0.75" opacity="0.3" />
           </svg>
 
-          <div className="hero-statue-layer" aria-hidden="true">
-            <img
-              src="/assets/minerva-hero-bg.jpg"
-              alt=""
-              className="hero-statue-img"
-              width="1200"
-              height="900"
-              fetchPriority="high"
-            />
-            <div className="hero-vignette"></div>
-          </div>
-
           <div className="container hero-content">
             <div className="hero-wordmark-wrap hero-stagger" style={{ '--stagger': 1 }}>
               <svg className="orbital-rings" viewBox="0 0 820 340" aria-hidden="true">
@@ -343,12 +343,6 @@ export default function App() {
                 <span className="hero-display__line"><em>commands the signal.</em></span>
               </h1>
             </div>
-
-            <div className="hero-divider hero-stagger" style={{ '--stagger': 3 }} aria-hidden="true"></div>
-
-            <p className="hero-tagline hero-stagger" style={{ '--stagger': 3 }}>
-              UNDER THE AEGIS OF MINERVA • BORN FROM WISDOM. BUILT FOR WHAT’S NEXT.
-            </p>
 
             {/* SUBTLE EDITORIAL VENUE & DATE LINE */}
             <div className="hero-event-banner hero-stagger" style={{ '--stagger': 3 }} aria-label="Event date and venue">
