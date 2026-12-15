@@ -4404,3 +4404,106 @@ dialog.mobile-drawer[open]:where(:not([data-closing]))::backdrop {
   line-height: 1.5;
   color: var(--dusty-rose-ivory);
 }
+
+/* ==========================================================================
+   Prizes, Rules & Organiser Contact Section
+   ========================================================================== */
+.rules-contact-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 860px) {
+  .rules-contact-grid {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+
+.rc-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: clamp(1.4rem, 2.8vw, 2rem);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  border-block-start: 2px solid var(--antique-gold);
+}
+
+.rc-card--contact {
+  background: linear-gradient(155deg, rgba(61, 16, 30, 0.45), rgba(14, 9, 12, 0.96));
+  border-color: rgba(184, 138, 59, 0.42);
+}
+
+.rc-card__kicker {
+  margin: 0 0 0.35rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--antique-gold);
+}
+
+.rc-card h3 {
+  margin: 0 0 0.55rem;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.95rem);
+  line-height: 1.06;
+  color: var(--warm-pearl);
+}
+
+.rc-card__note {
+  margin: 0 0 0.75rem;
+  font-size: 0.84rem;
+  color: var(--dusty-rose-ivory);
+}
+
+.rc-card__divider {
+  block-size: 1px;
+  background: linear-gradient(90deg, rgba(184, 138, 59, 0.4), transparent);
+}
+
+.rc-rules-list {
+  margin: 0;
+  padding-inline-start: 1.15rem;
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--warm-pearl);
+}
+
+.rc-rules-list li::marker {
+  color: var(--antique-gold);
+}
+
+.rc-contact-dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.9rem 1.25rem;
+  margin: 0.25rem 0 0.5rem;
+  padding-block: 1rem;
+  border-block: 1px solid rgba(179, 146, 141, 0.16);
+}
+
+.rc-contact-dl dt {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dusty-rose-ivory);
+}
+
+.rc-contact-dl dd {
+  margin: 0.2rem 0 0;
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--warm-pearl);
+}
+
+.rc-card__actions {
+  margin-block-start: auto;
+  padding-block-start: 0.4rem;
+}

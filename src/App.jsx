@@ -4,6 +4,7 @@ import EntityLogo from './components/EntityLogo.jsx';
 import HorizontalTimeline from './components/HorizontalTimeline.jsx';
 import SpeakersSection from './components/SpeakersSection.jsx';
 import SponsorsSection from './components/SponsorsSection.jsx';
+import RulesAndContactSection from './components/RulesAndContactSection.jsx';
 import LabyrinthSection from './components/labyrinth/LabyrinthSection.jsx';
 import RegisterModal from './components/RegisterModal.jsx';
 import MobileNavDrawer from './components/MobileNavDrawer.jsx';
@@ -512,7 +513,7 @@ export default function App() {
                     </div>
                     <div className="metric-item">
                       <dt>The Trial</dt>
-                      <dd>XII-Hr Buildathon</dd>
+                      <dd>24-Hr Buildathon</dd>
                     </div>
                   </dl>
                 </div>
@@ -729,7 +730,7 @@ export default function App() {
                     <p className="eyebrow eyebrow--gold">V / THE AEGIS TRIAL — CULMINATING BUILDATHON</p>
                     <span className="sprint-status-badge">
                       <span className="live-beacon" aria-hidden="true"></span>
-                      <span>XII-HOUR PROTOTYPE SPRINT</span>
+                      <span>24-HOUR WOMEN-ONLY BUILDATHON</span>
                     </span>
                   </div>
                   <h2 id="buildathon-heading" className="section-title">
@@ -907,6 +908,9 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        {/* PRIZES, RULES & ORGANISER CONTACT */}
+        <RulesAndContactSection />
       </main>
 
       <footer className="site-footer">
@@ -974,6 +978,7 @@ export default function App() {
                   </a>
                 </li>
                 <li><a href="https://dub.sh/Denoised" target="_blank" rel="noopener noreferrer">Denoised Newsletter</a></li>
+                <li><a href="mailto:curiexwisp@gmail.com">curiexwisp@gmail.com</a></li>
                 <li><a href="mailto:ieeespskerala@gmail.com">ieeespskerala@gmail.com</a></li>
               </ul>
             </div>

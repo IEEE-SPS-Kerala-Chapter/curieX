@@ -4,7 +4,7 @@ import { useId } from 'react';
  * Reusable CURIΣX SVG wordmark featuring the Antique Gold Queen chess piece as "I".
  * Uses useId() so multiple instances on the page have unique SVG gradient IDs.
  */
-export default function CuriexLogo({ variant = 'hero' }) {
+export default function CuriexLogo({ variant = 'hero', ariaLabel = 'CURIEX' }) {
   const uid = useId();
   const pearlGradId = `${uid}-pearl`;
   const goldGradId = `${uid}-gold`;
@@ -17,7 +17,7 @@ export default function CuriexLogo({ variant = 'hero' }) {
       width={isHero ? 460 : 144}
       height={isHero ? 104 : 32}
       role="img"
-      aria-label="CURIEX"
+      aria-label={ariaLabel}
     >
       <defs>
         <linearGradient id={pearlGradId} x1="0%" y1="0%" x2="100%" y2="100%">

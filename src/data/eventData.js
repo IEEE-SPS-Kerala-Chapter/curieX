@@ -1,16 +1,25 @@
+import { CONTACT, CURIEX } from '../content/curiex.js';
+
 export const SPS_LOGO_ONLINE = 'https://www.ieeespskc.in/img/logo/sps%20kc%20png.png';
 
 /**
  * Highlighted event date & venue shown prominently in the Hero section.
- * Update `dateValue` and `venueValue` here once final dates are announced.
+ * Pulls tentative dates from `src/content/curiex.js` (origin/main organiser config).
  */
 export const EVENT_DETAILS = {
   dateLabel: 'Event Dates',
-  dateValue: 'Dates TBA · 2-Day Flagship',
+  dateValue: CURIEX.event.dateRange,
+  registrationNote: CURIEX.registration.opensLabel,
   venueLabel: 'Venue',
-  venueValue: 'RIT Kottayam, Kerala',
+  venueValue: 'RIT Kottayam, Kerala (TBA)',
   venueSub: 'Rajiv Gandhi Institute of Technology',
 };
+
+export const EVENT_CONTACT = CONTACT;
+export const EVENT_RULES = CURIEX.rules;
+export const EVENT_RULES_NOTE = CURIEX.rulesPlaceholder;
+export const EVENT_PRIZES = CURIEX.prizes;
+export const EVENT_REGISTRATION = CURIEX.registration;
 
 /**
  * Four core entities showcased in the About section with dedicated logos.
@@ -149,95 +158,50 @@ export const WOMEN_TRACKS = [
   },
 ];
 
+function inferSessionFormat(title) {
+  const lower = title.toLowerCase();
+  if (lower.includes('agentic') || lower.includes('workshop')) return 'Agentic Workshop';
+  if (lower.includes('mentor')) return 'Mentoring Circle';
+  if (lower.includes('buildathon')) return '24-Hr Buildathon';
+  if (lower.includes('presentation')) return 'Jury Demos';
+  if (lower.includes('award') || lower.includes('closing')) return 'Valedictory';
+  if (lower.includes('inauguration') || lower.includes('registration')) return 'Ceremony';
+  if (lower.includes('lunch') || lower.includes('tea') || lower.includes('breakfast') || lower.includes('dinner')) return 'Refreshments';
+  if (lower.includes('game') || lower.includes('icebreaking')) return 'Interactive';
+  if (lower.includes('team formation')) return 'Matchmaking';
+  return 'Session';
+}
+
 /**
- * Chronological two-day schedule formatted for the horizontal timeline UI.
+ * Chronological two-day schedule sourced from `src/content/curiex.js` (origin/main)
+ * and formatted for the auto-scrolling horizontal timeline UI.
  */
 export const SCHEDULE_DAYS = {
   day1: {
     id: 'day1',
     label: 'DAY I · THE LYCEUM',
-    sub: 'Keynotes, Panel Discussions & Agentic Workshop',
-    dateBadge: 'Day 01 · Learn & Align',
-    items: [
-      {
-        step: '01',
-        time: '09:00 AM',
-        format: 'Opening Keynote',
-        title: 'Invocation & WISP Inaugural Address',
-        desc: 'Welcome address by IEEE SPS Kerala Chapter, WISP leadership, and IEEE SPS SBC RIT—unveiling the vision of CurieX and women-led signal engineering.',
-      },
-      {
-        step: '02',
-        time: '10:15 AM',
-        format: 'Talk Session',
-        title: 'Signal Intelligence & Real-World Women’s Innovation',
-        desc: 'Flagship technical talk exploring how modern DSP, multimodal sensing, and edge intelligence solve high-impact societal challenges.',
-      },
-      {
-        step: '03',
-        time: '11:45 AM',
-        format: 'Panel Discussion',
-        title: 'Voices of the Agora: Women Leading Deep-Tech',
-        desc: 'Candid panel dialogue with industry architects, academic researchers, and WISP pioneers on breaking ceilings, research fellowships, and engineering leadership.',
-      },
-      {
-        step: '04',
-        time: '01:45 PM',
-        format: 'Agentic Workshop',
-        title: 'Hands-On Agentic AI & Signal Pipelines Lab',
-        desc: 'Guided workshop crafting autonomous AI agents integrated with real-time audio, biomedical, and sensor signal processing workflows.',
-      },
-      {
-        step: '05',
-        time: '04:15 PM',
-        format: 'Buildathon Prep',
-        title: '5-Track Problem Reveal & Alliance Matchmaking',
-        desc: 'Official briefing on the five women-centered Buildathon tracks, team formation for solo participants, and initial mentor pairing.',
-      },
-    ],
+    sub: CURIEX.schedule.days[0].date,
+    dateBadge: 'Sat · 9 Jan 2027 (IST)',
+    items: CURIEX.schedule.days[0].sessions.map((s, idx) => ({
+      step: String(idx + 1).padStart(2, '0'),
+      time: s.time,
+      format: inferSessionFormat(s.title),
+      title: s.title,
+      desc: s.description,
+    })),
   },
   day2: {
     id: 'day2',
     label: 'DAY II · THE ARENA',
-    sub: 'Women-Centered Buildathon & Jury Finals',
-    dateBadge: 'Day 02 · Forge & Present',
-    items: [
-      {
-        step: '01',
-        time: '08:30 AM',
-        format: 'Buildathon Kickoff',
-        title: 'Sprint Launch & Solution Architecture',
-        desc: 'Teams of 3–4 women lock in their women-focused problem statement, validate datasets or sensor rigs, and sketch system architectures.',
-      },
-      {
-        step: '02',
-        time: '11:00 AM',
-        format: 'Mentoring Round I',
-        title: 'Oracle Checkpoint: Signal & Agent Design Review',
-        desc: 'Dedicated one-on-one mentoring with IEEE SPS researchers and industry mentors to sharpen DSP pipelines, UX empathy, and feasibility.',
-      },
-      {
-        step: '03',
-        time: '01:30 PM',
-        format: 'Mentoring Round II',
-        title: 'Prototype Stress-Test & Pitch Coaching',
-        desc: 'Hands-on debugging sprint and live dry runs verifying edge latency, signal plots, and clear impact storytelling.',
-      },
-      {
-        step: '04',
-        time: '03:15 PM',
-        format: 'Jury Finals',
-        title: 'Live Prototype Demos & Jury Tribunal',
-        desc: 'Teams demonstrate working software/hardware prototypes across the five tracks before the IEEE SPS academic and industry jury.',
-      },
-      {
-        step: '05',
-        time: '05:15 PM',
-        format: 'Valedictory',
-        title: 'Laurel of Minerva Awards & Closing Ceremony',
-        desc: 'Recognition of winning teams, special track honors, mentor felicitations, and closing reflections from WISP Kerala & SBC RIT.',
-      },
-    ],
+    sub: CURIEX.schedule.days[1].date,
+    dateBadge: 'Sun · 10 Jan 2027 (IST)',
+    items: CURIEX.schedule.days[1].sessions.map((s, idx) => ({
+      step: String(idx + 1).padStart(2, '0'),
+      time: s.time,
+      format: inferSessionFormat(s.title),
+      title: s.title,
+      desc: s.description,
+    })),
   },
 };
 
@@ -254,27 +218,27 @@ export const SPEAKER_CATEGORIES = [
  */
 export const SPEAKERS_LIST = [
   {
-    id: 'spk-keynote-1',
-    name: 'Dr. Meera Krishnan',
-    initials: 'MK',
+    id: 'spk-talk-arunima',
+    name: 'Arunima Mam',
+    initials: 'AR',
     category: 'talk',
-    categoryLabel: 'Talk Session · Keynote',
-    role: 'Principal Research Scientist (Placeholder)',
-    org: 'IEEE SPS Distinguished Voice · Healthcare DSP',
-    sessionTitle: 'Decoding Biosignals for Equitable Women’s Healthcare',
-    bio: 'Leads translational research in wearable physiological sensing and adaptive noise cancellation for low-resource maternal care.',
+    categoryLabel: 'Influencer Session · Talk',
+    role: 'Featured Guest Speaker (Designation TBA)',
+    org: 'CURIE X Day 1 · 3:00 – 4:00 PM',
+    sessionTitle: 'Influencer Session: Inspiring Women in Engineering & Tech',
+    bio: 'Confirmed Day 1 featured guest session. Full designation and session abstract will be updated upon organiser confirmation.',
     photo: null,
   },
   {
-    id: 'spk-talk-2',
-    name: 'Anjali Menon',
-    initials: 'AM',
+    id: 'spk-talk-adil',
+    name: 'Adil Chottan',
+    initials: 'AC',
     category: 'talk',
-    categoryLabel: 'Talk Session · Industry',
-    role: 'Staff Audio & Edge ML Architect (Placeholder)',
-    org: 'Acoustic Intelligence Systems',
-    sessionTitle: 'Low-Latency Speech & Acoustic Safety at the Edge',
-    bio: 'Architects ultra-low-power neural audio filters and real-time keyword spotting models deployed on consumer wearables.',
+    categoryLabel: 'Interactive · Icebreaking',
+    role: 'Session Facilitator (Designation TBA)',
+    org: 'CURIE X Day 1 · 1:00 – 2:00 PM',
+    sessionTitle: 'Interactive Icebreaking & Community Energizer',
+    bio: 'Leads the Day 1 interactive icebreaking session bringing together participants across colleges before technical circles and the Buildathon.',
     photo: null,
   },
   {
@@ -282,10 +246,10 @@ export const SPEAKERS_LIST = [
     name: 'Prof. Lakshmi Narayanan',
     initials: 'LN',
     category: 'panel',
-    categoryLabel: 'Panel Discussion',
+    categoryLabel: 'Panel Discussion · LOUD',
     role: 'Professor of Signal Processing (Placeholder)',
     org: 'IEEE SPS Kerala Chapter · Academic Lead',
-    sessionTitle: 'Panel: Women Shaping Deep-Tech & Research Frontiers',
+    sessionTitle: 'LOUD Session & Panel: Women Shaping Deep-Tech Frontiers',
     bio: 'Mentors doctoral scholars in array signal processing, radar imaging, and interdisciplinary engineering ethics.',
     photo: null,
   },
@@ -308,8 +272,8 @@ export const SPEAKERS_LIST = [
     category: 'workshop',
     categoryLabel: 'Agentic Workshop Lead',
     role: 'Lead Applied AI & Agent Systems Engineer (Placeholder)',
-    org: 'Autonomous Intelligence Collective',
-    sessionTitle: 'Workshop: Building Tool-Using Agentic Workflows for Signal Analysis',
+    org: 'Day 1 · 5:15 – 8:15 PM Agentic AI Lab',
+    sessionTitle: 'Workshop based on Agentic AI & Signal Pipelines',
     bio: 'Specializes in multimodal agent orchestration combining Python DSP pipelines, structured reasoning, and real-time sensor telemetry.',
     photo: null,
   },
@@ -326,15 +290,15 @@ export const SPEAKERS_LIST = [
     photo: null,
   },
   {
-    id: 'spk-mentor-1',
-    name: 'Dr. Kavitha Mohan',
-    initials: 'KM',
+    id: 'spk-mentor-wesat',
+    name: 'WeSat Mentoring Circle',
+    initials: 'WS',
     category: 'mentor',
-    categoryLabel: 'Buildathon Mentor · Biomed & Wellbeing',
-    role: 'Biomedical DSP Specialist (Placeholder)',
-    org: 'IEEE SPS WISP Mentor Circle',
-    sessionTitle: 'Mentoring: Tracks I & IV (Health & Mental Wellbeing)',
-    bio: 'Guides teams on ECG/PPG preprocessing, spectral feature validation, and ethical clinical prototyping.',
+    categoryLabel: 'Mentoring Circle · Day 1',
+    role: 'WeSat Mentors (Details TBA)',
+    org: 'Day 1 · 4:00 – 5:00 PM Mentoring Circle',
+    sessionTitle: 'WeSat Mentoring Circle & Buildathon Guidance',
+    bio: 'Dedicated peer and domain mentoring circle guiding participants on engineering ownership, problem framing, and prototype strategy.',
     photo: null,
   },
   {

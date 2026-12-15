@@ -2,7 +2,7 @@ import { useEffect, useImperativeHandle, useRef } from 'react';
 import CuriexLogo from './CuriexLogo.jsx';
 import { closeTopLayer } from '../utils/topLayerAnimation.js';
 
-const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
 
 const SECTION_LINKS = [
   { href: '#about', label: 'About' },
@@ -14,6 +14,7 @@ const SECTION_LINKS = [
   { href: '#speakers', label: 'Speakers & Mentors' },
   { href: '#sponsors', label: 'Sponsors' },
   { href: '#faq', label: 'FAQ' },
+  { href: '#contact', label: 'Prizes, Rules & Contact' },
 ];
 
 const EXTERNAL_LINKS = [
