@@ -1,12 +1,13 @@
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { closeTopLayer } from '../utils/topLayerAnimation.js';
 
-const TRACK_OPTIONS = [
-  { value: 'biomed', code: 'Arena I', title: 'Pulse of Asclepius (Biomedical)' },
-  { value: 'acoustic', code: 'Arena II', title: 'Resonance of Echo (Acoustic & Speech)' },
-  { value: 'iot', code: 'Arena III', title: 'Vigil of Argus (Smart Sensing & IoT)' },
-  { value: 'vision', code: 'Arena IV', title: 'Sight of the Owl & Helios (Vision & RF)' },
-];
+import { WOMEN_TRACKS } from '../data/eventData.js';
+
+const TRACK_OPTIONS = WOMEN_TRACKS.map((t) => ({
+  value: t.id,
+  code: t.numeral,
+  title: t.title,
+}));
 
 const MODE_OPTIONS = [
   { value: 'individual', label: 'Individual' },
@@ -20,7 +21,7 @@ const INITIAL_FORM = {
   institution: '',
   ieeeId: '',
   mode: 'individual',
-  track: 'biomed',
+  track: WOMEN_TRACKS[0].id,
   teamName: '',
 };
 

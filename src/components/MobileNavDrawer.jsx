@@ -2,15 +2,18 @@ import { useEffect, useImperativeHandle, useRef } from 'react';
 import CuriexLogo from './CuriexLogo.jsx';
 import { closeTopLayer } from '../utils/topLayerAnimation.js';
 
-const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
 
 const SECTION_LINKS = [
-  { href: '#about', label: 'Overview' },
+  { href: '#about', label: 'About' },
+  { href: '#labyrinth', label: 'Minotaur’s Labyrinth' },
   { href: '#pillars', label: 'Temple Pillars' },
-  { href: '#schedule', label: 'Agora Itinerary' },
-  { href: '#buildathon', label: 'Aegis Trial' },
-  { href: '#tracks', label: 'Four Arenas' },
-  { href: '#faq', label: 'Scrolls of Inquiry' },
+  { href: '#schedule', label: 'Timeline' },
+  { href: '#buildathon', label: 'Buildathon' },
+  { href: '#tracks', label: '5 Tracks' },
+  { href: '#speakers', label: 'Speakers & Mentors' },
+  { href: '#sponsors', label: 'Sponsors' },
+  { href: '#faq', label: 'FAQ' },
 ];
 
 const EXTERNAL_LINKS = [

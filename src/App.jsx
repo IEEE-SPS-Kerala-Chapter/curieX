@@ -1,9 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import CuriexLogo from './components/CuriexLogo.jsx';
+import EntityLogo from './components/EntityLogo.jsx';
+import HorizontalTimeline from './components/HorizontalTimeline.jsx';
+import SpeakersSection from './components/SpeakersSection.jsx';
+import SponsorsSection from './components/SponsorsSection.jsx';
+import LabyrinthSection from './components/labyrinth/LabyrinthSection.jsx';
 import RegisterModal from './components/RegisterModal.jsx';
 import MobileNavDrawer from './components/MobileNavDrawer.jsx';
-
-const SPS_LOGO_ONLINE = 'https://www.ieeespskc.in/img/logo/sps%20kc%20png.png';
+import {
+  ABOUT_ENTITIES,
+  EVENT_DETAILS,
+  SCHEDULE_DAYS,
+  SPS_LOGO_ONLINE,
+  WOMEN_TRACKS,
+} from './data/eventData.js';
 
 const PILLARS = [
   {
@@ -31,73 +41,6 @@ const PILLARS = [
     tag: 'Day II Buildathon Sprint',
   },
 ];
-
-const SCHEDULE_DAYS = {
-  day1: {
-    id: 'day1',
-    label: 'DAY I · THE LYCEUM',
-    sub: 'Signals, Workshops & Peer Alliances',
-    items: [
-      {
-        time: '09:00 AM',
-        title: 'Invocation & WISP Opening Keynote',
-        desc: 'Welcome address by IEEE SPS Kerala Chapter & WISP leadership, raising the Aegis for women in signal processing.',
-      },
-      {
-        time: '10:30 AM',
-        title: 'Signal Processing Deep-Dive Masterclass',
-        desc: 'Spectral analysis, adaptive filtering, and modern AI-assisted signal representation with real industrial case studies.',
-      },
-      {
-        time: '01:30 PM',
-        title: 'The Sacred Forge: DSP & Edge AI Lab',
-        desc: 'Guided lab building live audio, biomedical, and sensor feature extraction pipelines using Python and embedded toolkits.',
-      },
-      {
-        time: '03:45 PM',
-        title: 'Symposium Fireside & Peer Agora',
-        desc: 'Candid conversations on research careers, fellowships, and cross-college collaboration across Kerala.',
-      },
-      {
-        time: '05:00 PM',
-        title: 'Oracle Reveal & Alliance Formation',
-        desc: 'Unveiling of the four Buildathon arenas, mentor pairing, and team matchmaking before Day II sprint kickoff.',
-      },
-    ],
-  },
-  day2: {
-    id: 'day2',
-    label: 'DAY II · THE ARENA',
-    sub: 'The Curie X Buildathon & Laurel Pitch',
-    items: [
-      {
-        time: '08:30 AM',
-        title: 'Buildathon Kickoff & Architecture Sprint',
-        desc: 'Teams lock in their selected arena, map signal acquisition or dataset strategies, and begin rapid prototyping.',
-      },
-      {
-        time: '11:30 AM',
-        title: 'Oracle Checkpoints & DSP Tuning',
-        desc: 'One-on-one technical reviews with domain mentors to validate SNR performance, algorithm feasibility, and edge constraints.',
-      },
-      {
-        time: '02:30 PM',
-        title: 'Integration & Working Prototype Freeze',
-        desc: 'Teams finalize demos, prepare visual signal plots, and refine real-world impact narratives.',
-      },
-      {
-        time: '03:30 PM',
-        title: 'Final Signal Demos & Jury Tribunals',
-        desc: 'Live hardware/software demonstrations before an expert jury of IEEE SPS academics and industry engineers.',
-      },
-      {
-        time: '05:30 PM',
-        title: 'Valedictory & Laurel of Minerva',
-        desc: 'Announcement of Buildathon victors, special jury honors, and closing reflections from WISP Kerala.',
-      },
-    ],
-  },
-};
 
 const RUBRIC_ITEMS = [
   {
@@ -136,37 +79,6 @@ const CHECKER_MESSAGES = {
   beginner: 'No prior mastery needed—Day 1 guided labs and starter Python kits prepare you before the Buildathon begins.',
 };
 
-const TRACKS = [
-  {
-    id: 'biomed',
-    code: 'ARENA I · ASCLEPIUS',
-    title: 'Pulse of Asclepius',
-    body: 'Channel the healer’s art through wearable vital-sign motion-artifact removal, non-invasive EEG/EMG gesture interfaces, or maternal health signal analytics.',
-    tag: 'Biomedical • ECG / EEG / PPG',
-  },
-  {
-    id: 'acoustic',
-    code: 'ARENA II · ECHO',
-    title: 'Resonance of Echo',
-    body: 'Command the nymph of voice and sound with noise-resilient emergency keyword detection, real-time assistive hearing enhancement, or low-resource speech processing.',
-    tag: 'Acoustic & Speech AI',
-  },
-  {
-    id: 'iot',
-    code: 'ARENA III · ARGUS',
-    title: 'Vigil of Hundred-Eyed Argus',
-    body: 'Awaken the sleepless guardian via structural vibration anomaly detectors, environmental sensor-fusion nodes, or ultra-low-power safety telemetry systems.',
-    tag: 'Smart Sensing & Edge IoT',
-  },
-  {
-    id: 'vision',
-    code: 'ARENA IV · HELIOS',
-    title: 'Sight of the Owl & Helios',
-    body: 'Harness radiant optics and Minerva’s nocturnal sight for real-time image restoration, medical scan denoising, or millimeter-wave radar human-activity sensing.',
-    tag: 'Vision, Imaging & RF',
-  },
-];
-
 const FAQS = [
   {
     q: 'Who is eligible to participate in Curie X?',
@@ -195,9 +107,7 @@ export default function App() {
   const registerModalRef = useRef(null);
   const mobileDrawerRef = useRef(null);
   const buildathonBannerRef = useRef(null);
-  const tabRefs = useRef([]);
 
-  const [activeDay, setActiveDay] = useState('day1');
   const [checkerMode, setCheckerMode] = useState('solo');
   const [activeRubricIdx, setActiveRubricIdx] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -282,17 +192,6 @@ export default function App() {
     mobileDrawerRef.current?.open();
   };
 
-  const handleTabKeyDown = (event, index) => {
-    const dayKeys = ['day1', 'day2'];
-    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-      event.preventDefault();
-      const dir = event.key === 'ArrowRight' ? 1 : -1;
-      const nextIdx = (index + dir + dayKeys.length) % dayKeys.length;
-      setActiveDay(dayKeys[nextIdx]);
-      tabRefs.current[nextIdx]?.focus();
-    }
-  };
-
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">
@@ -325,11 +224,12 @@ export default function App() {
 
           <nav className="primary-nav" aria-label="Primary">
             <ul className="nav-list">
-              <li><a href="#about">Overview</a></li>
-              <li><a href="#pillars">Pillars</a></li>
-              <li><a href="#schedule">Itinerary</a></li>
-              <li><a href="#buildathon">Buildathon</a></li>
+              <li><a href="#about">About</a></li>
+              <li><a href="#labyrinth">Labyrinth</a></li>
+              <li><a href="#schedule">Timeline</a></li>
               <li><a href="#tracks">Tracks</a></li>
+              <li><a href="#speakers">Speakers</a></li>
+              <li><a href="#sponsors">Sponsors</a></li>
               <li><a href="#faq">FAQ</a></li>
               <li className="nav-ext-item">
                 <a
@@ -515,6 +415,38 @@ export default function App() {
               UNDER THE AEGIS OF MINERVA • BORN FROM WISDOM. BUILT FOR WHAT’S NEXT.
             </p>
 
+            {/* SUBTLE EDITORIAL VENUE & DATE LINE */}
+            <div className="hero-event-banner hero-stagger" style={{ '--stagger': 3 }} aria-label="Event date and venue">
+              <div className="hero-event-pill">
+                <span className="hero-event-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="4.5" width="18" height="16.5" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
+                    <path d="M8 2.5V6.5M16 2.5V6.5M3 9.5H21" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                  </svg>
+                </span>
+                <span className="hero-event-label">{EVENT_DETAILS.dateLabel}</span>
+                <strong className="hero-event-value">{EVENT_DETAILS.dateValue}</strong>
+              </div>
+
+              <span className="hero-event-sep" aria-hidden="true"></span>
+
+              <div className="hero-event-pill">
+                <span className="hero-event-icon" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M12 21C15.5 17.4 19 13.8 19 9.5C19 5.63 15.87 2.5 12 2.5C8.13 2.5 5 5.63 5 9.5C5 13.8 8.5 17.4 12 21Z"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinejoin="round"
+                    />
+                    <circle cx="12" cy="9.5" r="2.6" stroke="currentColor" strokeWidth="1.6" />
+                  </svg>
+                </span>
+                <span className="hero-event-label">{EVENT_DETAILS.venueLabel}</span>
+                <strong className="hero-event-value">{EVENT_DETAILS.venueValue}</strong>
+              </div>
+            </div>
+
             <p className="hero-lead hero-stagger" style={{ '--stagger': 4 }}>
               A two-day, women-only program curated by{' '}
               <a href="https://www.ieeespskc.in/" target="_blank" rel="noopener noreferrer" className="inline-link">
@@ -575,8 +507,8 @@ export default function App() {
                       <dd>100% Women Cohort</dd>
                     </div>
                     <div className="metric-item">
-                      <dt>Symposium</dt>
-                      <dd>IV+ Lyceum Labs</dd>
+                      <dt>Tracks</dt>
+                      <dd>V Impact Tracks</dd>
                     </div>
                     <div className="metric-item">
                       <dt>The Trial</dt>
@@ -586,14 +518,71 @@ export default function App() {
                 </div>
               </aside>
             </div>
+
+            {/* FOUR ENTITY ABOUT CARDS WITH DEDICATED LOGOS */}
+            <div className="entities-section">
+              <div className="entities-header">
+                <p className="eyebrow eyebrow--gold">THE PILLARS BEHIND CURIΣX</p>
+                <h3 className="entities-title">Four Entities Uniting for Women in Signal Processing</h3>
+              </div>
+
+              <div className="entities-grid">
+                {ABOUT_ENTITIES.map((entity, idx) => (
+                  <article
+                    key={entity.id}
+                    className="entity-card reveal-card"
+                    style={{ '--card-idx': idx }}
+                  >
+                    <div className="entity-card__logo-row">
+                      <EntityLogo entity={entity} />
+                      <span className="entity-card__badge">{entity.badge}</span>
+                    </div>
+
+                    <div className="entity-card__body">
+                      <h4>{entity.title}</h4>
+                      <p className="entity-card__subtitle">{entity.subtitle}</p>
+                      <p className="entity-card__desc">{entity.description}</p>
+                    </div>
+
+                    <footer className="entity-card__foot">
+                      <ul className="entity-card__tags" aria-label={`${entity.title} highlights`}>
+                        {entity.highlights.map((hl) => (
+                          <li key={hl}>{hl}</li>
+                        ))}
+                      </ul>
+                      <a
+                        href={entity.href}
+                        target={entity.external ? '_blank' : undefined}
+                        rel={entity.external ? 'noopener noreferrer' : undefined}
+                        className="entity-card__link"
+                      >
+                        <span>{entity.linkLabel}</span>
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                          <path
+                            d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5"
+                            stroke="currentColor"
+                            strokeWidth="1.4"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </a>
+                    </footer>
+                  </article>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
+
+        {/* THE MINOTAUR'S LABYRINTH (STRICTLY LAZY-LOADED ON START CLICK) */}
+        <LabyrinthSection />
 
         {/* FOUR CORE PILLARS (SUBGRID) */}
         <section id="pillars" className="section section--pillars" aria-labelledby="pillars-heading">
           <div className="container">
             <header className="section-header">
-              <p className="eyebrow">II / THE FOUR TEMPLE PILLARS</p>
+              <p className="eyebrow">III / THE FOUR TEMPLE PILLARS</p>
               <h2 id="pillars-heading" className="section-title">
                 From Classical Intellect to Working Solutions
               </h2>
@@ -623,71 +612,20 @@ export default function App() {
           </div>
         </section>
 
-        {/* TWO-DAY SCHEDULE TABS */}
+        {/* HORIZONTAL TIMELINE SCHEDULE */}
         <section id="schedule" className="section section--schedule" aria-labelledby="schedule-heading">
           <div className="container">
             <header className="section-header">
-              <p className="eyebrow">III / CHRONICLES OF THE AGORA</p>
+              <p className="eyebrow">IV / CHRONICLES OF THE AGORA · EVENT TIMELINE</p>
               <h2 id="schedule-heading" className="section-title">
-                Two Days of Wisdom &amp; Strategic Execution
+                Two Days of Wisdom, Workshops &amp; Buildathon Execution
               </h2>
+              <p className="section-subtitle">
+                Scroll horizontally across our structured two-day schedule—from opening talks, panels, and the Agentic AI workshop to Buildathon mentoring and jury finals.
+              </p>
             </header>
 
-            <div className="schedule-tabs-wrapper">
-              <div className="tablist" role="tablist" aria-label="Program days">
-                {(['day1', 'day2']).map((dayKey, index) => {
-                  const day = SCHEDULE_DAYS[dayKey];
-                  const selected = activeDay === dayKey;
-                  return (
-                    <button
-                      key={dayKey}
-                      ref={(el) => {
-                        tabRefs.current[index] = el;
-                      }}
-                      type="button"
-                      role="tab"
-                      id={`tab-${dayKey}`}
-                      aria-selected={selected}
-                      aria-controls={`panel-${dayKey}`}
-                      tabIndex={selected ? 0 : -1}
-                      className={`tab-btn ${selected ? 'is-active' : ''}`}
-                      onClick={() => setActiveDay(dayKey)}
-                      onKeyDown={(e) => handleTabKeyDown(e, index)}
-                    >
-                      <span className="tab-day">{day.label}</span>
-                      <span className="tab-sub">{day.sub}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {(['day1', 'day2']).map((dayKey) => {
-                const day = SCHEDULE_DAYS[dayKey];
-                const isSelected = activeDay === dayKey;
-                return (
-                  <div
-                    key={`${dayKey}-${isSelected ? 'active' : 'idle'}`}
-                    id={`panel-${dayKey}`}
-                    role="tabpanel"
-                    aria-labelledby={`tab-${dayKey}`}
-                    className={`tab-panel ${isSelected ? 'panel-enter' : ''}`}
-                    hidden={!isSelected}
-                  >
-                    <ol className="timeline-list">
-                      {day.items.map((item) => (
-                        <li key={item.time} className="timeline-item">
-                          <span className="timeline-time">{item.time}</span>
-                          <div className="timeline-content">
-                            <h3>{item.title}</h3>
-                            <p>{item.desc}</p>
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                );
-              })}
-            </div>
+            <HorizontalTimeline days={SCHEDULE_DAYS} />
           </div>
         </section>
 
@@ -788,7 +726,7 @@ export default function App() {
 
                 <div className="buildathon-intro">
                   <div className="buildathon-eyebrow-row">
-                    <p className="eyebrow eyebrow--gold">IV / THE AEGIS TRIAL — CULMINATING BUILDATHON</p>
+                    <p className="eyebrow eyebrow--gold">V / THE AEGIS TRIAL — CULMINATING BUILDATHON</p>
                     <span className="sprint-status-badge">
                       <span className="live-beacon" aria-hidden="true"></span>
                       <span>XII-HOUR PROTOTYPE SPRINT</span>
@@ -884,30 +822,50 @@ export default function App() {
           </div>
         </section>
 
-        {/* BUILDATHON PROBLEM TRACKS (SUBGRID) */}
+        {/* FIVE WOMEN-CENTERED BUILDATHON TRACKS */}
         <section id="tracks" className="section section--tracks" aria-labelledby="tracks-heading">
           <div className="container">
             <header className="section-header">
-              <p className="eyebrow">V / THE FOUR ARENAS OF MINERVA</p>
+              <p className="eyebrow">VI / THE FIVE WOMEN’S IMPACT TRACKS</p>
               <h2 id="tracks-heading" className="section-title">
-                Four Sanctums of Signal Craft
+                Five Tracks Where Women Engineer Solutions for Women
               </h2>
+              <p className="section-subtitle">
+                Every Buildathon team selects from five critical women-focused domains—crafting practical, signal-driven and AI-assisted solutions to real challenges faced by women. Final problem statements will be revealed at kickoff.
+              </p>
             </header>
 
-            <div className="tracks-grid">
-              {TRACKS.map((track, idx) => (
+            <div className="tracks-grid tracks-grid--five">
+              {WOMEN_TRACKS.map((track, idx) => (
                 <article
                   key={track.id}
-                  className="track-card reveal-card"
+                  className="track-card track-card--women reveal-card"
                   style={{ '--card-idx': idx }}
                 >
                   <header className="track-card__head">
-                    <span className="track-code">{track.code}</span>
+                    <div className="track-card__meta-row">
+                      <span className="track-code">{track.numeral}</span>
+                      <span className="track-mythic">{track.mythic}</span>
+                    </div>
                     <h3>{track.title}</h3>
                   </header>
-                  <p className="track-card__body">{track.body}</p>
+
+                  <div className="track-card__main">
+                    <p className="track-card__body">{track.summary}</p>
+                    <div className="track-problem-box">
+                      <span className="track-problem-label">Problem Theme · Placeholder</span>
+                      <p className="track-problem-text">{track.problemStatement}</p>
+                    </div>
+                  </div>
+
                   <footer className="track-card__foot">
-                    <span className="track-tag">{track.tag}</span>
+                    <div className="track-tags-list">
+                      {track.tags.map((tag) => (
+                        <span key={tag} className="track-tag">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
                   </footer>
                 </article>
               ))}
@@ -915,11 +873,17 @@ export default function App() {
           </div>
         </section>
 
+        {/* SPEAKERS, PANELISTS, AGENTIC WORKSHOP & MENTORS */}
+        <SpeakersSection />
+
+        {/* SPONSORSHIPS & COLLABORATIONS */}
+        <SponsorsSection />
+
         {/* FAQ ACCORDION */}
         <section id="faq" className="section section--faq" aria-labelledby="faq-heading">
           <div className="container faq-container">
             <header className="section-header">
-              <p className="eyebrow">VI / SCROLLS OF INQUIRY</p>
+              <p className="eyebrow">IX / SCROLLS OF INQUIRY</p>
               <h2 id="faq-heading" className="section-title">
                 Counsel for Prospective Initiates
               </h2>
@@ -981,15 +945,19 @@ export default function App() {
                 Organized by{' '}
                 <a href="https://www.ieeespskc.in/" target="_blank" rel="noopener noreferrer" className="inline-link">
                   IEEE Signal Processing Society Kerala Chapter
-                </a>{' '}
-                &amp;{' '}
+                </a>
+                ,{' '}
                 <a
                   href="https://signalprocessingsociety.org/community-involvement/women-signal-processing"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-link"
                 >
-                  WISP (Women in Signal Processing)
+                  WISP Kerala
+                </a>
+                , and{' '}
+                <a href="https://www.rit.ac.in/" target="_blank" rel="noopener noreferrer" className="inline-link">
+                  IEEE SPS SBC RIT
                 </a>
                 .
               </p>
