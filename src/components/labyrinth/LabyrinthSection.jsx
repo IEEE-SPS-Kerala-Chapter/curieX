@@ -82,7 +82,7 @@ export default function LabyrinthSection() {
   return (
     <section id="labyrinth" className="section section--labyrinth" aria-labelledby="labyrinth-heading">
       <div className="container">
-        <header className="section-header">
+        <header className="section-header reveal-header">
           <p className="eyebrow">II / INTERACTIVE MYTHOLOGY TRIAL</p>
           <h2 id="labyrinth-heading" className="section-title">
             The Minotaur’s Labyrinth
@@ -118,12 +118,6 @@ export default function LabyrinthSection() {
             </div>
 
             <div className="labyrinth-cover__content">
-              <div className="labyrinth-cover__badges">
-                <span className="labyrinth-pill labyrinth-pill--gold">Minotaur’s Trial</span>
-                <span className="labyrinth-pill">10 Rings · 360 Cells</span>
-                <span className="labyrinth-pill">High-Sensitivity Tilt</span>
-              </div>
-
               <h3>Master Gravity Across Ten Rings of Bronze &amp; Marble</h3>
               <p className="body-copy">
                 Every run forges a brand-new seeded labyrinth validated for reachability. Collect optional golden keys along the corridors, steer with <strong>WASD / Arrow keys</strong> on desktop or <strong>device tilt &amp; direct touch drag</strong> on mobile, and guide the bronze Minotaur home.

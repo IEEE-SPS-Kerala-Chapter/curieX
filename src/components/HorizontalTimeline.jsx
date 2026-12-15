@@ -16,6 +16,7 @@ export default function HorizontalTimeline({ days }) {
   const [statusMessage, setStatusMessage] = useState('');
   const [edgeHints, setEdgeHints] = useState({ start: false, end: false });
   const [isDragging, setIsDragging] = useState(false);
+  const [userPausedAuto, setUserPausedAuto] = useState(false);
 
   const tabRefs = useRef([]);
   const trackRef = useRef(null);
@@ -29,6 +30,7 @@ export default function HorizontalTimeline({ days }) {
   const dragStateRef = useRef({ active: false, startX: 0, startScrollLeft: 0, lastX: 0, velocity: 0, lastTime: 0 });
   const momentumRafRef = useRef(null);
   const autoScrollPausedRef = useRef(false);
+  const userPausedAutoRef = useRef(false);
   const manualCooldownUntilRef = useRef(0);
 
   const currentDay = days[activeDay];
@@ -221,6 +223,7 @@ export default function HorizontalTimeline({ days }) {
         prefersReduced ||
         document.hidden ||
         autoScrollPausedRef.current ||
+        userPausedAutoRef.current ||
         dragStateRef.current.active ||
         now < manualCooldownUntilRef.current
       ) {
@@ -351,7 +354,7 @@ export default function HorizontalTimeline({ days }) {
   };
 
   return (
-    <div className="schedule-tabs-wrapper">
+    <div className="schedule-tabs-wrapper reveal-card">
       <div className="tablist" role="tablist" aria-label="Program days">
         {dayKeys.map((dayKey, index) => {
           const day = days[dayKey];
@@ -411,6 +414,17 @@ export default function HorizontalTimeline({ days }) {
           </div>
 
           <div className="timeline-carousel__controls">
+            <button
+              type="button"
+              className="timeline-nav-btn"
+              onClick={() => {
+                const next = !userPausedAuto;
+                userPausedAutoRef.current = next;
+                setUserPausedAuto(next);
+              }}
+            >
+              <span>{userPausedAuto ? 'Play' : 'Pause'}</span>
+            </button>
             <button
               ref={prevBtnRef}
               type="button"

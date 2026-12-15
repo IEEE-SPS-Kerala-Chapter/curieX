@@ -16,7 +16,7 @@ export default function RulesAndContactSection() {
   return (
     <section id="contact" className="section section--rules-contact" aria-labelledby="rules-contact-heading">
       <div className="container">
-        <header className="section-header">
+        <header className="section-header reveal-header">
           <p className="eyebrow">X / LAURELS, GOVERNANCE &amp; CONTACT</p>
           <h2 id="rules-contact-heading" className="section-title">
             Prizes, Rules &amp; Organiser Desk
@@ -28,7 +28,7 @@ export default function RulesAndContactSection() {
 
         <div className="rules-contact-grid">
           {/* Prizes & Rules Card */}
-          <div className="rc-card reveal-card">
+          <div className="rc-card reveal-left">
             <div className="rc-card__block">
               <p className="rc-card__kicker">PRIZES &amp; RECOGNITION</p>
               <h3>{EVENT_PRIZES.title}</h3>
@@ -62,7 +62,7 @@ export default function RulesAndContactSection() {
           </div>
 
           {/* Organiser Contact & Registration Desk Card */}
-          <div className="rc-card rc-card--contact reveal-card">
+          <div className="rc-card rc-card--contact reveal-right">
             <p className="rc-card__kicker">EVENT CONTACT &amp; QUERIES</p>
             <h3>Reach the CURIE X Organising Desk</h3>
             <p className="body-copy">

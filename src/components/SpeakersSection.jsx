@@ -16,7 +16,7 @@ export default function SpeakersSection() {
   return (
     <section id="speakers" className="section section--speakers" aria-labelledby="speakers-heading">
       <div className="container">
-        <header className="section-header">
+        <header className="section-header reveal-header">
           <p className="eyebrow">VII / ORACLES, PANELISTS &amp; MENTORS</p>
           <h2 id="speakers-heading" className="section-title">
             Speakers, Panelists &amp; Agentic Workshop Leads
@@ -26,7 +26,7 @@ export default function SpeakersSection() {
           </p>
         </header>
 
-        <div className="speakers-filter-bar" role="group" aria-label="Filter speakers by session type">
+        <div className="speakers-filter-bar reveal-card" role="group" aria-label="Filter speakers by session type">
           {SPEAKER_CATEGORIES.map((cat) => {
             const isSelected = activeCategory === cat.id;
             return (
@@ -44,12 +44,12 @@ export default function SpeakersSection() {
           })}
         </div>
 
-        <div className="speakers-grid" aria-live="polite">
+        <div className="speakers-grid" aria-live="polite" key={activeCategory}>
           {visibleSpeakers.map((person, idx) => (
             <article
               key={person.id}
-              className={`speaker-card reveal-card is-visible ${person.isPlaceholder ? 'speaker-card--coming-soon coming-soon-wrap' : ''}`}
-              style={{ '--card-idx': idx }}
+              className={`speaker-card panel-enter ${person.isPlaceholder ? 'speaker-card--coming-soon coming-soon-wrap' : ''}`}
+              style={{ animationDelay: `${Math.min(idx, 5) * 60}ms` }}
             >
               <div className="speaker-portrait-wrap">
                 {person.photo ? (
@@ -117,7 +117,6 @@ export default function SpeakersSection() {
                   <span className="speaker-session-label">Session / Track</span>
                   <p className="speaker-session-title">{person.sessionTitle}</p>
                 </div>
-                <p className="speaker-bio">{person.bio}</p>
               </div>
 
               {person.isPlaceholder && (

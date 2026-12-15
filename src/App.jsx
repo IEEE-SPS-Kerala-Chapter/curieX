@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import CuriexLogo from './components/CuriexLogo.jsx';
 import EntityLogo from './components/EntityLogo.jsx';
+import HeroCountdown from './components/HeroCountdown.jsx';
 import HorizontalTimeline from './components/HorizontalTimeline.jsx';
 import SpeakersSection from './components/SpeakersSection.jsx';
 import SponsorsSection from './components/SponsorsSection.jsx';
@@ -156,16 +157,13 @@ export default function App() {
     return () => document.removeEventListener('toggle', handleToggle, { capture: true });
   }, []);
 
-  // IntersectionObserver fallback for browsers lacking CSS scroll-driven view() timelines
+  // Choreographed viewport-entry animations via IntersectionObserver (respects prefers-reduced-motion)
   useEffect(() => {
-    const supportsScrollDriven =
-      typeof CSS !== 'undefined' &&
-      CSS.supports('(animation-timeline: view()) and (animation-range: entry)');
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const cards = document.querySelectorAll('.reveal-card');
+    const targets = document.querySelectorAll('.reveal-card, .reveal-header, .reveal-left, .reveal-right');
 
-    if (supportsScrollDriven || prefersReduced) {
-      cards.forEach((el) => el.classList.add('is-visible'));
+    if (prefersReduced || typeof IntersectionObserver === 'undefined') {
+      targets.forEach((el) => el.classList.add('is-visible'));
       return undefined;
     }
 
@@ -178,10 +176,10 @@ export default function App() {
           }
         });
       },
-      { threshold: 0.12, rootMargin: '0px 0px -24px 0px' }
+      { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
     );
 
-    cards.forEach((el) => observer.observe(el));
+    targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, []);
 
@@ -360,10 +358,6 @@ export default function App() {
 
           <div className="container hero-content">
             <div className="hero-wordmark-wrap hero-stagger" style={{ '--stagger': 1 }}>
-              <CuriexLogo variant="hero" />
-            </div>
-
-            <div className="headline-orbit-stage hero-stagger" style={{ '--stagger': 2 }}>
               <svg className="orbital-rings" viewBox="0 0 820 340" aria-hidden="true">
                 <ellipse
                   cx="410"
@@ -388,7 +382,10 @@ export default function App() {
                   opacity="0.7"
                 />
               </svg>
+              <CuriexLogo variant="hero" />
+            </div>
 
+            <div className="headline-orbit-stage hero-stagger" style={{ '--stagger': 2 }}>
               {/* Owl of Minerva & Olive Wreath Crest */}
               <svg className="minerva-crest-emblem" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
                 <g fill="none" stroke="#B88A3B" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -448,7 +445,9 @@ export default function App() {
               </div>
             </div>
 
-            <div className="hero-actions hero-stagger" style={{ '--stagger': 4 }}>
+            <HeroCountdown targetIso={EVENT_DETAILS.countdownTargetIso} />
+
+            <div className="hero-actions hero-stagger" style={{ '--stagger': 5 }}>
               <button
                 type="button"
                 className="btn btn--primary"
@@ -470,7 +469,7 @@ export default function App() {
         <section id="about" className="section section--about" aria-labelledby="about-heading">
           <div className="container">
             <div className="editorial-split">
-              <div className="editorial-lead reveal-card">
+              <div className="editorial-lead reveal-left">
                 <p className="eyebrow">I / THE PANTHEON OF WISDOM</p>
                 <h2 id="about-heading" className="section-title">
                   The Wisdom of Minerva. The Precision of Signals.
@@ -484,7 +483,7 @@ export default function App() {
                 </p>
               </div>
 
-              <aside className="editorial-manifesto reveal-card" aria-label="The Aegis Inscription">
+              <aside className="editorial-manifesto reveal-right" aria-label="The Aegis Inscription">
                 <div className="manifesto-frame">
                   <p className="manifesto-quote">
                     “Nothing in life is to be feared, it is only to be understood. Now is the time to understand more, so that we may fear less.”
@@ -514,7 +513,7 @@ export default function App() {
 
             {/* FOUR ENTITY ABOUT CARDS WITH DEDICATED LOGOS */}
             <div className="entities-section">
-              <div className="entities-header">
+              <div className="entities-header reveal-header">
                 <p className="eyebrow eyebrow--gold">THE PILLARS BEHIND CURIΣX</p>
                 <h3 className="entities-title">Four Entities Uniting for Women in Signal Processing</h3>
               </div>
@@ -538,11 +537,6 @@ export default function App() {
                     </div>
 
                     <footer className="entity-card__foot">
-                      <ul className="entity-card__tags" aria-label={`${entity.title} highlights`}>
-                        {entity.highlights.map((hl) => (
-                          <li key={hl}>{hl}</li>
-                        ))}
-                      </ul>
                       <a
                         href={entity.href}
                         target={entity.external ? '_blank' : undefined}
@@ -574,7 +568,7 @@ export default function App() {
         {/* FOUR CORE PILLARS (SUBGRID) */}
         <section id="pillars" className="section section--pillars" aria-labelledby="pillars-heading">
           <div className="container">
-            <header className="section-header">
+            <header className="section-header reveal-header">
               <p className="eyebrow">III / THE FOUR TEMPLE PILLARS</p>
               <h2 id="pillars-heading" className="section-title">
                 From Classical Intellect to Working Solutions
@@ -608,7 +602,7 @@ export default function App() {
         {/* HORIZONTAL TIMELINE SCHEDULE */}
         <section id="schedule" className="section section--schedule" aria-labelledby="schedule-heading">
           <div className="container">
-            <header className="section-header">
+            <header className="section-header reveal-header">
               <p className="eyebrow">IV / CHRONICLES OF THE AGORA · EVENT TIMELINE</p>
               <h2 id="schedule-heading" className="section-title">
                 Two Days of Wisdom, Workshops &amp; Buildathon Execution
@@ -818,7 +812,7 @@ export default function App() {
         {/* FIVE WOMEN-CENTERED BUILDATHON TRACKS */}
         <section id="tracks" className="section section--tracks" aria-labelledby="tracks-heading">
           <div className="container">
-            <header className="section-header">
+            <header className="section-header reveal-header">
               <p className="eyebrow">VI / THE FIVE WOMEN’S IMPACT TRACKS</p>
               <h2 id="tracks-heading" className="section-title">
                 Five Tracks Where Women Engineer Solutions for Women
@@ -880,7 +874,7 @@ export default function App() {
         {/* FAQ ACCORDION */}
         <section id="faq" className="section section--faq" aria-labelledby="faq-heading">
           <div className="container faq-container">
-            <header className="section-header">
+            <header className="section-header reveal-header">
               <p className="eyebrow">IX / SCROLLS OF INQUIRY</p>
               <h2 id="faq-heading" className="section-title">
                 Counsel for Prospective Initiates
@@ -888,8 +882,14 @@ export default function App() {
             </header>
 
             <div className="faq-list">
-              {FAQS.map((item) => (
-                <details key={item.q} name="curiex-faq" open={item.defaultOpen}>
+              {FAQS.map((item, idx) => (
+                <details
+                  key={item.q}
+                  name="curiex-faq"
+                  open={item.defaultOpen}
+                  className="reveal-card"
+                  style={{ '--card-idx': idx }}
+                >
                   <summary>
                     <span>{item.q}</span>
                     <svg className="faq-chevron" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
@@ -912,7 +912,7 @@ export default function App() {
 
       <footer className="site-footer">
         <div className="container">
-          <div className="footer-top">
+          <div className="footer-top reveal-card">
             <div className="footer-brand">
               <div className="footer-logos">
                 <a href="https://www.ieeespskc.in/" target="_blank" rel="noopener noreferrer" aria-label="IEEE SPS Kerala Chapter">

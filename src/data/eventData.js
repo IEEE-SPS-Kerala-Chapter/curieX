@@ -1,4 +1,4 @@
-import { CONTACT, CURIEX } from '../content/curiex.js';
+import { CONTACT, CURIEX, EVENT_START_ISO } from '../content/curiex.js';
 
 export const SPS_LOGO_ONLINE = 'https://www.ieeespskc.in/img/logo/sps%20kc%20png.png';
 
@@ -9,6 +9,7 @@ export const SPS_LOGO_ONLINE = 'https://www.ieeespskc.in/img/logo/sps%20kc%20png
 export const EVENT_DETAILS = {
   dateLabel: 'Event Dates',
   dateValue: CURIEX.event.dateRange,
+  countdownTargetIso: EVENT_START_ISO || '2027-01-09T08:00:00+05:30',
   registrationNote: CURIEX.registration.opensLabel,
   venueLabel: 'Venue',
   venueValue: 'RIT Kottayam, Kerala (TBA)',

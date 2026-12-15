@@ -9,7 +9,7 @@ export default function SponsorsSection() {
   return (
     <section id="sponsors" className="section section--sponsors" aria-labelledby="sponsors-heading">
       <div className="container">
-        <header className="section-header">
+        <header className="section-header reveal-header">
           <p className="eyebrow">VIII / PATRONS &amp; ALLIANCES</p>
           <h2 id="sponsors-heading" className="section-title">
             Sponsorships &amp; Collaborations
@@ -22,13 +22,13 @@ export default function SponsorsSection() {
         <div className="sponsors-tiers">
           {SPONSOR_TIERS.map((tier) => (
             <div key={tier.id} className="sponsor-tier-block">
-              <div className="sponsor-tier-head">
+              <div className="sponsor-tier-head reveal-header">
                 <h3 className="sponsor-tier-title">{tier.tierLabel}</h3>
                 <p className="sponsor-tier-desc">{tier.description}</p>
               </div>
 
               <div className={`sponsor-grid sponsor-grid--${tier.id}`}>
-                {tier.items.map((item) => {
+                {tier.items.map((item, idx) => {
                   const isExternal = item.href?.startsWith('http');
                   const isPlaceholder = item.logoType === 'placeholder';
                   return (
@@ -37,7 +37,8 @@ export default function SponsorsSection() {
                       href={item.href}
                       target={isExternal ? '_blank' : undefined}
                       rel={isExternal ? 'noopener noreferrer' : undefined}
-                      className={`sponsor-card ${isPlaceholder ? 'sponsor-card--open coming-soon-wrap' : ''}`}
+                      className={`sponsor-card reveal-card ${isPlaceholder ? 'sponsor-card--open coming-soon-wrap' : ''}`}
+                      style={{ '--card-idx': idx }}
                       aria-label={isPlaceholder ? `${item.name} — Coming Soon` : item.name}
                     >
                       <div className={isPlaceholder ? 'sponsor-card__inner coming-soon-blur' : 'sponsor-card__inner'} aria-hidden={isPlaceholder ? 'true' : undefined}>

@@ -50,6 +50,7 @@
 
   /* Spacing & Radius */
   --container-max: 1180px;
+  --header-h: 65px;
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-pill: 999px;
@@ -412,6 +413,10 @@ select {
 }
 
 @media (max-width: 480px) {
+  :root {
+    --header-h: 57px;
+  }
+
   .nav-inner {
     min-block-size: 56px;
   }
@@ -628,11 +633,14 @@ select {
    ========================================================================== */
 .hero {
   position: relative;
-  min-block-size: calc(100vh - 65px);
-  min-block-size: calc(100svh - 65px);
-  display: grid;
-  place-items: center;
-  padding-block: clamp(1rem, 2.2vh, 2rem) clamp(1.5rem, 3vh, 2.4rem);
+  min-block-size: calc(100vh - var(--header-h));
+  min-block-size: calc(100svh - var(--header-h));
+  min-block-size: calc(100dvh - var(--header-h));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-block: clamp(1rem, 2.2vh, 2rem) clamp(1.4rem, 2.6vh, 2.2rem);
   overflow: clip;
   border-block-end: 1px solid var(--border-subtle);
 }
@@ -797,10 +805,17 @@ select {
 }
 
 .hero-wordmark-wrap {
-  margin-block-end: clamp(0.45rem, 1.3vh, 0.9rem);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  padding-block: clamp(1rem, 2.4vh, 1.85rem);
+  padding-inline: clamp(1.2rem, 4vw, 3rem);
+  margin-block-end: clamp(0.25rem, 1vh, 0.7rem);
 }
 
 .curiex-logo--hero {
+  position: relative;
+  z-index: 1;
   inline-size: min(370px, 70vw, 46vh);
   block-size: auto;
   filter: drop-shadow(0 10px 28px rgba(12, 12, 12, 0.85));
@@ -810,7 +825,7 @@ select {
 .headline-orbit-stage {
   position: relative;
   inline-size: min(860px, 100%);
-  padding-block: clamp(0.5rem, 1.4vh, 1.15rem) clamp(0.4rem, 1.1vh, 0.9rem);
+  padding-block: clamp(0.4rem, 1.1vh, 0.85rem);
   margin-block-end: 0.25rem;
 }
 
@@ -818,9 +833,10 @@ select {
   position: absolute;
   inset: 50% auto auto 50%;
   transform: translate(-50%, -50%);
-  inline-size: 100%;
+  inline-size: min(620px, 94vw);
   block-size: auto;
   pointer-events: none;
+  z-index: 0;
 }
 
 .minerva-crest-emblem {
@@ -935,12 +951,32 @@ select {
 }
 
 @media (max-width: 540px) {
+  .hero {
+    padding-block: 1rem 1.5rem;
+  }
+
   .hero-actions {
     flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.95rem;
   }
 
   .hero-actions .btn {
-    inline-size: 100%;
+    inline-size: min(calc(100% - 28px), 300px);
+    margin-inline: auto;
+  }
+
+  .hero-countdown {
+    gap: 0.1rem;
+  }
+
+  .hero-countdown__unit {
+    padding-inline: 0.28rem;
+  }
+
+  .hero-countdown__colon {
+    margin-inline-start: 0.22rem;
   }
 
   .waveform-toolbar {
@@ -970,14 +1006,36 @@ select {
 
 /* Hero Staggered Entrance & Ambient Motion */
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes hero-stagger-in {
+  @keyframes header-drop-in {
     from {
       opacity: 0;
-      transform: translateY(18px);
+      transform: translateY(-14px);
     }
     to {
       opacity: 1;
       transform: translateY(0);
+    }
+  }
+
+  @keyframes hero-bg-settle {
+    from {
+      opacity: 0;
+      transform: scale(1.06);
+    }
+    to {
+      opacity: 0.92;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes hero-stagger-in {
+    from {
+      opacity: 0;
+      transform: translateY(26px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
   }
 
@@ -1025,9 +1083,17 @@ select {
     }
   }
 
+  .site-header {
+    animation: header-drop-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .hero-statue-img {
+    animation: hero-bg-settle 1.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   .hero-stagger {
-    animation: hero-stagger-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-    animation-delay: calc(var(--stagger, 0) * 85ms);
+    animation: hero-stagger-in 0.78s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--stagger, 0) * 110ms);
   }
 
   .minerva-crest-emblem {
@@ -2866,40 +2932,100 @@ dialog.mobile-drawer[open]:where(:not([data-closing]))::backdrop {
 }
 
 /* ==========================================================================
-   Scroll-Driven Entry Reveal + IntersectionObserver Fallback
+   Choreographed Content Entrance & Ambient Motion
    ========================================================================== */
 @media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes curiex-reveal {
-      from {
-        opacity: 0;
-        transform: translateY(22px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
+  .reveal-card {
+    opacity: 0;
+    transform: translateY(34px) scale(0.975);
+    transition:
+      opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: calc(min(var(--card-idx, 0), 6) * 85ms);
+    will-change: opacity, transform;
+  }
 
-    .reveal-card {
-      animation: curiex-reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 25%;
+  .reveal-card.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    will-change: auto;
+  }
+
+  .reveal-left {
+    opacity: 0;
+    transform: translateX(-28px);
+    transition:
+      opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  .reveal-right {
+    opacity: 0;
+    transform: translateX(28px);
+    transition:
+      opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: 110ms;
+    will-change: opacity, transform;
+  }
+
+  .reveal-left.is-visible,
+  .reveal-right.is-visible {
+    opacity: 1;
+    transform: translateX(0);
+    will-change: auto;
+  }
+
+  /* Staggered Section Header Cascade (Eyebrow -> Title -> Subtitle) */
+  .reveal-header > * {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .reveal-header > *:nth-child(2) {
+    transition-delay: 95ms;
+  }
+
+  .reveal-header > *:nth-child(3) {
+    transition-delay: 185ms;
+  }
+
+  .reveal-header.is-visible > * {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Subtle Living Ambient Accents */
+  @keyframes labyrinth-float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-7px) rotate(3deg);
     }
   }
 
-  @supports not ((animation-timeline: view()) and (animation-range: entry)) {
-    .reveal-card {
-      opacity: 0;
-      transform: translateY(20px);
-      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-      transition-delay: calc(var(--card-idx, 0) * 65ms);
+  @keyframes badge-breathe {
+    0%,
+    100% {
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65), 0 0 14px rgba(184, 138, 59, 0.14);
     }
+    50% {
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65), 0 0 24px rgba(223, 182, 100, 0.32);
+    }
+  }
 
-    .reveal-card.is-visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  .labyrinth-cover-svg {
+    animation: labyrinth-float 6.5s ease-in-out infinite;
+  }
+
+  .coming-soon-badge {
+    animation: badge-breathe 4.2s ease-in-out infinite;
   }
 }
 
@@ -4151,11 +4277,63 @@ dialog.mobile-drawer[open]:where(:not([data-closing]))::backdrop {
   align-items: center;
   justify-content: center;
   gap: 0.65rem 1.25rem;
-  margin-block: 0.15rem clamp(1.1rem, 2.4vh, 1.65rem);
+  margin-block: 0.15rem clamp(0.65rem, 1.5vh, 1rem);
   padding: 0.45rem 1.1rem;
   border-block: 1px solid rgba(184, 138, 59, 0.28);
   background: rgba(12, 12, 12, 0.32);
   backdrop-filter: blur(6px);
+}
+
+/* Compact Editorial Hero Countdown */
+.hero-countdown {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-block: 0 clamp(1rem, 2.2vh, 1.55rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-countdown__unit {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28rem;
+  padding-inline: 0.45rem;
+}
+
+.hero-countdown__num {
+  font-family: var(--font-display);
+  font-size: clamp(1.22rem, 1.05rem + 0.5vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--warm-pearl);
+}
+
+.hero-countdown__lbl {
+  font-family: var(--font-sans);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--antique-gold);
+  opacity: 0.85;
+}
+
+.hero-countdown__colon {
+  margin-inline-start: 0.35rem;
+  font-size: 0.9rem;
+  color: rgba(184, 138, 59, 0.45);
+  line-height: 1;
+}
+
+.hero-countdown__live {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #F0CF86;
 }
 
 .hero-event-pill {
@@ -4198,9 +4376,16 @@ dialog.mobile-drawer[open]:where(:not([data-closing]))::backdrop {
 
 @media (max-width: 600px) {
   .hero-event-banner {
+    inline-size: 100%;
     flex-direction: column;
-    gap: 0.45rem;
-    padding: 0.55rem 0.9rem;
+    align-items: center;
+    text-align: center;
+    gap: 0.4rem;
+    padding: 0.55rem 0.75rem;
+  }
+  .hero-event-pill {
+    justify-content: center;
+    flex-wrap: wrap;
   }
   .hero-event-sep {
     display: none;
