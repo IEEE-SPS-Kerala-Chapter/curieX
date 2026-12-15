@@ -30,19 +30,28 @@ export default function SponsorsSection() {
               <div className={`sponsor-grid sponsor-grid--${tier.id}`}>
                 {tier.items.map((item) => {
                   const isExternal = item.href?.startsWith('http');
+                  const isPlaceholder = item.logoType === 'placeholder';
                   return (
                     <a
                       key={item.id}
                       href={item.href}
                       target={isExternal ? '_blank' : undefined}
                       rel={isExternal ? 'noopener noreferrer' : undefined}
-                      className={`sponsor-card ${item.logoType === 'placeholder' ? 'sponsor-card--open' : ''}`}
+                      className={`sponsor-card ${isPlaceholder ? 'sponsor-card--open coming-soon-wrap' : ''}`}
+                      aria-label={isPlaceholder ? `${item.name} — Coming Soon` : item.name}
                     >
-                      <EntityLogo entity={item} compact />
-                      <div className="sponsor-card__meta">
-                        <strong className="sponsor-card__name">{item.name}</strong>
-                        <span className="sponsor-card__role">{item.role}</span>
+                      <div className={isPlaceholder ? 'sponsor-card__inner coming-soon-blur' : 'sponsor-card__inner'} aria-hidden={isPlaceholder ? 'true' : undefined}>
+                        <EntityLogo entity={item} compact />
+                        <div className="sponsor-card__meta">
+                          <strong className="sponsor-card__name">{item.name}</strong>
+                          <span className="sponsor-card__role">{item.role}</span>
+                        </div>
                       </div>
+                      {isPlaceholder && (
+                        <div className="coming-soon-veil">
+                          <span className="coming-soon-badge">Coming Soon</span>
+                        </div>
+                      )}
                     </a>
                   );
                 })}

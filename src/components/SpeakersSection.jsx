@@ -48,7 +48,7 @@ export default function SpeakersSection() {
           {visibleSpeakers.map((person, idx) => (
             <article
               key={person.id}
-              className="speaker-card reveal-card is-visible"
+              className={`speaker-card reveal-card is-visible ${person.isPlaceholder ? 'speaker-card--coming-soon coming-soon-wrap' : ''}`}
               style={{ '--card-idx': idx }}
             >
               <div className="speaker-portrait-wrap">
@@ -63,44 +63,53 @@ export default function SpeakersSection() {
                   />
                 ) : (
                   <div className="speaker-portrait-placeholder" aria-hidden="true">
-                    <svg viewBox="0 0 180 180" className="speaker-placeholder-svg">
-                      <defs>
-                        <radialGradient id={`grad-${person.id}`} cx="50%" cy="35%" r="65%">
-                          <stop offset="0%" stopColor="rgba(127, 18, 45, 0.55)" />
-                          <stop offset="65%" stopColor="rgba(38, 13, 22, 0.9)" />
-                          <stop offset="100%" stopColor="rgba(12, 12, 12, 0.98)" />
-                        </radialGradient>
-                      </defs>
-                      <rect width="180" height="180" fill={`url(#grad-${person.id})`} />
-                      <path
-                        d="M36 170 V78 A54 54 0 0 1 144 78 V170"
-                        fill="none"
-                        stroke="rgba(184, 138, 59, 0.42)"
-                        strokeWidth="1.2"
-                      />
-                      <circle
-                        cx="90"
-                        cy="66"
-                        r="24"
-                        fill="rgba(195, 179, 173, 0.08)"
-                        stroke="rgba(195, 179, 173, 0.28)"
-                        strokeWidth="1.1"
-                      />
-                      <path
-                        d="M48 158 C52 122, 128 122, 132 158"
-                        fill="rgba(195, 179, 173, 0.06)"
-                        stroke="rgba(195, 179, 173, 0.22)"
-                        strokeWidth="1.1"
-                      />
-                    </svg>
-                    <span className="speaker-initials">{person.initials}</span>
-                    <span className="speaker-photo-hint">Portrait Slot</span>
+                    <div className="coming-soon-blur speaker-portrait-blur">
+                      <svg viewBox="0 0 180 180" className="speaker-placeholder-svg">
+                        <defs>
+                          <radialGradient id={`grad-${person.id}`} cx="50%" cy="35%" r="65%">
+                            <stop offset="0%" stopColor="rgba(127, 18, 45, 0.55)" />
+                            <stop offset="65%" stopColor="rgba(38, 13, 22, 0.9)" />
+                            <stop offset="100%" stopColor="rgba(12, 12, 12, 0.98)" />
+                          </radialGradient>
+                        </defs>
+                        <rect width="180" height="180" fill={`url(#grad-${person.id})`} />
+                        <path
+                          d="M36 170 V78 A54 54 0 0 1 144 78 V170"
+                          fill="none"
+                          stroke="rgba(184, 138, 59, 0.42)"
+                          strokeWidth="1.2"
+                        />
+                        <circle
+                          cx="90"
+                          cy="66"
+                          r="24"
+                          fill="rgba(195, 179, 173, 0.08)"
+                          stroke="rgba(195, 179, 173, 0.28)"
+                          strokeWidth="1.1"
+                        />
+                        <path
+                          d="M48 158 C52 122, 128 122, 132 158"
+                          fill="rgba(195, 179, 173, 0.06)"
+                          stroke="rgba(195, 179, 173, 0.22)"
+                          strokeWidth="1.1"
+                        />
+                      </svg>
+                      <span className="speaker-initials">{person.initials}</span>
+                    </div>
+                    {!person.isPlaceholder && (
+                      <div className="coming-soon-veil">
+                        <span className="coming-soon-badge coming-soon-badge--subtle">Coming Soon</span>
+                      </div>
+                    )}
                   </div>
                 )}
                 <span className="speaker-cat-pill">{person.categoryLabel}</span>
               </div>
 
-              <div className="speaker-card__content">
+              <div
+                className={`speaker-card__content ${person.isPlaceholder ? 'coming-soon-blur' : ''}`}
+                aria-hidden={person.isPlaceholder ? 'true' : undefined}
+              >
                 <h3>{person.name}</h3>
                 <p className="speaker-role">{person.role}</p>
                 <p className="speaker-org">{person.org}</p>
@@ -110,6 +119,12 @@ export default function SpeakersSection() {
                 </div>
                 <p className="speaker-bio">{person.bio}</p>
               </div>
+
+              {person.isPlaceholder && (
+                <div className="coming-soon-veil coming-soon-veil--card">
+                  <span className="coming-soon-badge">Coming Soon</span>
+                </div>
+              )}
             </article>
           ))}
         </div>

@@ -32,11 +32,20 @@ export default function RulesAndContactSection() {
             <div className="rc-card__block">
               <p className="rc-card__kicker">PRIZES &amp; RECOGNITION</p>
               <h3>{EVENT_PRIZES.title}</h3>
-              <p className="body-copy">
-                {EVENT_PRIZES.confirmed && EVENT_PRIZES.prizePool
-                  ? EVENT_PRIZES.prizePool
-                  : 'Laurel awards, track prizes, special jury honors, and IEEE SPS participation certificates — final prize pool details coming soon.'}
-              </p>
+              {EVENT_PRIZES.confirmed && EVENT_PRIZES.prizePool ? (
+                <p className="body-copy">{EVENT_PRIZES.prizePool}</p>
+              ) : (
+                <div className="rc-prizes-preview coming-soon-wrap" aria-label="Prize details coming soon">
+                  <div className="coming-soon-blur" aria-hidden="true">
+                    <p className="body-copy">
+                      Grand Laurel Champions · Track Excellence Honors · Best Signal Processing Prototype · Special Jury Awards &amp; Certificates
+                    </p>
+                  </div>
+                  <div className="coming-soon-veil">
+                    <span className="coming-soon-badge">Coming Soon</span>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="rc-card__divider" aria-hidden="true"></div>

@@ -448,15 +448,7 @@ export default function App() {
               </div>
             </div>
 
-            <p className="hero-lead hero-stagger" style={{ '--stagger': 4 }}>
-              A two-day, women-only program curated by{' '}
-              <a href="https://www.ieeespskc.in/" target="_blank" rel="noopener noreferrer" className="inline-link">
-                IEEE Signal Processing Society Kerala Chapter
-              </a>{' '}
-              (WISP). Learn directly from domain experts, forge mastery in emerging Signal Processing technologies, unite with fellow strategists, and build working prototypes under the Aegis of our culminating Buildathon.
-            </p>
-
-            <div className="hero-actions hero-stagger" style={{ '--stagger': 5 }}>
+            <div className="hero-actions hero-stagger" style={{ '--stagger': 4 }}>
               <button
                 type="button"
                 className="btn btn--primary"
@@ -853,9 +845,14 @@ export default function App() {
 
                   <div className="track-card__main">
                     <p className="track-card__body">{track.summary}</p>
-                    <div className="track-problem-box">
-                      <span className="track-problem-label">Problem Theme · Placeholder</span>
-                      <p className="track-problem-text">{track.problemStatement}</p>
+                    <div className="track-problem-box coming-soon-wrap" aria-label="Problem statement coming soon">
+                      <div className="coming-soon-blur" aria-hidden="true">
+                        <span className="track-problem-label">Problem Statement</span>
+                        <p className="track-problem-text">{track.problemStatement}</p>
+                      </div>
+                      <div className="coming-soon-veil">
+                        <span className="coming-soon-badge">Problem Statement · Coming Soon</span>
+                      </div>
                     </div>
                   </div>
 

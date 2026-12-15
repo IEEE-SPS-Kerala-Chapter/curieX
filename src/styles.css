@@ -994,12 +994,12 @@ select {
   @keyframes orbit-breathe {
     0%,
     100% {
-      opacity: 0.75;
-      transform: translate(-50%, -50%) scale(1);
+      opacity: 0.78;
+      transform: translate(-50%, -50%) rotate(-2deg) scale(1);
     }
     50% {
       opacity: 1;
-      transform: translate(-50%, -50%) scale(1.018);
+      transform: translate(-50%, -50%) rotate(24deg) scale(1.02);
     }
   }
 
@@ -1035,7 +1035,7 @@ select {
   }
 
   .orbital-rings {
-    animation: orbit-breathe 7s ease-in-out infinite;
+    animation: orbit-breathe 7.5s ease-in-out infinite;
   }
 
   .perspective-grid {
@@ -4151,7 +4151,7 @@ dialog.mobile-drawer[open]:where(:not([data-closing]))::backdrop {
   align-items: center;
   justify-content: center;
   gap: 0.65rem 1.25rem;
-  margin-block: 0.1rem clamp(0.55rem, 1.4vh, 0.85rem);
+  margin-block: 0.15rem clamp(1.1rem, 2.4vh, 1.65rem);
   padding: 0.45rem 1.1rem;
   border-block: 1px solid rgba(184, 138, 59, 0.28);
   background: rgba(12, 12, 12, 0.32);
@@ -4506,4 +4506,87 @@ dialog.mobile-drawer[open]:where(:not([data-closing]))::backdrop {
 .rc-card__actions {
   margin-block-start: auto;
   padding-block-start: 0.4rem;
+}
+
+/* ==========================================================================
+   Blurred "Coming Soon" Overlays for Unannounced Placeholders
+   ========================================================================== */
+.coming-soon-wrap {
+  position: relative;
+  overflow: hidden;
+}
+
+.coming-soon-blur {
+  filter: blur(5.5px);
+  opacity: 0.58;
+  user-select: none;
+  pointer-events: none;
+  transition: filter 0.24s ease, opacity 0.24s ease;
+}
+
+.coming-soon-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 0.75rem;
+  background: radial-gradient(circle, rgba(16, 8, 12, 0.56) 0%, rgba(12, 8, 10, 0.28) 100%);
+  pointer-events: none;
+}
+
+.coming-soon-veil--card {
+  inset-block-start: 2.8rem;
+}
+
+.coming-soon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.42rem 0.95rem;
+  border-radius: var(--radius-pill);
+  background: rgba(14, 8, 11, 0.88);
+  border: 1px solid rgba(223, 182, 100, 0.72);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65), 0 0 18px rgba(184, 138, 59, 0.16);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #F0CF86;
+  text-align: center;
+  backdrop-filter: blur(6px);
+}
+
+.coming-soon-badge--subtle {
+  font-size: 0.62rem;
+  padding: 0.32rem 0.75rem;
+  border-color: rgba(184, 138, 59, 0.45);
+  color: var(--warm-pearl);
+}
+
+.speaker-portrait-blur {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.sponsor-card__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  inline-size: 100%;
+}
+
+.rc-prizes-preview {
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(184, 138, 59, 0.28);
+  background: rgba(61, 16, 30, 0.22);
+}
+
+.rc-prizes-preview .body-copy {
+  margin: 0;
 }
