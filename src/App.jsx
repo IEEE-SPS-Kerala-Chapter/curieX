@@ -17,33 +17,6 @@ import {
   WOMEN_TRACKS,
 } from './data/eventData.js';
 
-const PILLARS = [
-  {
-    num: 'I · SOPHIA',
-    title: 'Counsel of the Oracles',
-    body: 'Interactive keynotes and technical masterclasses led by pioneering women researchers, IEEE SPS distinguished voices, and industry DSP architects.',
-    tag: 'Keynotes & Fireside Dialogues',
-  },
-  {
-    num: 'II · TECHNE',
-    title: 'The Sacred Forge',
-    body: 'Dive hands-on into biomedical signal filtering, audio & speech ML, radar/RF sensing, and real-time embedded DSP pipelines.',
-    tag: 'Guided Lyceum Labs',
-  },
-  {
-    num: 'III · SYMMACHIA',
-    title: 'Sisterhood of the Aegis',
-    body: 'Build an enduring alliance in tech through curated networking circles, mentorship roundtables, and cross-campus peer cohorts.',
-    tag: 'WISP Community Circles',
-  },
-  {
-    num: 'IV · PRAXIS',
-    title: 'Trial of the Strategoi',
-    body: 'Form multidisciplinary teams during the Buildathon to tackle real-world problem statements and present functional solutions to our jury.',
-    tag: 'Day II Buildathon Sprint',
-  },
-];
-
 const RUBRIC_ITEMS = [
   {
     label: 'Signal Processing Depth',
@@ -210,6 +183,7 @@ export default function App() {
               target="_blank"
               rel="noopener noreferrer"
               className="nav-wisp-logo"
+              title="Visit WISP — Women in Signal Processing"
               aria-label="IEEE SPS Kerala Chapter WISP — Women in Signal Processing"
             >
               <img
@@ -224,50 +198,12 @@ export default function App() {
           <nav className="primary-nav" aria-label="Primary">
             <ul className="nav-list">
               <li><a href="#about">About</a></li>
-              <li><a href="#labyrinth">Labyrinth</a></li>
-              <li><a href="#schedule">Timeline</a></li>
               <li><a href="#tracks">Tracks</a></li>
+              <li><a href="#schedule">Timeline</a></li>
               <li><a href="#speakers">Speakers</a></li>
               <li><a href="#sponsors">Sponsors</a></li>
               <li><a href="#faq">FAQ</a></li>
-              <li className="nav-ext-item">
-                <a
-                  href="https://www.ieeespskc.in/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="nav-ext-link"
-                >
-                  <span>SPS Kerala</span>
-                  <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                    <path
-                      d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5"
-                      stroke="currentColor"
-                      strokeWidth="1.3"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </a>
-              </li>
-              <li className="nav-ext-item">
-                <a
-                  href="https://signalprocessingsociety.org/community-involvement/women-signal-processing"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="nav-ext-link"
-                >
-                  <span>WISP</span>
-                  <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                    <path
-                      d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5"
-                      stroke="currentColor"
-                      strokeWidth="1.3"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </a>
-              </li>
+              <li><a href="#labyrinth">Labyrinth</a></li>
             </ul>
           </nav>
 
@@ -277,6 +213,7 @@ export default function App() {
               target="_blank"
               rel="noopener noreferrer"
               className="nav-sps-logo"
+              title="Visit IEEE SPS Kerala Chapter"
               aria-label="IEEE Signal Processing Society Kerala Chapter Website"
             >
               <img
@@ -478,9 +415,6 @@ export default function App() {
                   Inspired by <strong>Minerva</strong>—Greek and Roman mythology’s goddess of wisdom, strategic warfare, mathematics, and inventive craft—and named in tribute to pioneer Marie Curie,{' '}
                   <strong>CURIΣX</strong> summons women technologists and researchers across Kerala to command the signal processing frontier.
                 </p>
-                <p className="body-copy">
-                  Just as Minerva wove foresight into every triumph of techne and strategy, modern engineering breakthroughs—from biomedical telemetry and assistive speech AI to radar sensing—begin with decoding raw signals. Over two days in the Agora, initiates move beyond passive lectures into oracle mentorship, experimental labs, and collaborative prototyping.
-                </p>
               </div>
 
               <aside className="editorial-manifesto reveal-right" aria-label="The Aegis Inscription">
@@ -559,60 +493,6 @@ export default function App() {
                 ))}
               </div>
             </div>
-          </div>
-        </section>
-
-        {/* THE MINOTAUR'S LABYRINTH (STRICTLY LAZY-LOADED ON START CLICK) */}
-        <LabyrinthSection />
-
-        {/* FOUR CORE PILLARS (SUBGRID) */}
-        <section id="pillars" className="section section--pillars" aria-labelledby="pillars-heading">
-          <div className="container">
-            <header className="section-header reveal-header">
-              <p className="eyebrow">III / THE FOUR TEMPLE PILLARS</p>
-              <h2 id="pillars-heading" className="section-title">
-                From Classical Intellect to Working Solutions
-              </h2>
-              <p className="section-subtitle">
-                Designed as an end-to-end odyssey from foundational signal mastery to live prototyping.
-              </p>
-            </header>
-
-            <div className="pillars-grid">
-              {PILLARS.map((pillar, idx) => (
-                <article
-                  key={pillar.num}
-                  className="pillar-card reveal-card"
-                  style={{ '--card-idx': idx }}
-                >
-                  <header className="pillar-card__head">
-                    <span className="pillar-num">{pillar.num}</span>
-                    <h3>{pillar.title}</h3>
-                  </header>
-                  <p className="pillar-card__body">{pillar.body}</p>
-                  <footer className="pillar-card__foot">
-                    <span className="pillar-tag">{pillar.tag}</span>
-                  </footer>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* HORIZONTAL TIMELINE SCHEDULE */}
-        <section id="schedule" className="section section--schedule" aria-labelledby="schedule-heading">
-          <div className="container">
-            <header className="section-header reveal-header">
-              <p className="eyebrow">IV / CHRONICLES OF THE AGORA · EVENT TIMELINE</p>
-              <h2 id="schedule-heading" className="section-title">
-                Two Days of Wisdom, Workshops &amp; Buildathon Execution
-              </h2>
-              <p className="section-subtitle">
-                Scroll horizontally across our structured two-day schedule—from opening talks, panels, and the Agentic AI workshop to Buildathon mentoring and jury finals.
-              </p>
-            </header>
-
-            <HorizontalTimeline days={SCHEDULE_DAYS} />
           </div>
         </section>
 
@@ -713,11 +593,7 @@ export default function App() {
 
                 <div className="buildathon-intro">
                   <div className="buildathon-eyebrow-row">
-                    <p className="eyebrow eyebrow--gold">V / THE AEGIS TRIAL — CULMINATING BUILDATHON</p>
-                    <span className="sprint-status-badge">
-                      <span className="live-beacon" aria-hidden="true"></span>
-                      <span>24-HOUR WOMEN-ONLY BUILDATHON</span>
-                    </span>
+                    <p className="eyebrow eyebrow--gold">II / THE AEGIS TRIAL — CULMINATING BUILDATHON</p>
                   </div>
                   <h2 id="buildathon-heading" className="section-title">
                     Unite Under the Aegis. Decode the Unseen. Forge What’s Next.
@@ -726,12 +602,6 @@ export default function App() {
                     The climax of Curie X is an intensive practical Buildathon where participants form alliances of{' '}
                     <strong>3 to 4 women</strong>, receive curated real-world challenges, and engineer working prototypes guided by IEEE SPS mentors.
                   </p>
-                  <div className="buildathon-highlights">
-                    <div className="highlight-pill">Alliances of 3–4 Women</div>
-                    <div className="highlight-pill">Oracle Matchmaking Available</div>
-                    <div className="highlight-pill">Live Hardware &amp; Software Tracks</div>
-                    <div className="highlight-pill highlight-pill--gold">Laurel Crown Awards &amp; Mentorship</div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -813,7 +683,7 @@ export default function App() {
         <section id="tracks" className="section section--tracks" aria-labelledby="tracks-heading">
           <div className="container">
             <header className="section-header reveal-header">
-              <p className="eyebrow">VI / THE FIVE WOMEN’S IMPACT TRACKS</p>
+              <p className="eyebrow">III / THE FIVE WOMEN’S IMPACT TRACKS</p>
               <h2 id="tracks-heading" className="section-title">
                 Five Tracks Where Women Engineer Solutions for Women
               </h2>
@@ -849,19 +719,26 @@ export default function App() {
                       </div>
                     </div>
                   </div>
-
-                  <footer className="track-card__foot">
-                    <div className="track-tags-list">
-                      {track.tags.map((tag) => (
-                        <span key={tag} className="track-tag">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </footer>
                 </article>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* HORIZONTAL TIMELINE SCHEDULE */}
+        <section id="schedule" className="section section--schedule" aria-labelledby="schedule-heading">
+          <div className="container">
+            <header className="section-header reveal-header">
+              <p className="eyebrow">IV / CHRONICLES OF THE AGORA · EVENT TIMELINE</p>
+              <h2 id="schedule-heading" className="section-title">
+                Two Days of Wisdom, Workshops &amp; Buildathon Execution
+              </h2>
+              <p className="section-subtitle">
+                Scroll horizontally across our structured two-day schedule—from opening talks, panels, and the Agentic AI workshop to Buildathon mentoring and jury finals.
+              </p>
+            </header>
+
+            <HorizontalTimeline days={SCHEDULE_DAYS} />
           </div>
         </section>
 
@@ -875,7 +752,7 @@ export default function App() {
         <section id="faq" className="section section--faq" aria-labelledby="faq-heading">
           <div className="container faq-container">
             <header className="section-header reveal-header">
-              <p className="eyebrow">IX / SCROLLS OF INQUIRY</p>
+              <p className="eyebrow">VII / SCROLLS OF INQUIRY</p>
               <h2 id="faq-heading" className="section-title">
                 Counsel for Prospective Initiates
               </h2>
@@ -908,6 +785,9 @@ export default function App() {
 
         {/* PRIZES, RULES & ORGANISER CONTACT */}
         <RulesAndContactSection />
+
+        {/* THE MINOTAUR'S LABYRINTH (STRICTLY LAZY-LOADED ON START CLICK) */}
+        <LabyrinthSection />
       </main>
 
       <footer className="site-footer">

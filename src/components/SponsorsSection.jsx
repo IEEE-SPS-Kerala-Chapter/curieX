@@ -10,7 +10,7 @@ export default function SponsorsSection() {
     <section id="sponsors" className="section section--sponsors" aria-labelledby="sponsors-heading">
       <div className="container">
         <header className="section-header reveal-header">
-          <p className="eyebrow">VIII / PATRONS &amp; ALLIANCES</p>
+          <p className="eyebrow">VI / PATRONS &amp; ALLIANCES</p>
           <h2 id="sponsors-heading" className="section-title">
             Sponsorships &amp; Collaborations
           </h2>

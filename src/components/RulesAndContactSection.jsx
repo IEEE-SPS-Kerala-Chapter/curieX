@@ -17,7 +17,7 @@ export default function RulesAndContactSection() {
     <section id="contact" className="section section--rules-contact" aria-labelledby="rules-contact-heading">
       <div className="container">
         <header className="section-header reveal-header">
-          <p className="eyebrow">X / LAURELS, GOVERNANCE &amp; CONTACT</p>
+          <p className="eyebrow">VIII / LAURELS, GOVERNANCE &amp; CONTACT</p>
           <h2 id="rules-contact-heading" className="section-title">
             Prizes, Rules &amp; Organiser Desk
           </h2>

@@ -83,7 +83,7 @@ export default function LabyrinthSection() {
     <section id="labyrinth" className="section section--labyrinth" aria-labelledby="labyrinth-heading">
       <div className="container">
         <header className="section-header reveal-header">
-          <p className="eyebrow">II / INTERACTIVE MYTHOLOGY TRIAL</p>
+          <p className="eyebrow">IX / INTERACTIVE MYTHOLOGY TRIAL</p>
           <h2 id="labyrinth-heading" className="section-title">
             The Minotaur’s Labyrinth
           </h2>
