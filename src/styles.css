@@ -204,8 +204,13 @@ select {
   flex-shrink: 0;
 }
 
+.curiex-logo {
+  display: block;
+  object-fit: contain;
+}
+
 .curiex-logo--sm {
-  inline-size: 118px;
+  inline-size: 98px;
   block-size: auto;
 }
 
@@ -450,7 +455,7 @@ select {
   }
 
   .curiex-logo--sm {
-    inline-size: 102px;
+    inline-size: 84px;
   }
 
   .nav-hairline {
@@ -848,7 +853,7 @@ select {
 .curiex-logo--hero {
   position: relative;
   z-index: 1;
-  inline-size: min(440px, 78vw, 52vh);
+  inline-size: min(400px, 78vw, 44vh);
   block-size: auto;
   filter: drop-shadow(0 10px 28px rgba(12, 12, 12, 0.85));
 }
@@ -2217,8 +2222,15 @@ select {
   opacity: 0.9;
 }
 
-.footer-logos a:last-child img {
-  block-size: 22px;
+.footer-logos .footer-curiex-logo img {
+  block-size: 36px;
+  inline-size: auto;
+}
+
+.footer-logos .footer-wisp-logo img,
+.footer-logos .footer-rit-logo img {
+  block-size: 24px;
+  inline-size: auto;
 }
 
 .footer-ext-links {
@@ -3191,36 +3203,35 @@ dialog.mobile-drawer[open]:where(:not([data-closing]))::backdrop {
 .entity-logo-frame {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-inline-size: 132px;
-  min-block-size: 62px;
-  max-block-size: 72px;
-  padding: 0.45rem 0.85rem;
-  border-radius: var(--radius-sm);
-  background: rgba(12, 12, 12, 0.72);
-  border: 1px solid rgba(184, 138, 59, 0.28);
+  justify-content: flex-start;
+  min-block-size: 54px;
+  max-block-size: 68px;
+  padding: 0.15rem 0;
+  background: transparent;
+  border: none;
 }
 
 .entity-logo-frame.is-compact {
-  min-inline-size: 118px;
-  min-block-size: 56px;
+  justify-content: center;
+  min-block-size: 52px;
 }
 
 .entity-logo-frame--curiex .curiex-logo--sm {
-  inline-size: 132px;
+  inline-size: 136px;
+  max-block-size: 56px;
   block-size: auto;
 }
 
 .entity-logo-img {
-  max-block-size: 52px;
-  max-inline-size: 165px;
+  max-block-size: 54px;
+  max-inline-size: 175px;
   inline-size: auto;
   block-size: auto;
   object-fit: contain;
 }
 
 .entity-logo-frame--crest {
-  padding: 0.2rem;
+  padding: 0;
   border: none;
   background: transparent;
 }
@@ -3231,9 +3242,8 @@ dialog.mobile-drawer[open]:where(:not([data-closing]))::backdrop {
 }
 
 .entity-logo-frame--placeholder {
-  background: rgba(61, 16, 30, 0.26);
-  border-style: dashed;
-  border-color: rgba(184, 138, 59, 0.45);
+  background: transparent;
+  border: none;
 }
 
 .sponsor-monogram {

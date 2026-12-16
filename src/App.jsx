@@ -789,6 +789,9 @@ export default function App() {
           <div className="footer-top reveal-card">
             <div className="footer-brand">
               <div className="footer-logos">
+                <a href="#hero" className="footer-curiex-logo" aria-label="CURIEX Home">
+                  <CuriexLogo variant="nav" />
+                </a>
                 <a href="https://www.ieeespskc.in/" target="_blank" rel="noopener noreferrer" aria-label="IEEE SPS Kerala Chapter">
                   <img
                     src={SPS_LOGO_ONLINE}
@@ -812,6 +815,20 @@ export default function App() {
                     alt="IEEE SPS Kerala Chapter WISP — Women in Signal Processing"
                     width="96"
                     height="45"
+                  />
+                </a>
+                <a
+                  href="https://www.rit.ac.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-rit-logo"
+                  aria-label="IEEE SB RIT — Rajiv Gandhi Institute of Technology, Kottayam"
+                >
+                  <img
+                    src="/assets/logos/ieee-sps-sbc-rit.png"
+                    alt="IEEE SB RIT"
+                    width="110"
+                    height="27"
                   />
                 </a>
               </div>

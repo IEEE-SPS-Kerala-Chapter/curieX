@@ -182,6 +182,19 @@ export default function MobileNavDrawer({ ref, onOpenRegister, onOpenChange }) {
                 height="45"
               />
             </a>
+            <a
+              href="https://www.rit.ac.in/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="IEEE SB RIT"
+            >
+              <img
+                src="/assets/logos/ieee-sps-sbc-rit.png"
+                alt="IEEE SB RIT"
+                width="96"
+                height="23"
+              />
+            </a>
           </div>
         </div>
       </div>
