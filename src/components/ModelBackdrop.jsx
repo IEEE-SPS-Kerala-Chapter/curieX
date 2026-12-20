@@ -33,7 +33,7 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
       typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
     const isMobileView =
       typeof window !== 'undefined' && (window.innerWidth < 900 || isCoarsePointer);
-    const maxPixelRatio = isMobileView ? 1.25 : 1.75;
+    const maxPixelRatio = isMobileView ? 1.5 : 1.75;
     const primaryModelUrl = isMobileView ? '/assets/model-mobile.glb' : '/assets/model.glb';
 
     const prefersReducedMotion =
@@ -49,7 +49,7 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
 
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: !isMobileView,
+        antialias: true,
         alpha: true,
         powerPreference: isMobileView ? 'default' : 'high-performance',
       });
