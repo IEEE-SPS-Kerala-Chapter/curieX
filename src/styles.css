@@ -1151,7 +1151,7 @@ select {
   /* Poster-style mobile hero locked cleanly inside stable 100svh (zero URL-bar scroll shift) */
   .hero {
     justify-content: flex-end;
-    padding-block: 0.5rem clamp(1.35rem, 2.6svh, 1.9rem);
+    padding-block: 0.5rem clamp(2.85rem, 6svh, 4.25rem);
   }
 
   .hero::before {
@@ -1171,7 +1171,7 @@ select {
   }
 
   .hero-stage-grid {
-    padding-block-start: clamp(4.5rem, 18svh, 10.5rem);
+    padding-block-start: clamp(2.5rem, 11svh, 7rem);
   }
 
   .hero-wordmark-wrap {
@@ -1220,7 +1220,7 @@ select {
 
 @media (max-width: 540px) {
   .hero {
-    padding-block: 0.4rem 1.45rem;
+    padding-block: 0.4rem clamp(2.75rem, 6.2svh, 3.75rem);
   }
 
   .hero-actions {
