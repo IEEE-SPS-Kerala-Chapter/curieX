@@ -32,7 +32,7 @@ export default function HeroCountdown({ targetIso }) {
 
   if (timeLeft.ended) {
     return (
-      <div className="hero-countdown hero-stagger" style={{ '--stagger': 4 }} aria-live="polite">
+      <div className="hero-countdown" aria-live="polite">
         <span className="hero-countdown__live">CURIΣX IS LIVE</span>
       </div>
     );
@@ -47,8 +47,7 @@ export default function HeroCountdown({ targetIso }) {
 
   return (
     <div
-      className="hero-countdown hero-stagger"
-      style={{ '--stagger': 4 }}
+      className="hero-countdown"
       aria-label="Countdown to CURIE X"
     >
       {units.map((u, idx) => (

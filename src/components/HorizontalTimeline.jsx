@@ -16,7 +16,6 @@ export default function HorizontalTimeline({ days }) {
   const [statusMessage, setStatusMessage] = useState('');
   const [edgeHints, setEdgeHints] = useState({ start: false, end: false });
   const [isDragging, setIsDragging] = useState(false);
-  const [userPausedAuto, setUserPausedAuto] = useState(false);
 
   const tabRefs = useRef([]);
   const trackRef = useRef(null);
@@ -30,7 +29,6 @@ export default function HorizontalTimeline({ days }) {
   const dragStateRef = useRef({ active: false, startX: 0, startScrollLeft: 0, lastX: 0, velocity: 0, lastTime: 0 });
   const momentumRafRef = useRef(null);
   const autoScrollPausedRef = useRef(false);
-  const userPausedAutoRef = useRef(false);
   const manualCooldownUntilRef = useRef(0);
 
   const currentDay = days[activeDay];
@@ -223,7 +221,6 @@ export default function HorizontalTimeline({ days }) {
         prefersReduced ||
         document.hidden ||
         autoScrollPausedRef.current ||
-        userPausedAutoRef.current ||
         dragStateRef.current.active ||
         now < manualCooldownUntilRef.current
       ) {
@@ -405,108 +402,88 @@ export default function HorizontalTimeline({ days }) {
           }
         }}
       >
-        <div className="timeline-carousel__bar">
-          <div className="timeline-carousel__meta">
-            <span className="timeline-date-pill">{currentDay.dateBadge}</span>
-            <span className="timeline-progress-label">
-              Milestone {String(activeIndex + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-            </span>
-          </div>
-
-          <div className="timeline-carousel__controls">
-            <button
-              type="button"
-              className="timeline-nav-btn"
-              onClick={() => {
-                const next = !userPausedAuto;
-                userPausedAutoRef.current = next;
-                setUserPausedAuto(next);
-              }}
-            >
-              <span>{userPausedAuto ? 'Play' : 'Pause'}</span>
-            </button>
+        <div className="timeline-stage">
+          <div className="timeline-side-controls">
             <button
               ref={prevBtnRef}
               type="button"
-              className="timeline-nav-btn"
+              className="timeline-side-arrow timeline-side-arrow--prev"
               aria-label="Previous schedule milestone"
               disabled={activeIndex <= 0}
               onClick={() => handleStep(-1)}
             >
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path
                   d="M10.5 3.5L6 8L10.5 12.5"
                   stroke="currentColor"
-                  strokeWidth="1.6"
+                  strokeWidth="1.7"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               </svg>
-              <span>Prev</span>
             </button>
             <button
               ref={nextBtnRef}
               type="button"
-              className="timeline-nav-btn"
+              className="timeline-side-arrow timeline-side-arrow--next"
               aria-label="Next schedule milestone"
               disabled={activeIndex >= total - 1}
               onClick={() => handleStep(1)}
             >
-              <span>Next</span>
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                 <path
                   d="M5.5 3.5L10 8L5.5 12.5"
                   stroke="currentColor"
-                  strokeWidth="1.6"
+                  strokeWidth="1.7"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               </svg>
             </button>
           </div>
-        </div>
 
-        <div
-          ref={trackRef}
-          className={`timeline-track ${isDragging ? 'is-dragging' : ''} ${edgeHints.start ? 'more-start' : ''} ${edgeHints.end ? 'more-end' : ''}`}
-          tabIndex={0}
-          role="group"
-          aria-label="Horizontal event timeline milestones"
-          onPointerDown={handleTrackPointerDown}
-          onPointerMove={handleTrackPointerMove}
-          onPointerUp={handleTrackPointerUp}
-          onPointerCancel={handleTrackPointerUp}
-          onLostPointerCapture={handleTrackPointerUp}
-        >
-          {items.map((item, idx) => {
-            const isCurrent = idx === activeIndex;
-            return (
-              <article
-                key={`${activeDay}-${item.step}`}
-                data-timeline-slide
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`${idx + 1} of ${total}`}
-                className={`timeline-card ${isCurrent ? 'is-current' : ''}`}
-              >
-                <div className="timeline-node-row" aria-hidden="true">
-                  <span className="timeline-node-dot">
-                    <span className="timeline-node-num">{item.step}</span>
-                  </span>
-                  <span className="timeline-node-rail"></span>
-                </div>
-
-                <div className="timeline-card__body">
-                  <div className="timeline-card__top">
-                    <span className="timeline-time">{item.time}</span>
-                    <span className="timeline-format-badge">{item.format}</span>
+          <div
+            ref={trackRef}
+            className={`timeline-track ${isDragging ? 'is-dragging' : ''} ${edgeHints.start ? 'more-start' : ''} ${edgeHints.end ? 'more-end' : ''}`}
+            tabIndex={0}
+            role="group"
+            aria-label="Horizontal event timeline milestones"
+            onPointerDown={handleTrackPointerDown}
+            onPointerMove={handleTrackPointerMove}
+            onPointerUp={handleTrackPointerUp}
+            onPointerCancel={handleTrackPointerUp}
+            onLostPointerCapture={handleTrackPointerUp}
+          >
+            {items.map((item, idx) => {
+              const isCurrent = idx === activeIndex;
+              return (
+                <article
+                  key={`${activeDay}-${item.step}`}
+                  data-timeline-slide
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${idx + 1} of ${total}`}
+                  className={`timeline-card ${isCurrent ? 'is-current' : ''}`}
+                >
+                  <div className="timeline-node-row" aria-hidden="true">
+                    <span className="timeline-node-dot">
+                      <span className="timeline-node-num">{item.step}</span>
+                    </span>
+                    <span className="timeline-node-rail"></span>
                   </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.desc}</p>
-                </div>
-              </article>
-            );
-          })}
+
+                  <div className="timeline-card__body">
+                    <div className="timeline-card__top">
+                      <span className="timeline-time">{item.time}</span>
+                      <span className="timeline-format-badge">{item.format}</span>
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p>{item.desc}</p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </div>
 
         <p className="visually-hidden" role="status" aria-live="polite">

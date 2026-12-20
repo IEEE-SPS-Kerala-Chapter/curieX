@@ -377,7 +377,7 @@ export const CURIEX = Object.freeze({
     cursorExplore: 'Explore',
   },
   assets: {
-    heroStatue: '/assets/phil.png',
+    heroStatue: '/assets/minerva-hero-bg.jpg',
     heroStatueAlt: 'Classical statue in the CURIE X hero artwork',
     spsLogoOnline: 'https://www.ieeespskc.in/img/logo/sps%20kc%20png.png',
     spsLogoFallback: '/assets/logos/ieee-sps-kerala.png',

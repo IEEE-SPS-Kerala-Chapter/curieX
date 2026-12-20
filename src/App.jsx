@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import CuriexLogo from './components/CuriexLogo.jsx';
 import EntityLogo from './components/EntityLogo.jsx';
 import HeroCountdown from './components/HeroCountdown.jsx';
 import HorizontalTimeline from './components/HorizontalTimeline.jsx';
+import ModelBackdrop from './components/ModelBackdrop.jsx';
 import SpeakersSection from './components/SpeakersSection.jsx';
 import SponsorsSection from './components/SponsorsSection.jsx';
 import RulesAndContactSection from './components/RulesAndContactSection.jsx';
@@ -82,13 +83,58 @@ export default function App() {
   const registerModalRef = useRef(null);
   const mobileDrawerRef = useRef(null);
   const buildathonBannerRef = useRef(null);
+  const introTimersRef = useRef([]);
 
+  const [introStage, setIntroStage] = useState('loading'); // 'loading' -> 'model' -> 'logo' -> 'ready'
   const [checkerMode, setCheckerMode] = useState('solo');
   const [activeRubricIdx, setActiveRubricIdx] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
+  const showModel = introStage !== 'loading';
+  const showLogo = introStage === 'logo' || introStage === 'ready';
+  const showRest = introStage === 'ready';
+
+  const clearIntroTimers = useCallback(() => {
+    introTimersRef.current.forEach((id) => window.clearTimeout(id));
+    introTimersRef.current = [];
+  }, []);
+
+  // Stage 1: Model appears on left third -> Stage 2: CurieX logo in right two-thirds -> Stage 3: +1s delay, load everything else
+  const handleModelReady = useCallback(() => {
+    clearIntroTimers();
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setIntroStage('ready');
+      return;
+    }
+
+    setIntroStage('model');
+    const logoTimer = window.setTimeout(() => {
+      setIntroStage('logo');
+      const restTimer = window.setTimeout(() => {
+        setIntroStage('ready');
+      }, 1000);
+      introTimersRef.current.push(restTimer);
+    }, 650);
+    introTimersRef.current.push(logoTimer);
+  }, [clearIntroTimers]);
+
+  const handleModelError = useCallback(() => {
+    clearIntroTimers();
+    setIntroStage('logo');
+    const restTimer = window.setTimeout(() => {
+      setIntroStage('ready');
+    }, 1000);
+    introTimersRef.current.push(restTimer);
+  }, [clearIntroTimers]);
+
+  useEffect(() => () => clearIntroTimers(), [clearIntroTimers]);
+
   // Interactive spotlight pointer coordinates on the Buildathon banner
   useEffect(() => {
+    if (!showRest) return undefined;
     const container = buildathonBannerRef.current;
     if (!container) return undefined;
 
@@ -111,7 +157,7 @@ export default function App() {
       resizeObserver.disconnect();
       container.removeEventListener('pointermove', handlePointerMove);
     };
-  }, []);
+  }, [showRest]);
 
   // Fallback for browsers without native <details name> exclusive accordion support
   useEffect(() => {
@@ -130,8 +176,9 @@ export default function App() {
     return () => document.removeEventListener('toggle', handleToggle, { capture: true });
   }, []);
 
-  // Choreographed viewport-entry animations via IntersectionObserver (respects prefers-reduced-motion)
+  // Choreographed viewport-entry animations via IntersectionObserver (activates once Stage 3 mounts page sections)
   useEffect(() => {
+    if (!showRest) return undefined;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const targets = document.querySelectorAll('.reveal-card, .reveal-header, .reveal-left, .reveal-right');
 
@@ -154,7 +201,7 @@ export default function App() {
 
     targets.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [showRest]);
 
   const openRegistration = () => {
     registerModalRef.current?.open();
@@ -165,7 +212,7 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${showRest ? 'is-page-ready' : 'is-page-intro'}`}>
       <div className="site-fixed-backdrop" aria-hidden="true">
         <img
           src="/assets/minerva-hero-bg.jpg"
@@ -176,14 +223,29 @@ export default function App() {
           fetchPriority="high"
         />
         <div className="hero-vignette"></div>
+        <svg className="perspective-grid" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="80" y1="0" x2="170" y2="900" stroke="#7F122D" strokeWidth="1.2" opacity="0.55" />
+          <line x1="1360" y1="0" x2="1270" y2="900" stroke="#7F122D" strokeWidth="1.2" opacity="0.55" />
+          <line x1="0" y1="240" x2="1440" y2="335" stroke="#7F122D" strokeWidth="1.2" opacity="0.5" />
+          <line x1="0" y1="735" x2="1440" y2="635" stroke="#7F122D" strokeWidth="1.2" opacity="0.5" />
+          <line x1="210" y1="0" x2="210" y2="900" stroke="#65162B" strokeWidth="0.75" opacity="0.3" />
+          <line x1="1230" y1="0" x2="1230" y2="900" stroke="#65162B" strokeWidth="0.75" opacity="0.3" />
+        </svg>
       </div>
+
+      {/* FIXED 3D GLB MODEL LAYER BETWEEN BACKGROUND (z=0) AND CONTENT (z=2) */}
+      <ModelBackdrop
+        isVisible={showModel}
+        onModelReady={handleModelReady}
+        onModelError={handleModelError}
+      />
 
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
 
       {/* SINGLE-TIER ARCHITECTURAL EDITORIAL NAVBAR */}
-      <header className="site-header">
+      <header className={`site-header ${showRest ? 'is-revealed' : 'is-intro-hidden'}`}>
         <div className="container nav-inner">
           <div className="nav-brand-cluster">
             <a href="#hero" className="brand-link" aria-label="CURIEX Home">
@@ -284,118 +346,102 @@ export default function App() {
       <main id="main-content">
         {/* HERO SECTION */}
         <section id="hero" className="hero" aria-labelledby="hero-title">
-          <svg className="perspective-grid" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
-            <line x1="80" y1="0" x2="170" y2="900" stroke="#7F122D" strokeWidth="1.2" opacity="0.55" />
-            <line x1="1360" y1="0" x2="1270" y2="900" stroke="#7F122D" strokeWidth="1.2" opacity="0.55" />
-            <line x1="0" y1="240" x2="1440" y2="335" stroke="#7F122D" strokeWidth="1.2" opacity="0.5" />
-            <line x1="0" y1="735" x2="1440" y2="635" stroke="#7F122D" strokeWidth="1.2" opacity="0.5" />
-            <line x1="210" y1="0" x2="210" y2="900" stroke="#65162B" strokeWidth="0.75" opacity="0.3" />
-            <line x1="1230" y1="0" x2="1230" y2="900" stroke="#65162B" strokeWidth="0.75" opacity="0.3" />
-          </svg>
+          <div className="hero-stage-grid">
+            <div className="hero-model-spacer" aria-hidden="true"></div>
 
-          <div className="container hero-content">
-            <div className="hero-wordmark-wrap hero-stagger" style={{ '--stagger': 1 }}>
-              <svg className="orbital-rings" viewBox="0 0 820 340" aria-hidden="true">
-                <ellipse
-                  cx="410"
-                  cy="170"
-                  rx="370"
-                  ry="124"
-                  transform="rotate(-11 410 170)"
-                  fill="none"
-                  stroke="#B3928D"
-                  strokeWidth="1"
-                  opacity="0.52"
-                />
-                <ellipse
-                  cx="410"
-                  cy="170"
-                  rx="382"
-                  ry="132"
-                  transform="rotate(-11 410 170)"
-                  fill="none"
-                  stroke="#603D41"
-                  strokeWidth="0.9"
-                  opacity="0.7"
-                />
-              </svg>
-              <CuriexLogo variant="hero" />
-            </div>
-
-            <div className="headline-orbit-stage hero-stagger" style={{ '--stagger': 2 }}>
-              {/* Owl of Minerva & Olive Wreath Crest */}
-              <svg className="minerva-crest-emblem" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true">
-                <g fill="none" stroke="#B88A3B" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M16 44C10 35 11 21 19 13" opacity="0.85" />
-                  <path d="M48 44C54 35 53 21 45 13" opacity="0.85" />
-                  <path d="M22 14L27 20H37L42 14" stroke="#C3B3AD" />
-                  <path d="M23 20C21 28 23 39 32 45C41 39 43 28 41 20" fill="rgba(61, 16, 30, 0.55)" />
-                  <circle cx="27.5" cy="24" r="3" stroke="#C3B3AD" />
-                  <circle cx="36.5" cy="24" r="3" stroke="#C3B3AD" />
-                  <path d="M32 26V29.5" />
-                  <path d="M26 32C28 35 36 35 38 32" opacity="0.8" />
-                  <path d="M24 49H40" stroke="#C3B3AD" />
-                </g>
-              </svg>
-
-              <h1 id="hero-title" className="hero-display">
-                <span className="hero-display__line">Where wisdom</span>
-                <span className="hero-display__line"><em>commands the signal.</em></span>
-              </h1>
-            </div>
-
-            {/* SUBTLE EDITORIAL VENUE & DATE LINE */}
-            <div className="hero-event-banner hero-stagger" style={{ '--stagger': 3 }} aria-label="Event date and venue">
-              <div className="hero-event-pill">
-                <span className="hero-event-icon" aria-hidden="true">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                    <rect x="3" y="4.5" width="18" height="16.5" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
-                    <path d="M8 2.5V6.5M16 2.5V6.5M3 9.5H21" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                  </svg>
-                </span>
-                <span className="hero-event-label">{EVENT_DETAILS.dateLabel}</span>
-                <strong className="hero-event-value">{EVENT_DETAILS.dateValue}</strong>
+            <div className="hero-content">
+              <div className={`hero-wordmark-wrap intro-logo-stage ${showLogo ? 'is-revealed' : ''}`}>
+                <svg className="orbital-rings" viewBox="0 0 820 340" aria-hidden="true">
+                  <ellipse
+                    cx="410"
+                    cy="170"
+                    rx="370"
+                    ry="124"
+                    transform="rotate(-11 410 170)"
+                    fill="none"
+                    stroke="#B3928D"
+                    strokeWidth="1"
+                    opacity="0.52"
+                  />
+                  <ellipse
+                    cx="410"
+                    cy="170"
+                    rx="382"
+                    ry="132"
+                    transform="rotate(-11 410 170)"
+                    fill="none"
+                    stroke="#603D41"
+                    strokeWidth="0.9"
+                    opacity="0.7"
+                  />
+                </svg>
+                <CuriexLogo variant="hero" />
               </div>
 
-              <span className="hero-event-sep" aria-hidden="true"></span>
-
-              <div className="hero-event-pill">
-                <span className="hero-event-icon" aria-hidden="true">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                    <path
-                      d="M12 21C15.5 17.4 19 13.8 19 9.5C19 5.63 15.87 2.5 12 2.5C8.13 2.5 5 5.63 5 9.5C5 13.8 8.5 17.4 12 21Z"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinejoin="round"
-                    />
-                    <circle cx="12" cy="9.5" r="2.6" stroke="currentColor" strokeWidth="1.6" />
-                  </svg>
-                </span>
-                <span className="hero-event-label">{EVENT_DETAILS.venueLabel}</span>
-                <strong className="hero-event-value">{EVENT_DETAILS.venueValue}</strong>
+              <div className={`headline-orbit-stage intro-rest-stage ${showRest ? 'is-revealed' : ''}`} style={{ '--rest-delay': '0ms' }}>
+                <h1 id="hero-title" className="hero-display">
+                  <span className="hero-display__line">Where wisdom</span>
+                  <span className="hero-display__line"><em>commands the signal.</em></span>
+                </h1>
               </div>
-            </div>
 
-            <HeroCountdown targetIso={EVENT_DETAILS.countdownTargetIso} />
+              {/* SUBTLE EDITORIAL VENUE & DATE LINE */}
+              <div className={`hero-event-banner intro-rest-stage ${showRest ? 'is-revealed' : ''}`} style={{ '--rest-delay': '110ms' }} aria-label="Event date and venue">
+                <div className="hero-event-pill">
+                  <span className="hero-event-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                      <rect x="3" y="4.5" width="18" height="16.5" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
+                      <path d="M8 2.5V6.5M16 2.5V6.5M3 9.5H21" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                    </svg>
+                  </span>
+                  <span className="hero-event-label">{EVENT_DETAILS.dateLabel}</span>
+                  <strong className="hero-event-value">{EVENT_DETAILS.dateValue}</strong>
+                </div>
 
-            <div className="hero-actions hero-stagger" style={{ '--stagger': 5 }}>
-              <button
-                type="button"
-                className="btn btn--primary"
-                id="hero-register-btn"
-                onClick={openRegistration}
-              >
-                Register Your Spot
-              </button>
-              <a href="#buildathon" className="btn btn--secondary">
-                Enter the Buildathon
-              </a>
+                <span className="hero-event-sep" aria-hidden="true"></span>
+
+                <div className="hero-event-pill">
+                  <span className="hero-event-icon" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+                      <path
+                        d="M12 21C15.5 17.4 19 13.8 19 9.5C19 5.63 15.87 2.5 12 2.5C8.13 2.5 5 5.63 5 9.5C5 13.8 8.5 17.4 12 21Z"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinejoin="round"
+                      />
+                      <circle cx="12" cy="9.5" r="2.6" stroke="currentColor" strokeWidth="1.6" />
+                    </svg>
+                  </span>
+                  <span className="hero-event-label">{EVENT_DETAILS.venueLabel}</span>
+                  <strong className="hero-event-value">{EVENT_DETAILS.venueValue}</strong>
+                </div>
+              </div>
+
+              <div className={`intro-rest-stage ${showRest ? 'is-revealed' : ''}`} style={{ '--rest-delay': '200ms' }}>
+                <HeroCountdown targetIso={EVENT_DETAILS.countdownTargetIso} />
+              </div>
+
+              <div className={`hero-actions intro-rest-stage ${showRest ? 'is-revealed' : ''}`} style={{ '--rest-delay': '300ms' }}>
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  id="hero-register-btn"
+                  onClick={openRegistration}
+                >
+                  Register Your Spot
+                </button>
+                <a href="#buildathon" className="btn btn--secondary">
+                  Enter the Buildathon
+                </a>
+              </div>
             </div>
           </div>
 
-          <div className="greek-meander-frieze" aria-hidden="true"></div>
+          <div className={`greek-meander-frieze intro-rest-stage ${showRest ? 'is-revealed' : ''}`} aria-hidden="true"></div>
         </section>
 
+        {showRest && (
+          <div className="page-rest-sections">
         {/* ABOUT & MANIFESTO */}
         <section id="about" className="section section--about" aria-labelledby="about-heading">
           <div className="container">
@@ -782,9 +828,12 @@ export default function App() {
 
         {/* THE MINOTAUR'S LABYRINTH (STRICTLY LAZY-LOADED ON START CLICK) */}
         <LabyrinthSection />
+          </div>
+        )}
       </main>
 
-      <footer className="site-footer">
+      {showRest && (
+      <footer className="site-footer page-rest-sections">
         <div className="container">
           <div className="footer-top reveal-card">
             <div className="footer-brand">
@@ -935,6 +984,7 @@ export default function App() {
           </div>
         </div>
       </footer>
+      )}
 
       <MobileNavDrawer
         ref={mobileDrawerRef}
