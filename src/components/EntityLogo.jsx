@@ -24,8 +24,11 @@ export default function EntityLogo({ entity, compact = false }) {
           <img
             src={entity.logoSrc}
             alt={entity.logoAlt || entity.name || entity.title}
+            width={entity.logoWidth || 168}
+            height={entity.logoHeight || 44}
             className="entity-logo-img"
             loading="lazy"
+            decoding="async"
             onError={() => setImgStage('fallback')}
           />
         </div>
