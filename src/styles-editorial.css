@@ -1509,10 +1509,15 @@ html.lenis {
 }
 
 .section--pack {
+  padding-block: clamp(7rem, 11vw, 9.75rem) clamp(5.5rem, 9vw, 8.25rem);
   background:
     radial-gradient(ellipse 75% 45% at 50% 0%, rgba(101, 22, 43, 0.34), transparent 68%),
     linear-gradient(180deg, #090608 0%, #10080B 100%);
   backdrop-filter: none;
+}
+
+.section--pack .section-header--center {
+  margin-block-end: clamp(3rem, 6vw, 4.75rem);
 }
 
 .section--buildathon {
@@ -1591,6 +1596,37 @@ html.lenis {
     linear-gradient(155deg, #5F1328 0%, #3E0C1B 58%, #220710 100%);
   border-color: rgba(244, 216, 147, 0.34);
   box-shadow: 0 24px 52px rgba(0, 0, 0, 0.36);
+}
+
+.aegis-charter-bar {
+  margin-block-start: clamp(1.25rem, 2.2vw, 1.75rem);
+  padding: clamp(1.35rem, 2.4vw, 1.85rem);
+  border-radius: 1.5rem;
+  border: 1px solid rgba(223, 182, 100, 0.24);
+  background: linear-gradient(160deg, rgba(22, 10, 15, 0.94), rgba(11, 6, 9, 0.98));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+}
+
+.aegis-charter-bar__cols {
+  flex: 1 1 520px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.25rem 2rem;
+}
+
+.aegis-charter-item p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.56;
+  color: rgba(226, 206, 200, 0.84);
+}
+
+.aegis-charter-bar__action {
+  flex-shrink: 0;
 }
 
 .aegis-panel__head {
@@ -1895,13 +1931,13 @@ html.lenis {
 .pack-bento {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 @media (min-width: 700px) {
   .pack-bento {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.15rem;
+    gap: 1.5rem;
   }
 
   .pack-card--span-7 {
@@ -1912,7 +1948,7 @@ html.lenis {
 @media (min-width: 1024px) {
   .pack-bento {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 1.15rem;
+    gap: 1.65rem;
   }
 
   .pack-card--span-7 { grid-column: span 7; }
@@ -1925,9 +1961,9 @@ html.lenis {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 0.9rem;
+  gap: 1.25rem;
   min-inline-size: 0;
-  padding: clamp(1.25rem, 2vw, 1.65rem);
+  padding: clamp(1.65rem, 2.5vw, 2.25rem);
   border-radius: 1.5rem;
   border: 1px solid rgba(195, 179, 173, 0.15);
   background: linear-gradient(160deg, rgba(25, 11, 16, 0.96), rgba(13, 7, 10, 0.98));
@@ -1996,7 +2032,7 @@ html.lenis {
   display: grid;
   place-items: center;
   flex: 1;
-  padding-block: 0.25rem;
+  padding-block: 0.75rem;
 }
 
 .pack-art {
@@ -2017,14 +2053,14 @@ html.lenis {
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  gap: 1.25rem;
+  gap: 1.6rem;
 }
 
 .pack-card__side-art {
   flex: 0 0 124px;
   display: grid;
   place-items: center;
-  padding: 0.5rem;
+  padding: 0.6rem;
   border-radius: 1rem;
   background: rgba(12, 6, 9, 0.48);
   border: 1px solid rgba(223, 182, 100, 0.16);
@@ -2033,12 +2069,12 @@ html.lenis {
 .pack-card__caption {
   display: flex;
   flex-direction: column;
-  gap: 0.28rem;
+  gap: 0.5rem;
   min-inline-size: 0;
 }
 
 .pack-card--horizontal .pack-card__caption .pack-stat-pill {
-  margin-block-end: 0.25rem;
+  margin-block-end: 0.35rem;
 }
 
 .pack-card__caption h3 {
@@ -2063,13 +2099,13 @@ html.lenis {
 }
 
 .pack-footer-cta {
-  margin-block-start: 1.5rem;
+  margin-block-start: 2.35rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem 1.5rem;
-  padding: 1.15rem 1.5rem;
+  gap: 1.25rem 1.75rem;
+  padding: 1.45rem 1.85rem;
   border-radius: 1.25rem;
   border: 1px solid rgba(223, 182, 100, 0.24);
   background: rgba(24, 10, 15, 0.72);
@@ -3529,10 +3565,18 @@ dialog.modal-dialog::backdrop {
     overflow: hidden;
   }
 
-  /* Experience Pack Mobile Bento — true 2-col visual-first Bento mirroring desktop */
+  /* Experience Pack Mobile Bento — generously spaced 2-col visual-first Bento */
+  .section--pack {
+    padding-block: 4.25rem 3.75rem;
+  }
+
+  .section--pack .section-header--center {
+    margin-block-end: 2.25rem;
+  }
+
   .pack-bento {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
+    gap: 1rem;
   }
 
   .pack-card--span-7,
@@ -3546,9 +3590,9 @@ dialog.modal-dialog::backdrop {
   }
 
   .pack-card {
-    padding: 0.9rem 0.9rem;
-    border-radius: 1.1rem;
-    gap: 0.55rem;
+    padding: 1.2rem 1.15rem;
+    border-radius: 1.15rem;
+    gap: 0.85rem;
   }
 
   .pack-stat-pill {
@@ -3564,13 +3608,13 @@ dialog.modal-dialog::backdrop {
 
   .pack-card__caption p {
     font-size: 0.74rem;
-    line-height: 1.38;
+    line-height: 1.44;
   }
 
   .pack-card--horizontal {
     flex-direction: row;
     align-items: center;
-    gap: 0.85rem;
+    gap: 1.1rem;
   }
 
   .pack-card__side-art {
@@ -3580,12 +3624,12 @@ dialog.modal-dialog::backdrop {
   }
 
   .pack-footer-cta {
-    margin-block-start: 1rem;
+    margin-block-start: 1.75rem;
     justify-content: center;
     text-align: center;
-    gap: 0.7rem;
-    padding: 0.9rem 1rem;
-    border-radius: 1rem;
+    gap: 0.85rem;
+    padding: 1.15rem 1.2rem;
+    border-radius: 1.05rem;
   }
 
   .pack-footer-note {

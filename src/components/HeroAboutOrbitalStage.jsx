@@ -570,7 +570,7 @@ export default function HeroAboutOrbitalStage({
 
           {showRest && !isDesktop && (
             <>
-              <section className="orbital-panel orbital-panel--pillars-mob" data-orbital-slide aria-label="CURIE X and WISP Pillars">
+              <section className="orbital-panel orbital-panel--pillars-mob" data-orbital-slide aria-label="CURIE X and IEEE SPS Kerala Pillars">
                 <div className="orbital-mob-pillars-wrap">
                   <p className="eyebrow eyebrow--gold">THE PILLARS BEHIND <CuriexLogo variant="inline" ariaLabel="CURIE X" /> · I</p>
                   <div className="orbital-mob-entity-stack">
@@ -603,7 +603,7 @@ export default function HeroAboutOrbitalStage({
                 </div>
               </section>
 
-              <section className="orbital-panel orbital-panel--pillars-mob" data-orbital-slide aria-label="IEEE SPS Kerala and RIT Pillars">
+              <section className="orbital-panel orbital-panel--pillars-mob" data-orbital-slide aria-label="WISP and RIT Pillars">
                 <div className="orbital-mob-pillars-wrap">
                   <p className="eyebrow eyebrow--gold">THE PILLARS BEHIND <CuriexLogo variant="inline" ariaLabel="CURIE X" /> · II</p>
                   <div className="orbital-mob-entity-stack">

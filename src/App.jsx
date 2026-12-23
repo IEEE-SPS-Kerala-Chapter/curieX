@@ -152,13 +152,12 @@ const FAQS = [
 ];
 
 const NAV_ITEMS = [
+  { id: 'hero', label: 'Hero' },
   { id: 'about', label: 'About' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'prizes', label: 'Prizes' },
+  { id: 'buildathon', label: 'Buildathon' },
+  { id: 'prizes', label: 'Extra' },
   { id: 'tracks', label: 'Tracks' },
-  { id: 'schedule', label: 'Timeline' },
-  { id: 'venue', label: 'Venue' },
-  { id: 'sponsors', label: 'Sponsors' },
+  { id: 'schedule', label: 'Schedule' },
   { id: 'faq', label: 'FAQ' },
 ];
 
@@ -450,8 +449,10 @@ export default function App() {
       const observedIds = ['about', 'experience', 'buildathon', 'prizes', 'tracks', 'schedule', 'speakers', 'venue', 'sponsors', 'faq', 'contact', 'labyrinth'];
       const observedEls = new WeakSet();
       const mapToNavId = {
-        buildathon: 'experience',
+        experience: 'buildathon',
         speakers: 'schedule',
+        venue: 'schedule',
+        sponsors: 'schedule',
         contact: 'faq',
         labyrinth: 'faq',
       };
@@ -908,6 +909,40 @@ export default function App() {
                 </div>
               </div>
             </div>
+
+            {/* Buildathon Eligibility, Submission Requirements & Official Rules Link */}
+            <aside className="aegis-charter-bar reveal-card" aria-label="Buildathon eligibility, submissions, and rules">
+              <div className="aegis-charter-bar__cols">
+                <div className="aegis-charter-item">
+                  <span className="aegis-panel__kicker">ELIGIBILITY</span>
+                  <p>
+                    100% women-only cohort open to undergraduate &amp; postgraduate students, researchers, and early-career engineers. Both IEEE and non-IEEE participants are welcome.
+                  </p>
+                </div>
+
+                <div className="aegis-charter-item">
+                  <span className="aegis-panel__kicker">SUBMISSION REQUIREMENTS</span>
+                  <p>
+                    Every squad submits a working signal-processing prototype or live demo, judge-accessible source repository, short technical brief, and a live pitch before Day 2 presentations.
+                  </p>
+                </div>
+              </div>
+
+              <div className="aegis-charter-bar__action">
+                <a href="#contact" className="btn btn--secondary">
+                  <span>Official Rules &amp; Charter</span>
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path
+                      d="M3.5 8H12.5M9 4.5L12.5 8L9 11.5"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </a>
+              </div>
+            </aside>
           </div>
         </section>
 

@@ -41,23 +41,6 @@ export const ABOUT_ENTITIES = [
     highlights: ['Two-Day Women-Only Cohort', 'Keynotes, Panels & Agentic Lab', 'Practical Impact Buildathon'],
   },
   {
-    id: 'wisp',
-    badge: 'WOMEN IN SIGNAL PROCESSING',
-    title: 'About IEEE SPS KC WISP',
-    subtitle: 'IEEE SPS Kerala Chapter WISP Initiative',
-    logoType: 'image',
-    logoSrc: '/assets/logos/wisp-kerala.webp',
-    logoAlt: 'IEEE SPS Kerala Chapter WISP — Women in Signal Processing',
-    logoWidth: 136,
-    logoHeight: 64,
-    href: 'https://signalprocessingsociety.org/community-involvement/women-signal-processing',
-    linkLabel: 'WISP Global Portal',
-    external: true,
-    description:
-      'Women in Signal Processing (WISP) under the IEEE Signal Processing Society Kerala Chapter champions women students, researchers, and engineers across Kerala—creating inclusive technical arenas, mentorship circles, and leadership pathways in signal processing and intelligent systems.',
-    highlights: ['Women-Led Technical Mentorship', 'Cross-Campus Peer Sisterhood', 'Research & Career Pathways'],
-  },
-  {
     id: 'spskc',
     badge: 'PARENT SOCIETY CHAPTER',
     title: 'About IEEE SPS KC',
@@ -73,6 +56,23 @@ export const ABOUT_ENTITIES = [
     description:
       'The IEEE Signal Processing Society Kerala Chapter is one of the most vibrant technical society chapters in IEEE Region 10, advancing research, industrial collaboration, distinguished lectures, and student-driven innovation across audio, biomedical, vision, radar, and AI-driven signal processing.',
     highlights: ['Distinguished Lectures & Labs', 'Industry–Academia Bridge', 'Statewide Student Network'],
+  },
+  {
+    id: 'wisp',
+    badge: 'WOMEN IN SIGNAL PROCESSING',
+    title: 'About IEEE SPS KC WISP',
+    subtitle: 'IEEE SPS Kerala Chapter WISP Initiative',
+    logoType: 'image',
+    logoSrc: '/assets/logos/wisp-kerala.webp',
+    logoAlt: 'IEEE SPS Kerala Chapter WISP — Women in Signal Processing',
+    logoWidth: 136,
+    logoHeight: 64,
+    href: 'https://signalprocessingsociety.org/community-involvement/women-signal-processing',
+    linkLabel: 'WISP Global Portal',
+    external: true,
+    description:
+      'Women in Signal Processing (WISP) under the IEEE Signal Processing Society Kerala Chapter champions women students, researchers, and engineers across Kerala—creating inclusive technical arenas, mentorship circles, and leadership pathways in signal processing and intelligent systems.',
+    highlights: ['Women-Led Technical Mentorship', 'Cross-Campus Peer Sisterhood', 'Research & Career Pathways'],
   },
   {
     id: 'sbscrit',
