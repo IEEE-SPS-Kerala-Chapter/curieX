@@ -1,0 +1,582 @@
+/* ==========================================================================
+   CURIΣX — Complete Scroll-Reactive & Living Motion System
+   100% compositor-safe (transform, opacity), zero layout thrashing,
+   progressive-enhanced via native CSS Scroll-Driven Animations (`scroll()` &
+   `view()`), with full `prefers-reduced-motion` safety.
+   ========================================================================== */
+
+/* ==========================================================================
+   0. CURIΣX Logo Splash Preloader (Replaces Percentage Spinner)
+   ========================================================================== */
+body:has(.site-preloader:not(.is-fading)) {
+  overflow: hidden;
+}
+
+.site-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(
+      ellipse 46% 40% at 50% 48%,
+      rgba(223, 182, 100, 0.16) 0%,
+      rgba(92, 18, 38, 0.18) 38%,
+      #070406 76%
+    ),
+    #070406;
+  opacity: 1;
+  transition: opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-preloader.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.site-preloader__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+  padding-inline: 1.5rem;
+  transform: scale(1);
+  opacity: 1;
+  transition:
+    transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s ease;
+}
+
+.site-preloader.is-fading .site-preloader__inner {
+  transform: scale(1.045);
+  opacity: 0;
+}
+
+.site-preloader__inner .curiex-logo--hero {
+  inline-size: clamp(200px, 44vw, 340px);
+  max-inline-size: 100%;
+  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.85));
+}
+
+.site-preloader__bar {
+  position: relative;
+  display: block;
+  inline-size: clamp(120px, 28vw, 200px);
+  block-size: 1.5px;
+  border-radius: 999px;
+  background: rgba(223, 182, 100, 0.18);
+  overflow: hidden;
+}
+
+.site-preloader__bar::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 46%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent 0%, #DFB664 45%, #F4D893 70%, transparent 100%);
+  transform: translate3d(-110%, 0, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes curiex-preloader-breathe {
+    0%, 100% {
+      opacity: 0.88;
+      transform: scale(0.985);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes curiex-preloader-sweep {
+    0% {
+      transform: translate3d(-110%, 0, 0);
+    }
+    100% {
+      transform: translate3d(240%, 0, 0);
+    }
+  }
+
+  .site-preloader:not(.is-fading) .curiex-logo--hero {
+    animation: curiex-preloader-breathe 2.2s ease-in-out infinite;
+  }
+
+  .site-preloader__bar::after {
+    animation: curiex-preloader-sweep 1.25s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.site-preloader:not(.is-fading)) {
+  overflow: hidden;
+}
+
+.site-preloader {
+    transition: opacity 0.18s linear;
+  }
+
+  .site-preloader__inner,
+  .site-preloader.is-fading .site-preloader__inner {
+    transform: none;
+    transition: opacity 0.18s linear;
+  }
+
+  .site-preloader__bar::after {
+    inline-size: 100%;
+    transform: none;
+    opacity: 0.55;
+  }
+}
+
+/* ==========================================================================
+   1. Kinetic Scroll-Velocity-Reactive Signal Marquee Ribbon
+   ========================================================================== */
+.signal-marquee {
+  position: relative;
+  z-index: 2;
+  overflow: clip;
+  padding-block: 0.95rem;
+  background: linear-gradient(90deg, #0D0609 0%, #270A15 50%, #0D0609 100%);
+  border-block: 1px solid rgba(223, 182, 100, 0.22);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+
+.signal-marquee__track {
+  display: flex;
+  inline-size: max-content;
+  will-change: transform;
+}
+
+.signal-marquee__group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.signal-marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.35rem;
+  padding-inline-end: 1.35rem;
+  font-family: var(--font-mono);
+  font-size: clamp(0.66rem, 0.6rem + 0.25vw, 0.78rem);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(242, 231, 225, 0.78);
+  white-space: nowrap;
+}
+
+.signal-marquee__gem {
+  inline-size: 6px;
+  block-size: 6px;
+  background: var(--gold-bright);
+  transform: rotate(45deg);
+  box-shadow: 0 0 10px rgba(244, 216, 147, 0.65);
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .signal-marquee {
+    padding-block: 0.7rem;
+  }
+
+  .signal-marquee__item {
+    gap: 0.95rem;
+    padding-inline-end: 0.95rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.16em;
+  }
+}
+
+/* ==========================================================================
+   2. Delegated Cursor-Tracking Antique-Gold Card Spotlight (Fine Pointer Only)
+   ========================================================================== */
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pack-card,
+  .track-card--women,
+  .aegis-panel,
+  .entity-card,
+  .rc-card {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pack-card::after,
+  .track-card--women::after,
+  .aegis-panel::after,
+  .entity-card::after,
+  .rc-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(244, 216, 147, 0.13),
+      rgba(127, 18, 45, 0.06) 42%,
+      transparent 72%
+    );
+    opacity: var(--spot-active, 0);
+    transition: opacity 0.35s ease;
+    z-index: 1;
+  }
+}
+
+/* ==========================================================================
+   3. Living Ambient Micro-Motion (Bento SVGs, Gold Shimmer, Countdown Pulse)
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes curiex-gold-shimmer {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .section-title--editorial em,
+  .closing-stage__title em,
+  .hero-display em {
+    background: linear-gradient(
+      105deg,
+      #C99A44 0%,
+      #F7DFA0 36%,
+      #DFB664 62%,
+      #FFF0C4 82%,
+      #C99A44 100%
+    );
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: curiex-gold-shimmer 7.5s ease-in-out infinite;
+  }
+
+  @keyframes curiex-colon-beat {
+    0%, 100% { opacity: 0.9; }
+    50% { opacity: 0.28; }
+  }
+
+  .hero-countdown__colon {
+    animation: curiex-colon-beat 1s ease-in-out infinite;
+  }
+
+  @keyframes curiex-float-gentle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+
+  .pack-art--wide {
+    animation: curiex-float-gentle 5.8s ease-in-out infinite;
+  }
+
+  .pack-card--gold-rim .pack-art--wide {
+    animation-delay: -2.4s;
+  }
+
+  @keyframes curiex-spectrum-breathe {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(0.56); }
+  }
+
+  .pack-art--spectrum rect {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: curiex-spectrum-breathe 2.2s ease-in-out infinite;
+  }
+
+  .pack-art--spectrum rect:nth-of-type(odd) { animation-delay: 0.25s; }
+  .pack-art--spectrum rect:nth-of-type(3n) { animation-delay: 0.55s; }
+  .pack-art--spectrum rect:nth-of-type(4n) { animation-delay: 0.9s; }
+
+  @keyframes curiex-orbit-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .pack-spin-slow {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: curiex-orbit-spin 26s linear infinite;
+  }
+
+  @keyframes curiex-dot-pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.82); }
+  }
+
+  .pack-pulse-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: curiex-dot-pulse 2.2s ease-in-out infinite;
+  }
+}
+
+/* ==========================================================================
+   4. Native CSS Scroll-Driven Animations (`scroll()` & `view()`)
+   Direct real-time scroll scrubbing (forward & reverse) on the GPU compositor
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    /* Let native scroll-scrubbed animations take clean ownership of headers, cards & sheets */
+    .reveal-card,
+    .reveal-left,
+    .reveal-right,
+    .reveal-header > * {
+      opacity: 1;
+      transform: none;
+      transition:
+        border-color 0.26s ease,
+        background-color 0.26s ease,
+        box-shadow 0.28s ease;
+    }
+
+    /* 4a. Backdrop Depth Parallax (Hero now orbits horizontally inside HeroAboutOrbitalStage) */
+    @keyframes curiex-backdrop-parallax {
+      from {
+        transform: scale(1) translate3d(0, 0, 0);
+      }
+      to {
+        transform: scale(1.1) translate3d(0, -3.5%, 0);
+      }
+    }
+
+    .is-page-ready .hero-statue-img {
+      animation: curiex-backdrop-parallax linear both;
+      animation-timeline: scroll(block root);
+      animation-range: 0px 260vh;
+    }
+
+    /* 4b. Stacked Architectural Sheet Elevation */
+    @keyframes curiex-sheet-rise {
+      from {
+        transform: translate3d(0, 26px, 0) scale(0.98);
+      }
+      to {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .section--sheet {
+      animation: curiex-sheet-rise linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 30%;
+    }
+
+    /* 4c. Editorial Display Headings Scroll Glide */
+    @keyframes curiex-title-glide {
+      from {
+        opacity: 0.18;
+        transform: translate3d(0, 32px, 0) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .section-header .eyebrow {
+      animation: curiex-title-glide linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 26%;
+    }
+
+    .section-title--editorial {
+      animation: curiex-title-glide linear both;
+      animation-timeline: view(block);
+      animation-range: entry 2% entry 34%;
+    }
+
+    .section-header .section-subtitle {
+      animation: curiex-title-glide linear both;
+      animation-timeline: view(block);
+      animation-range: entry 5% entry 38%;
+    }
+
+    /* 4d. Bento, Podium, Track, Entity, Aegis, Speaker, Venue, Sponsor, Contact, Cover & Footer Cards */
+    @keyframes curiex-card-unfold {
+      from {
+        opacity: 0.16;
+        transform: translate3d(0, 34px, 0) scale(0.968);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .pack-card,
+    .buildathon-stats-strip,
+    .podium-card,
+    .perks-strip,
+    .track-card--women,
+    .aegis-panel,
+    .entity-card,
+    .speakers-filter-bar,
+    .speaker-card,
+    .speakers-upcoming-panel,
+    .speaker-reveal-row,
+    .venue-map-stage,
+    .venue-logistics-card,
+    .venue-logistics-grid,
+    .sponsor-ledger-row,
+    .sponsor-cta-banner,
+    .rc-card,
+    .labyrinth-cover,
+    .manifesto-frame,
+    .footer-editorial-grid,
+    .footer-crests-strip {
+      animation: curiex-card-unfold linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 30%;
+    }
+
+    /* 4e. Buildathon Proportional Scales Bar Scroll Fill */
+    @keyframes curiex-bar-grow {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+
+    .scales-bar__seg {
+      transform-origin: left center;
+      animation: curiex-bar-grow linear both;
+      animation-timeline: view(block);
+      animation-range: entry 6% entry 38%;
+    }
+
+    /* 4f. FAQ Hairline Items Scroll Glide */
+    @keyframes curiex-faq-glide {
+      from {
+        opacity: 0.25;
+        transform: translate3d(0, 20px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .faq-list details {
+      animation: curiex-faq-glide linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 26%;
+    }
+
+    /* 4g. Horizontal Timeline Cards Inline Scroll Scale */
+    @keyframes curiex-inline-enter {
+      from {
+        opacity: 0.55;
+        transform: scale(0.93);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes curiex-inline-exit {
+      from {
+        opacity: 1;
+        transform: scale(1);
+      }
+      to {
+        opacity: 0.55;
+        transform: scale(0.93);
+      }
+    }
+
+    .section--schedule-stage .timeline-card {
+      animation:
+        curiex-inline-enter linear backwards,
+        curiex-inline-exit linear forwards;
+      animation-timeline: view(inline);
+      animation-range: entry, exit;
+    }
+
+    /* 4h. Closing Monumental Title & Footer Watermark Parallax */
+    @keyframes curiex-closing-expand {
+      from {
+        opacity: 0.25;
+        transform: translate3d(0, 44px, 0) scale(0.92);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .closing-stage__title,
+    .closing-stage__actions {
+      animation: curiex-closing-expand linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 44%;
+    }
+
+    @keyframes curiex-watermark-rise {
+      from {
+        opacity: 0.2;
+        transform: translate3d(0, 46px, 0) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .footer-watermark {
+      animation: curiex-watermark-rise linear both;
+      animation-timeline: view(block);
+      animation-range: entry 0% entry 90%;
+    }
+  }
+}
+
+/* Lightweight compositor-only hover lift using individual `translate` so it composes cleanly with `view()` transforms */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .podium-card,
+  .speaker-card,
+  .venue-logistics-card,
+  .rc-card,
+  .sponsor-ledger-row {
+    transition:
+      translate 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s ease,
+      background-color 0.25s ease;
+  }
+
+  .podium-card:hover,
+  .speaker-card:hover,
+  .venue-logistics-card:hover,
+  .rc-card:hover {
+    translate: 0 -3px;
+  }
+}
+
+/* Mobile-tuned softer scroll travel distances so rapid touch flicks stay serene */
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes curiex-card-unfold {
+      from {
+        opacity: 0.28;
+        transform: translate3d(0, 18px, 0) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .section--sheet {
+      animation: none;
+    }
+  }
+}

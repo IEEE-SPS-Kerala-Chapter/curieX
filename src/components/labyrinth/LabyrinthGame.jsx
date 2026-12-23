@@ -271,7 +271,7 @@ export default function LabyrinthGame({ motionPermissionGranted = false, onExit 
                 <p className="eyebrow eyebrow--gold">SANCTUARY REACHED</p>
                 <h3>Victory of the Labyrinth</h3>
                 <p className="body-copy">
-                  You guided the bronze Minotaur through the ten concentric rings into Minerva’s golden sanctuary.
+                  You guided the bronze Minotaur through the ten concentric rings into Athena’s golden sanctuary.
                 </p>
                 <dl className="labyrinth-victory-stats labyrinth-victory-stats--two">
                   <div>

@@ -1,495 +1,407 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BrandText } from './CuriexLogo.jsx';
 
 /**
- * Accessible horizontal scroll-snap timeline schedule for CurieX.
- * Follows modern carousel & scrollability-affordance best practices:
- * - Native inline scroll-snap track (`overscroll-behavior-x: contain`)
- * - Previous/Next buttons with focus redirection when reaching ends
- * - Slide markers using shape + border + color for WCAG 1.4.1
- * - Live rAF-throttled marker tracking + settled `scrollend` (or debounced scroll fallback) status announcements
- * - Scroll-driven edge fades with IntersectionObserver fallback
+ * Crisp isometric/architectural line-art icons per session format,
+ * inspired by BeachHack's blueprint timeline cards in CURIE X's pearl & gold DNA.
  */
-export default function HorizontalTimeline({ days }) {
-  const dayKeys = Object.keys(days);
-  const [activeDay, setActiveDay] = useState(dayKeys[0]);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [statusMessage, setStatusMessage] = useState('');
-  const [edgeHints, setEdgeHints] = useState({ start: false, end: false });
-  const [isDragging, setIsDragging] = useState(false);
+function SessionBlueprintIcon({ format }) {
+  const key = (format || '').toLowerCase();
 
-  const tabRefs = useRef([]);
-  const trackRef = useRef(null);
-  const prevBtnRef = useRef(null);
-  const nextBtnRef = useRef(null);
-  const pendingTargetRef = useRef(null);
-  const lastSettledIndexRef = useRef(0);
-  const scrollRafRef = useRef(null);
-  const settleTimerRef = useRef(null);
-  const userInitiatedRef = useRef(false);
-  const dragStateRef = useRef({ active: false, startX: 0, startScrollLeft: 0, lastX: 0, velocity: 0, lastTime: 0 });
-  const momentumRafRef = useRef(null);
-  const autoScrollPausedRef = useRef(false);
-  const manualCooldownUntilRef = useRef(0);
+  if (key.includes('agentic') || key.includes('workshop')) {
+    return (
+      <svg viewBox="0 0 180 100" className="tl-card-art" aria-hidden="true">
+        <g fill="none" stroke="rgba(242,231,225,0.68)" strokeWidth="1.2" strokeLinejoin="round">
+          <path d="M56 64 L90 80 L124 64 L90 48 Z" fill="rgba(242,231,225,0.04)" />
+          <path d="M56 64 V76 L90 92 L124 76 V64 M90 80 V92" />
+        </g>
+        <g fill="none" stroke="#F4D893" strokeWidth="1.35" strokeLinejoin="round">
+          <path d="M68 32 L90 43 L112 32 L90 21 Z" fill="rgba(223,182,100,0.22)" />
+          <path d="M68 32 V45 L90 56 L112 45 V32 M90 43 V56" fill="rgba(127,18,45,0.45)" />
+          <circle cx="90" cy="32" r="3" fill="#FFF0C4" />
+        </g>
+      </svg>
+    );
+  }
 
-  const currentDay = days[activeDay];
-  const items = currentDay.items;
-  const total = items.length;
+  if (key.includes('buildathon')) {
+    return (
+      <svg viewBox="0 0 180 100" className="tl-card-art" aria-hidden="true">
+        <path d="M24 52 Q 52 28, 74 52 T 118 52 T 156 52" fill="none" stroke="rgba(244,216,147,0.45)" strokeWidth="1.3" />
+        <path
+          d="M74 22 H106 V52 C106 66 97 76 90 81 C83 76 74 66 74 52 Z"
+          fill="rgba(223,182,100,0.18)"
+          stroke="#F4D893"
+          strokeWidth="1.5"
+        />
+        <path d="M90 30 V70 M80 48 H100" stroke="#FFF0C4" strokeWidth="1.25" strokeLinecap="round" />
+      </svg>
+    );
+  }
 
-  const getNearestSlideIndex = useCallback(() => {
-    const track = trackRef.current;
-    if (!track) return 0;
-    const slides = Array.from(track.querySelectorAll('[data-timeline-slide]'));
-    if (slides.length === 0) return 0;
+  if (key.includes('mentor') || key.includes('matchmaking')) {
+    return (
+      <svg viewBox="0 0 180 100" className="tl-card-art" aria-hidden="true">
+        <g fill="none" stroke="rgba(242,231,225,0.68)" strokeWidth="1.2">
+          <ellipse cx="90" cy="56" rx="38" ry="15" fill="rgba(16,6,10,0.4)" />
+          <path d="M52 56 V62 A38 15 0 0 0 128 62 V56" />
+          <ellipse cx="38" cy="64" rx="8" ry="3.5" />
+          <ellipse cx="142" cy="64" rx="8" ry="3.5" />
+          <ellipse cx="56" cy="82" rx="8" ry="3.5" />
+          <ellipse cx="124" cy="82" rx="8" ry="3.5" />
+        </g>
+        <path d="M76 28 L90 35 L104 28 L90 21 Z" fill="rgba(223,182,100,0.3)" stroke="#F4D893" strokeWidth="1.3" />
+        <path d="M76 28 V38 L90 45 L104 38 V28" fill="none" stroke="#F4D893" strokeWidth="1.2" />
+      </svg>
+    );
+  }
 
-    const trackRect = track.getBoundingClientRect();
-    const trackCenter = trackRect.left + trackRect.width / 2;
-    let bestIdx = 0;
-    let bestDist = Infinity;
+  if (key.includes('refreshment')) {
+    return (
+      <svg viewBox="0 0 180 100" className="tl-card-art" aria-hidden="true">
+        <g fill="none" stroke="rgba(242,231,225,0.7)" strokeWidth="1.2">
+          <path d="M62 36 V70 A18 7 0 0 0 98 70 V36" fill="rgba(20,8,12,0.4)" />
+          <ellipse cx="80" cy="36" rx="18" ry="7" fill="rgba(223,182,100,0.28)" stroke="#F4D893" strokeWidth="1.4" />
+          <path d="M62 48 A18 7 0 0 0 98 48 M62 60 A18 7 0 0 0 98 60" opacity="0.6" />
+          <path d="M108 54 L111 74 A8 3 0 0 0 127 74 L130 54" />
+          <ellipse cx="119" cy="54" rx="11" ry="3.5" fill="rgba(127,18,45,0.55)" stroke="#F4D893" />
+          <path d="M116 45 C116 40, 120 39, 120 34 M123 46 C123 41, 126 40, 126 36" stroke="#F4D893" strokeLinecap="round" />
+        </g>
+      </svg>
+    );
+  }
 
-    slides.forEach((slide, idx) => {
-      const rect = slide.getBoundingClientRect();
-      const slideCenter = rect.left + rect.width / 2;
-      const dist = Math.abs(slideCenter - trackCenter);
-      if (dist < bestDist) {
-        bestDist = dist;
-        bestIdx = idx;
-      }
-    });
+  if (key.includes('interactive')) {
+    return (
+      <svg viewBox="0 0 180 100" className="tl-card-art" aria-hidden="true">
+        <g fill="none" stroke="rgba(242,231,225,0.62)" strokeWidth="1.15">
+          <circle cx="90" cy="52" r="32" strokeDasharray="4 5" />
+          <circle cx="90" cy="52" r="20" stroke="#F4D893" strokeWidth="1.35" />
+        </g>
+        <path d="M40 52 H66 M114 52 H140" stroke="rgba(244,216,147,0.5)" strokeWidth="1.2" />
+        <path d="M84 52 L90 42 L96 52 L90 62 Z" fill="#F4D893" />
+      </svg>
+    );
+  }
 
-    return bestIdx;
-  }, []);
+  if (key.includes('jury') || key.includes('valedictory')) {
+    return (
+      <svg viewBox="0 0 180 100" className="tl-card-art" aria-hidden="true">
+        <g fill="none" stroke="#F4D893" strokeWidth="1.4" strokeLinecap="round">
+          <path d="M62 74 C48 60, 50 32, 72 20" />
+          <path d="M118 74 C132 60, 130 32, 108 20" />
+          <path d="M74 78 H106 M82 78 V62 H98 V78" stroke="rgba(242,231,225,0.72)" strokeWidth="1.25" />
+          <polygon points="90,26 94,38 106,38 96,45 100,56 90,49 80,56 84,45 74,38 86,38" fill="rgba(223,182,100,0.28)" />
+        </g>
+      </svg>
+    );
+  }
 
-  const scrollToSlide = useCallback(
-    (targetIdx, { smooth = true } = {}) => {
-      const track = trackRef.current;
-      if (!track) return;
-      const clamped = Math.max(0, Math.min(total - 1, targetIdx));
-      const slides = track.querySelectorAll('[data-timeline-slide]');
-      const slide = slides[clamped];
-      if (!slide) return;
+  if (key.includes('ceremony')) {
+    return (
+      <svg viewBox="0 0 180 100" className="tl-card-art" aria-hidden="true">
+        <g fill="none" stroke="rgba(242,231,225,0.72)" strokeWidth="1.2" strokeLinejoin="round">
+          <path d="M52 38 L90 20 L128 38 Z" fill="rgba(223,182,100,0.2)" stroke="#F4D893" strokeWidth="1.35" />
+          <line x1="48" y1="42" x2="132" y2="42" stroke="#F4D893" />
+          <line x1="62" y1="42" x2="62" y2="74" />
+          <line x1="80" y1="42" x2="80" y2="74" />
+          <line x1="100" y1="42" x2="100" y2="74" />
+          <line x1="118" y1="42" x2="118" y2="74" />
+          <line x1="46" y1="74" x2="134" y2="74" stroke="#F4D893" />
+          <line x1="42" y1="80" x2="138" y2="80" opacity="0.55" />
+        </g>
+      </svg>
+    );
+  }
 
-      userInitiatedRef.current = true;
-      manualCooldownUntilRef.current = performance.now() + 2600;
-      pendingTargetRef.current = clamped;
-      setActiveIndex(clamped);
-
-      const trackRect = track.getBoundingClientRect();
-      const slideRect = slide.getBoundingClientRect();
-      const delta = slideRect.left + slideRect.width / 2 - (trackRect.left + trackRect.width / 2);
-      const prefersReduced =
-        typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      track.scrollBy({
-        left: delta,
-        behavior: smooth && !prefersReduced ? 'smooth' : 'auto',
-      });
-    },
-    [total]
+  // Default: Signal Processing & Talk Session waveform blueprint
+  return (
+    <svg viewBox="0 0 180 100" className="tl-card-art" aria-hidden="true">
+      <line x1="20" y1="54" x2="160" y2="54" stroke="rgba(242,231,225,0.24)" strokeDasharray="3 4" />
+      <path
+        d="M22 54 C 46 18, 66 86, 90 54 S 134 18, 158 54"
+        fill="none"
+        stroke="#F4D893"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
+      <path
+        d="M22 54 C 48 76, 70 30, 96 54 S 138 78, 158 54"
+        fill="none"
+        stroke="rgba(242,231,225,0.45)"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+      />
+      <circle cx="90" cy="54" r="4" fill="#FFF0C4" />
+    </svg>
   );
+}
 
-  // Reset track to slide 0 when switching Day I / Day II
+/**
+ * Full-bleed vertical-scroll-to-horizontal pinned schedule carousel.
+ * Scrolling vertically glides smoothly across EVERY session of both Day I and Day II
+ * along a continuous chronological milestone rail with live Day jump pills and
+ * redesigned blueprint-art cards.
+ */
+export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
+  const stageRef = useRef(null);
+  const viewportRef = useRef(null);
+  const railRef = useRef(null);
+
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [stageHeight, setStageHeight] = useState(4200);
+
+  // Flatten Day I + Day II into one continuous chronological journey
+  const allItems = useMemo(() => {
+    const out = [];
+    let globalIdx = 0;
+    Object.entries(days).forEach(([dayKey, day], dayOrder) => {
+      day.items.forEach((item, idxInDay) => {
+        out.push({
+          ...item,
+          globalIdx,
+          globalStep: String(globalIdx + 1).padStart(2, '0'),
+          dayKey,
+          dayOrder,
+          dayLabel: day.label,
+          dayDate: day.dateBadge,
+          isDayStart: idxInDay === 0,
+        });
+        globalIdx += 1;
+      });
+    });
+    return out;
+  }, [days]);
+
+  const total = allItems.length;
+  const day2StartIdx = useMemo(() => {
+    const found = allItems.findIndex((it) => it.dayOrder === 1);
+    return found >= 0 ? found : 0;
+  }, [allItems]);
+
+  const activeItem = allItems[activeIdx] || allItems[0];
+  const activeDayOrder = activeItem?.dayOrder ?? 0;
+
+  // Measure horizontal rail overflow and map it to vertical stage scroll height
   useEffect(() => {
-    const track = trackRef.current;
-    pendingTargetRef.current = null;
-    userInitiatedRef.current = false;
-    lastSettledIndexRef.current = 0;
-    setActiveIndex(0);
-    setStatusMessage('');
-    if (track) {
-      track.scrollTo({ left: 0, behavior: 'auto' });
-    }
-  }, [activeDay]);
+    const stage = stageRef.current;
+    const viewport = viewportRef.current;
+    const rail = railRef.current;
+    if (!stage || !viewport || !rail) return undefined;
 
-  // Redirect focus cleanly if Previous or Next becomes disabled while focused
-  useEffect(() => {
-    if (activeIndex === 0 && document.activeElement === prevBtnRef.current) {
-      nextBtnRef.current?.focus();
-    } else if (activeIndex === total - 1 && document.activeElement === nextBtnRef.current) {
-      prevBtnRef.current?.focus();
-    }
-  }, [activeIndex, total]);
-
-  // Scroll tracking, scrollend/debounced settle, and IntersectionObserver fade fallback
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return undefined;
-
-    const handleSettled = () => {
-      const settledIdx = getNearestSlideIndex();
-      pendingTargetRef.current = null;
-      setActiveIndex(settledIdx);
-
-      if (userInitiatedRef.current && settledIdx !== lastSettledIndexRef.current) {
-        const item = items[settledIdx];
-        setStatusMessage(`Slide ${settledIdx + 1} of ${total}: ${item.time} — ${item.title}`);
-      }
-      lastSettledIndexRef.current = settledIdx;
-    };
-
-    const supportsScrollEnd = 'onscrollend' in window;
-
-    const handleScroll = () => {
-      userInitiatedRef.current = true;
-
-      if (pendingTargetRef.current === null) {
-        if (scrollRafRef.current === null) {
-          scrollRafRef.current = window.requestAnimationFrame(() => {
-            scrollRafRef.current = null;
-            const nearest = getNearestSlideIndex();
-            setActiveIndex((prev) => (prev === nearest ? prev : nearest));
-          });
-        }
-      }
-
-      if (!supportsScrollEnd) {
-        window.clearTimeout(settleTimerRef.current);
-        settleTimerRef.current = window.setTimeout(handleSettled, 140);
-      }
-    };
-
-    track.addEventListener('scroll', handleScroll, { passive: true });
-    if (supportsScrollEnd) {
-      track.addEventListener('scrollend', handleSettled);
-    }
-
-    // Smooth mouse-wheel horizontal glide when hovering the timeline (passes through to vertical page scroll at either end)
-    const handleWheel = (event) => {
-      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return; // native horizontal trackpad scroll
-      const maxScroll = track.scrollWidth - track.clientWidth;
-      if (maxScroll <= 1) return;
-
-      const delta = event.deltaY;
-      const atStart = track.scrollLeft <= 1 && delta < 0;
-      const atEnd = track.scrollLeft >= maxScroll - 1 && delta > 0;
-      if (atStart || atEnd) return;
-
-      event.preventDefault();
-      userInitiatedRef.current = true;
-      manualCooldownUntilRef.current = performance.now() + 2200;
-      window.cancelAnimationFrame(momentumRafRef.current);
-      track.scrollLeft += delta * 1.15;
-    };
-    track.addEventListener('wheel', handleWheel, { passive: false });
-
-    // Fallback for browsers without CSS scroll-driven animation-timeline: scroll()
-    let observer = null;
-    const supportsScrollTimeline =
-      typeof CSS !== 'undefined' && CSS.supports('animation-timeline', 'scroll()');
-    if (!supportsScrollTimeline) {
-      const slides = track.querySelectorAll('[data-timeline-slide]');
-      const first = slides[0];
-      const last = slides[slides.length - 1];
-      if (first && last) {
-        observer = new IntersectionObserver(
-          (entries) => {
-            setEdgeHints((prev) => {
-              let nextStart = prev.start;
-              let nextEnd = prev.end;
-              for (const entry of entries) {
-                if (entry.target === first) nextStart = entry.intersectionRatio < 0.98;
-                if (entry.target === last) nextEnd = entry.intersectionRatio < 0.98;
-              }
-              if (nextStart === prev.start && nextEnd === prev.end) return prev;
-              return { start: nextStart, end: nextEnd };
-            });
-          },
-          { root: track, threshold: 0.98, rootMargin: '2px' }
-        );
-        observer.observe(first);
-        observer.observe(last);
-      }
-    }
-
-    // Continuous smooth horizontal auto-scroll (pauses on hover, focus, drag, or reduced motion)
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let autoRafId = 0;
-    let lastAutoTime = performance.now();
-    let endHoldUntil = 0;
-    let returningToStart = false;
-    let fractionalPos = track.scrollLeft;
+    if (prefersReduced) {
+      rail.style.transform = '';
+      setStageHeight(0);
+      return undefined;
+    }
 
-    const autoTick = (now) => {
-      autoRafId = window.requestAnimationFrame(autoTick);
-      const dt = Math.min((now - lastAutoTime) / 1000, 0.05);
-      lastAutoTime = now;
+    let maxShift = 0;
+    let rafId = 0;
 
-      if (
-        prefersReduced ||
-        document.hidden ||
-        autoScrollPausedRef.current ||
-        dragStateRef.current.active ||
-        now < manualCooldownUntilRef.current
-      ) {
-        fractionalPos = track.scrollLeft;
-        return;
-      }
-
-      const maxScroll = track.scrollWidth - track.clientWidth;
-      if (maxScroll <= 4) return;
-
-      if (returningToStart) {
-        if (track.scrollLeft <= 2) {
-          returningToStart = false;
-          fractionalPos = 0;
-          endHoldUntil = now + 900;
-        }
-        return;
-      }
-
-      if (now < endHoldUntil) {
-        fractionalPos = track.scrollLeft;
-        return;
-      }
-
-      if (track.scrollLeft >= maxScroll - 2) {
-        if (endHoldUntil === 0) {
-          endHoldUntil = now + 1300;
-          return;
-        }
-        endHoldUntil = 0;
-        returningToStart = true;
-        track.scrollTo({ left: 0, behavior: 'smooth' });
-        return;
-      }
-
-      // Keep fractional accumulator in sync if track was moved externally
-      if (Math.abs(fractionalPos - track.scrollLeft) > 3) {
-        fractionalPos = track.scrollLeft;
-      }
-      fractionalPos = Math.min(maxScroll, fractionalPos + 42 * dt);
-      track.scrollLeft = fractionalPos;
+    const measure = () => {
+      const vw = viewport.clientWidth || window.innerWidth;
+      const vh = window.innerHeight || 844;
+      maxShift = Math.max(0, rail.scrollWidth - vw);
+      // Scale vertical scroll distance (~0.64x of horizontal pixel span) so gliding all 18 sessions feels crisp & effortless
+      const verticalTravel = Math.round(maxShift * 0.64) + 220;
+      setStageHeight(Math.max(vh + 460, vh + verticalTravel));
     };
 
-    if (!prefersReduced) {
-      autoRafId = window.requestAnimationFrame(autoTick);
-    }
+    const syncHorizontal = () => {
+      rafId = 0;
+      const rect = stage.getBoundingClientRect();
+      const vh = window.innerHeight || 844;
+      const scrollable = Math.max(1, stage.offsetHeight - vh);
+      const dwell = Math.min(110, scrollable * 0.08);
+      const activeSpan = Math.max(1, scrollable - dwell * 2);
+      const scrolled = Math.min(activeSpan, Math.max(0, -rect.top - dwell));
+      const progress = scrolled / activeSpan;
+
+      rail.style.transform = `translate3d(${(-progress * maxShift).toFixed(2)}px, 0, 0)`;
+
+      const idx = Math.min(total - 1, Math.max(0, Math.round(progress * (total - 1))));
+      setActiveIdx((prev) => (prev === idx ? prev : idx));
+    };
+
+    const scheduleSync = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(syncHorizontal);
+    };
+
+    measure();
+    syncHorizontal();
+
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => {
+      measure();
+      scheduleSync();
+    }) : null;
+    ro?.observe(rail);
+    ro?.observe(viewport);
+
+    window.addEventListener('scroll', scheduleSync, { passive: true });
+    window.addEventListener('resize', measure, { passive: true });
 
     return () => {
-      window.cancelAnimationFrame(autoRafId);
-      track.removeEventListener('scroll', handleScroll);
-      track.removeEventListener('wheel', handleWheel);
-      if (supportsScrollEnd) {
-        track.removeEventListener('scrollend', handleSettled);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      ro?.disconnect();
+      window.removeEventListener('scroll', scheduleSync);
+      window.removeEventListener('resize', measure);
+    };
+  }, [total]);
+
+  const jumpToIndex = useCallback(
+    (targetIdx) => {
+      const stage = stageRef.current;
+      if (!stage) return;
+      const clamped = Math.max(0, Math.min(total - 1, targetIdx));
+      const stageTop = stage.getBoundingClientRect().top + window.scrollY;
+      const vh = window.innerHeight || 844;
+      const scrollable = Math.max(1, stage.offsetHeight - vh);
+      const dwell = Math.min(110, scrollable * 0.08);
+      const activeSpan = Math.max(1, scrollable - dwell * 2);
+      const frac = total > 1 ? clamped / (total - 1) : 0;
+      const targetY = stageTop + dwell + activeSpan * frac;
+
+      if (scrollPageTo) {
+        scrollPageTo(targetY, { duration: 0.75 });
+      } else {
+        window.scrollTo({ top: targetY, behavior: 'smooth' });
       }
-      if (scrollRafRef.current !== null) {
-        window.cancelAnimationFrame(scrollRafRef.current);
-        scrollRafRef.current = null;
-      }
-      window.cancelAnimationFrame(momentumRafRef.current);
-      window.clearTimeout(settleTimerRef.current);
-      observer?.disconnect();
-    };
-  }, [activeDay, getNearestSlideIndex, items, total]);
-
-  const handleTabKeyDown = (event, index) => {
-    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
-      event.preventDefault();
-      const dir = event.key === 'ArrowRight' ? 1 : -1;
-      const nextIdx = (index + dir + dayKeys.length) % dayKeys.length;
-      setActiveDay(dayKeys[nextIdx]);
-      tabRefs.current[nextIdx]?.focus();
-    }
-  };
-
-  const handleStep = (delta) => {
-    const base = pendingTargetRef.current ?? activeIndex;
-    scrollToSlide(base + delta);
-  };
-
-  // Smooth mouse drag-to-scroll with inertia glide
-  const handleTrackPointerDown = (event) => {
-    manualCooldownUntilRef.current = performance.now() + 2600;
-    if (event.pointerType !== 'mouse' || event.button !== 0) return;
-    const track = trackRef.current;
-    if (!track) return;
-    window.cancelAnimationFrame(momentumRafRef.current);
-    track.setPointerCapture(event.pointerId);
-    dragStateRef.current = {
-      active: true,
-      startX: event.clientX,
-      startScrollLeft: track.scrollLeft,
-      lastX: event.clientX,
-      velocity: 0,
-      lastTime: performance.now(),
-    };
-    setIsDragging(true);
-  };
-
-  const handleTrackPointerMove = (event) => {
-    const state = dragStateRef.current;
-    const track = trackRef.current;
-    if (!state.active || !track) return;
-    const now = performance.now();
-    const dt = Math.max(1, now - state.lastTime);
-    const dx = event.clientX - state.lastX;
-    state.velocity = (dx / dt) * 16;
-    state.lastX = event.clientX;
-    state.lastTime = now;
-    track.scrollLeft = state.startScrollLeft - (event.clientX - state.startX);
-  };
-
-  const handleTrackPointerUp = () => {
-    const state = dragStateRef.current;
-    const track = trackRef.current;
-    if (!state.active) return;
-    state.active = false;
-    setIsDragging(false);
-
-    if (!track || Math.abs(state.velocity) < 0.6) return;
-    let vel = -state.velocity;
-    const glide = () => {
-      vel *= 0.92;
-      if (Math.abs(vel) < 0.35) return;
-      track.scrollLeft += vel;
-      momentumRafRef.current = window.requestAnimationFrame(glide);
-    };
-    momentumRafRef.current = window.requestAnimationFrame(glide);
-  };
+    },
+    [scrollPageTo, total]
+  );
 
   return (
-    <div className="schedule-tabs-wrapper reveal-card">
-      <div className="tablist" role="tablist" aria-label="Program days">
-        {dayKeys.map((dayKey, index) => {
-          const day = days[dayKey];
-          const selected = activeDay === dayKey;
-          return (
-            <button
-              key={dayKey}
-              ref={(el) => {
-                tabRefs.current[index] = el;
-              }}
-              type="button"
-              role="tab"
-              id={`tab-${dayKey}`}
-              aria-selected={selected}
-              aria-controls={`panel-${dayKey}`}
-              tabIndex={selected ? 0 : -1}
-              className={`tab-btn ${selected ? 'is-active' : ''}`}
-              onClick={() => setActiveDay(dayKey)}
-              onKeyDown={(e) => handleTabKeyDown(e, index)}
-            >
-              <span className="tab-day">{day.label}</span>
-              <span className="tab-sub">{day.sub}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <section
-        id={`panel-${activeDay}`}
-        role="tabpanel"
-        aria-labelledby={`tab-${activeDay}`}
-        aria-roledescription="carousel"
-        aria-label={`${currentDay.label} horizontal schedule timeline`}
-        className="timeline-carousel panel-enter"
-        key={activeDay}
-        onMouseEnter={() => {
-          autoScrollPausedRef.current = true;
-        }}
-        onMouseLeave={() => {
-          autoScrollPausedRef.current = false;
-        }}
-        onFocus={() => {
-          autoScrollPausedRef.current = true;
-        }}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget)) {
-            autoScrollPausedRef.current = false;
-          }
-        }}
-      >
-        <div className="timeline-stage">
-          <div className="timeline-side-controls">
-            <button
-              ref={prevBtnRef}
-              type="button"
-              className="timeline-side-arrow timeline-side-arrow--prev"
-              aria-label="Previous schedule milestone"
-              disabled={activeIndex <= 0}
-              onClick={() => handleStep(-1)}
-            >
-              <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path
-                  d="M10.5 3.5L6 8L10.5 12.5"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-            <button
-              ref={nextBtnRef}
-              type="button"
-              className="timeline-side-arrow timeline-side-arrow--next"
-              aria-label="Next schedule milestone"
-              disabled={activeIndex >= total - 1}
-              onClick={() => handleStep(1)}
-            >
-              <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path
-                  d="M5.5 3.5L10 8L5.5 12.5"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
+    <section
+      ref={stageRef}
+      id="schedule"
+      className="section section--sheet section--schedule section--schedule-stage schedule-pin-stage"
+      style={stageHeight > 0 ? { height: `${stageHeight}px` } : undefined}
+      aria-labelledby="schedule-heading"
+    >
+      <div className="schedule-pin-sticky">
+        <div className="container schedule-pin-header">
+          <div className="schedule-pin-header__left">
+            <p className="eyebrow eyebrow--gold">IV / CHRONICLES OF THE AGORA · TWO-DAY TIMELINE</p>
+            <h2 id="schedule-heading" className="section-title section-title--editorial schedule-pin-title">
+              Two days in the <em>Agora.</em>
+            </h2>
           </div>
 
-          <div
-            ref={trackRef}
-            className={`timeline-track ${isDragging ? 'is-dragging' : ''} ${edgeHints.start ? 'more-start' : ''} ${edgeHints.end ? 'more-end' : ''}`}
-            tabIndex={0}
-            role="group"
-            aria-label="Horizontal event timeline milestones"
-            onPointerDown={handleTrackPointerDown}
-            onPointerMove={handleTrackPointerMove}
-            onPointerUp={handleTrackPointerUp}
-            onPointerCancel={handleTrackPointerUp}
-            onLostPointerCapture={handleTrackPointerUp}
-          >
-            {items.map((item, idx) => {
-              const isCurrent = idx === activeIndex;
+          <div className="schedule-pin-header__right">
+            <div className="schedule-day-pills" role="group" aria-label="Jump to schedule day">
+              <button
+                type="button"
+                className={`schedule-day-pill ${activeDayOrder === 0 ? 'is-active' : ''}`}
+                aria-pressed={activeDayOrder === 0}
+                onClick={() => jumpToIndex(0)}
+              >
+                <span>Day I</span>
+                <small>Sat · 9 Jan</small>
+              </button>
+              <button
+                type="button"
+                className={`schedule-day-pill ${activeDayOrder === 1 ? 'is-active' : ''}`}
+                aria-pressed={activeDayOrder === 1}
+                onClick={() => jumpToIndex(day2StartIdx)}
+              >
+                <span>Day II</span>
+                <small>Sun · 10 Jan</small>
+              </button>
+            </div>
+
+            <div className="schedule-step-controls">
+              <span className="schedule-counter">
+                {String(activeIdx + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+              </span>
+              <button
+                type="button"
+                className="schedule-arrow-btn"
+                aria-label="Previous session"
+                disabled={activeIdx <= 0}
+                onClick={() => jumpToIndex(activeIdx - 1)}
+              >
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M10.5 3.5L6 8L10.5 12.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="schedule-arrow-btn"
+                aria-label="Next session"
+                disabled={activeIdx >= total - 1}
+                onClick={() => jumpToIndex(activeIdx + 1)}
+              >
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M5.5 3.5L10 8L5.5 12.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </div>
+
+            {onRegister && (
+              <button type="button" className="btn btn--pearl schedule-pin-cta" onClick={() => onRegister()}>
+                <span>Register</span>
+                <span className="btn__disc" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                    <path d="M3.5 8H12.5M9 4.5L12.5 8L9 11.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Horizontal Gliding Milestone Carousel */}
+        <div ref={viewportRef} className="tl-viewport">
+          <div ref={railRef} className="tl-rail" role="list" aria-label="Full two-day CURIE X schedule">
+            {/* Continuous chronological wire running across all 18 nodes */}
+            <div className="tl-wire" aria-hidden="true"></div>
+
+            {allItems.map((item) => {
+              const isCurrent = item.globalIdx === activeIdx;
+              const isPassed = item.globalIdx < activeIdx;
               return (
-                <article
-                  key={`${activeDay}-${item.step}`}
-                  data-timeline-slide
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label={`${idx + 1} of ${total}`}
-                  className={`timeline-card ${isCurrent ? 'is-current' : ''}`}
+                <div
+                  key={`${item.dayKey}-${item.step}`}
+                  role="listitem"
+                  className={`tl-node-col ${item.isDayStart && item.dayOrder === 1 ? 'tl-node-col--day-split' : ''} ${isCurrent ? 'is-current' : ''} ${isPassed ? 'is-passed' : ''}`}
                 >
-                  <div className="timeline-node-row" aria-hidden="true">
-                    <span className="timeline-node-dot">
-                      <span className="timeline-node-num">{item.step}</span>
-                    </span>
-                    <span className="timeline-node-rail"></span>
+                  {/* Top chronological axis marker + format pill */}
+                  <div className="tl-axis-row">
+                    <span className="tl-axis-pill">{item.format}</span>
+                    <span className="tl-axis-dot" aria-hidden="true"></span>
                   </div>
 
-                  <div className="timeline-card__body">
-                    <div className="timeline-card__top">
-                      <span className="timeline-time">{item.time}</span>
-                      <span className="timeline-format-badge">{item.format}</span>
-                    </div>
-                    <h3>{item.title}</h3>
-                    <p>{item.desc}</p>
+                  {/* Editorial Time & Day Subheader above card (uniform 1-line baseline) */}
+                  <div className="tl-time-row">
+                    <strong className="tl-time-big">{item.time}</strong>
+                    <span className="tl-time-day">{item.dayOrder === 0 ? 'Sat · 9 Jan' : 'Sun · 10 Jan'}</span>
                   </div>
-                </article>
+
+                  {/* Redesigned Blueprint Milestone Card */}
+                  <article className="tl-card" onClick={() => jumpToIndex(item.globalIdx)}>
+                    <div className="tl-card__visual">
+                      <span className="tl-card__num">{item.globalStep}</span>
+                      <SessionBlueprintIcon format={item.format} />
+                    </div>
+
+                    <div className="tl-card__copy">
+                      <span className="tl-card__chapter">
+                        {item.dayOrder === 0 ? 'DAY I · THE LYCEUM' : 'DAY II · THE ARENA'}
+                      </span>
+                      <h3 className="tl-card__title">{item.title}</h3>
+                      <p className="tl-card__desc"><BrandText text={item.desc} /></p>
+                    </div>
+                  </article>
+                </div>
               );
             })}
           </div>
         </div>
-
-        <p className="visually-hidden" role="status" aria-live="polite">
-          {statusMessage}
-        </p>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }

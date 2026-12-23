@@ -1,19 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { subscribeOrbitState } from '../utils/scrollReactive.js';
 
 /**
  * Fixed 3D WebGL backdrop rendering the Minerva statue between the obsidian background
  * (`z-index: 0`) and foreground page content (`z-index: 2`).
- * Automatically loads a lightweight mobile GLB (`/assets/model-mobile.glb`) on phones/tablets
- * and locks against mobile address-bar resize jumps during vertical scroll.
+ * Loads the Meshopt + WebP optimized GLB (`/assets/model-mobile.glb`, 974 KB / 98.7K tris),
+ * suspends requestAnimationFrame when scrolled off-screen, and locks against mobile URL-bar jitter.
  */
 export default function ModelBackdrop({ isVisible, onModelReady, onModelError }) {
   const containerRef = useRef(null);
   const readyCalledRef = useRef(false);
-  const [loadProgress, setLoadProgress] = useState(0);
-  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -25,16 +24,25 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
     let scene;
     let camera;
     let modelPivot = null;
-    let baseYaw = 0.24;
-    let baseY = -0.04;
+    let heroX = 0;
+    let heroY = -0.14;
+    let heroScale = 1.08;
+    let heroYaw = 0.04;
+    let sideX = 0;
+    let sideY = -0.04;
+    let sideScale = 1.0;
+    let sideYaw = 0.28;
+    let stageVisibleWidth = 4;
     const pointer = { targetX: 0, targetY: 0, x: 0, y: 0 };
 
     const isCoarsePointer =
       typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
     const isMobileView =
       typeof window !== 'undefined' && (window.innerWidth < 900 || isCoarsePointer);
-    const maxPixelRatio = isMobileView ? 1.5 : 1.75;
-    const primaryModelUrl = isMobileView ? '/assets/model-mobile.glb' : '/assets/model.glb';
+    const maxPixelRatio = isMobileView ? 1.25 : 1.5;
+    // Always load the Meshopt + WebP optimized 974 KB statue (98.7K tris vs 47.7 MB / 4.94M tris raw)
+    // to eliminate initial load lag and 60fps scroll jitter across both desktop and mobile.
+    const primaryModelUrl = '/assets/model-mobile.glb';
 
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
@@ -43,7 +51,6 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
     const notifyReadyOnce = () => {
       if (readyCalledRef.current || disposed) return;
       readyCalledRef.current = true;
-      setIsLoaded(true);
       onModelReady?.();
     };
 
@@ -76,75 +83,97 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
       h: container.clientHeight || window.innerHeight || 720,
     });
 
+    const BASE_CAMERA_Z = 4;
     let { w: lastWidth, h: lastHeight } = getStageSize();
     camera = new THREE.PerspectiveCamera(34, lastWidth / lastHeight, 0.1, 40);
-    camera.position.set(0, 0.04, 3.8);
+    camera.position.set(0, 0.04, BASE_CAMERA_Z);
     renderer.setSize(lastWidth, lastHeight, false);
 
-    // Cache scrollable document height so animate() never forces synchronous layout reads
-    let cachedDocHeight = Math.max(
-      1,
-      document.documentElement.scrollHeight - (window.innerHeight || lastHeight)
-    );
-    const updateDocHeight = () => {
-      cachedDocHeight = Math.max(
-        1,
-        document.documentElement.scrollHeight - (window.innerHeight || lastHeight)
-      );
-    };
-
-    let docResizeObserver = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      docResizeObserver = new ResizeObserver(updateDocHeight);
-      docResizeObserver.observe(document.documentElement);
-    }
-
-    // Museum-grade Minerva lighting: warm antique-gold key, crimson rim, pearl hemisphere fill
-    const hemiLight = new THREE.HemisphereLight(0xded0c8, 0x2a0b15, 0.95);
+    // Museum-grade Minerva chiaroscuro lighting: overhead golden spotlight, warm key, crimson & gold rims
+    const hemiLight = new THREE.HemisphereLight(0xe6d6c8, 0x16050b, 0.72);
     scene.add(hemiLight);
 
-    const keyLight = new THREE.DirectionalLight(0xf6d591, 2.5);
-    keyLight.position.set(3.2, 3.6, 4.2);
+    const spotTarget = new THREE.Object3D();
+    spotTarget.position.set(0, 0.1, 0);
+    scene.add(spotTarget);
+
+    const overheadSpot = new THREE.SpotLight(0xffe6b0, 18, 18, Math.PI / 4.2, 0.78, 1.15);
+    overheadSpot.position.set(0.2, 4.4, 1.9);
+    overheadSpot.target = spotTarget;
+    scene.add(overheadSpot);
+
+    const keyLight = new THREE.DirectionalLight(0xf6d591, 1.85);
+    keyLight.position.set(2.4, 3.8, 3.8);
     scene.add(keyLight);
 
-    const crimsonRim = new THREE.DirectionalLight(0xc81d46, 2.35);
-    crimsonRim.position.set(-3.4, 1.4, -2.6);
+    const crimsonRim = new THREE.DirectionalLight(0xc81d46, 2.45);
+    crimsonRim.position.set(-3.2, 1.6, -2.6);
     scene.add(crimsonRim);
 
-    const frontFill = new THREE.DirectionalLight(0xd9c6bc, 0.85);
-    frontFill.position.set(-1.5, -0.6, 3.4);
+    const goldRim = new THREE.DirectionalLight(0xecc273, 1.45);
+    goldRim.position.set(3.1, 2.2, -2.4);
+    scene.add(goldRim);
+
+    const frontFill = new THREE.DirectionalLight(0xd9c6bc, 0.55);
+    frontFill.position.set(-1.2, -0.4, 3.4);
     scene.add(frontFill);
 
     const updateModelPlacement = (stageW = lastWidth, stageH = lastHeight) => {
       if (!modelPivot || !camera) return;
       const aspect = stageW / stageH;
       const vFovRad = (camera.fov * Math.PI) / 180;
-      const visibleHeight = 2 * Math.tan(vFovRad / 2) * camera.position.z;
+      const visibleHeight = 2 * Math.tan(vFovRad / 2) * BASE_CAMERA_Z;
       const visibleWidth = visibleHeight * aspect;
+      stageVisibleWidth = visibleWidth;
 
       if (stageW >= 900) {
-        baseY = -0.04;
-        modelPivot.position.set(-visibleWidth * 0.24, baseY, 0);
-        modelPivot.scale.setScalar(1.0);
-        baseYaw = 0.28;
+        // Centered heroic monument framed cleanly below the top quote on Hero,
+        // gliding smoothly to the left column for Manifesto & Pillars
+        heroX = 0;
+        heroY = -0.38;
+        heroScale = 1.07;
+        heroYaw = 0.04;
+
+        sideX = -visibleWidth * 0.29;
+        sideY = -0.04;
+        sideScale = 0.96;
+        sideYaw = 0.28;
+
+        modelPivot.position.set(heroX, heroY, 0);
+        modelPivot.scale.setScalar(heroScale);
       } else if (stageW >= 640) {
-        baseY = 0.02;
-        modelPivot.position.set(0, baseY, -0.1);
-        modelPivot.scale.setScalar(0.86);
-        baseYaw = 0.1;
+        heroX = 0;
+        heroY = -0.18;
+        heroScale = 0.96;
+        heroYaw = 0.04;
+
+        sideX = 0;
+        sideY = 0.02;
+        sideScale = 0.85;
+        sideYaw = 0.14;
+
+        modelPivot.position.set(heroX, heroY, -0.08);
+        modelPivot.scale.setScalar(heroScale);
       } else {
-        // Mobile poster framing: clear the sticky navbar so the helmet crest & spear tip stay fully visible
-        baseY = 0.06;
-        modelPivot.position.set(0, baseY, -0.08);
-        modelPivot.scale.setScalar(0.83);
-        baseYaw = 0.08;
+        // Mobile spotlight framing: centered cleanly below top quote and behind foreground CURIEX wordmark
+        heroX = 0;
+        heroY = -0.14;
+        heroScale = 0.92;
+        heroYaw = 0.04;
+
+        sideX = 0;
+        sideY = 0.06;
+        sideScale = 0.8;
+        sideYaw = 0.12;
+
+        modelPivot.position.set(heroX, heroY, -0.08);
+        modelPivot.scale.setScalar(heroScale);
       }
     };
 
     const handleResize = () => {
       if (disposed || !renderer || !camera) return;
       const { w, h } = getStageSize();
-      updateDocHeight();
 
       // Ignore height-only mobile browser URL-bar collapse/expand during vertical scroll
       if (w === lastWidth && Math.abs(h - lastHeight) < 160) {
@@ -210,45 +239,37 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
       modelPivot.add(root);
       scene.add(modelPivot);
       updateModelPlacement(lastWidth, lastHeight);
-      updateDocHeight();
 
-      // Pre-compile and paint first frame before triggering Stage 1 reveal
+      // Pre-compile and paint first frame before revealing the scene
       renderer.compile(scene, camera);
       renderer.render(scene, camera);
-      setLoadProgress(100);
       notifyReadyOnce();
+      syncLoop();
     };
 
-    const handleProgress = (progressEvent) => {
-      if (disposed) return;
-      if (progressEvent.total > 0) {
-        const pct = Math.min(99, Math.round((progressEvent.loaded / progressEvent.total) * 100));
-        setLoadProgress(pct);
-      }
-    };
-
-    const loadModel = (url, allowFallback) => {
+    const loadModel = (url) => {
       loader.load(
         url,
         mountLoadedModel,
-        handleProgress,
+        undefined,
         (error) => {
           if (disposed) return;
-          if (allowFallback && url !== '/assets/model.glb') {
-            loadModel('/assets/model.glb', false);
-            return;
-          }
           onModelError?.(error);
         }
       );
     };
 
-    loadModel(primaryModelUrl, true);
-
     const clock = new THREE.Clock();
+    let smoothOrbit = 0;
+    let targetOrbit = 0;
+    let stageVisible = true;
+
     const animate = () => {
+      if (disposed || document.hidden || !modelPivot || !stageVisible) {
+        rafId = 0;
+        return;
+      }
       rafId = window.requestAnimationFrame(animate);
-      if (document.hidden || !modelPivot) return;
 
       const t = clock.getElapsedTime();
 
@@ -258,29 +279,79 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
           pointer.y += (pointer.targetY - pointer.y) * 0.05;
         }
 
-        const scrollProgress = Math.min(1, Math.max(0, window.scrollY / cachedDocHeight));
+        smoothOrbit += (targetOrbit - smoothOrbit) * 0.09;
 
+        // Smoothly glide Minerva from Hero center (0) into the left column (Manifesto & Pillars)
+        const glideLinear = Math.min(1, Math.max(0, smoothOrbit / 0.48));
+        const glide = glideLinear * glideLinear * (3 - 2 * glideLinear);
+        const curX = heroX + (sideX - heroX) * glide;
+        const curY = heroY + (sideY - heroY) * glide;
+        const curScale = heroScale + (sideScale - heroScale) * glide;
+        const curYaw = heroYaw + (sideYaw - heroYaw) * glide;
+
+        const desktopSweep = lastWidth >= 900 ? Math.sin(smoothOrbit * Math.PI) * (stageVisibleWidth * 0.015) * glide : 0;
+        modelPivot.position.x = curX - desktopSweep;
+        modelPivot.position.y = curY + Math.sin(t * 0.75) * 0.015 + Math.sin(smoothOrbit * Math.PI) * 0.025;
+        modelPivot.scale.setScalar(curScale);
         modelPivot.rotation.y =
-          baseYaw + Math.sin(t * 0.42) * 0.14 + scrollProgress * Math.PI * 0.55 + pointer.x * 0.12;
-        modelPivot.rotation.x = pointer.y * 0.06;
-        modelPivot.position.y = baseY + Math.sin(t * 0.85) * 0.022;
+          curYaw + smoothOrbit * Math.PI * 0.26 + Math.sin(t * 0.38) * 0.05 + pointer.x * 0.075;
+        modelPivot.rotation.x = pointer.y * 0.035 + Math.sin(smoothOrbit * Math.PI) * 0.02;
+        camera.position.z = BASE_CAMERA_Z - Math.sin(smoothOrbit * Math.PI) * 0.14;
+
+        overheadSpot.position.x = curX * 0.75 + 0.18;
+        spotTarget.position.x = curX;
+        overheadSpot.intensity = 18 * (1 - glide * 0.42);
       } else {
-        modelPivot.rotation.y = baseYaw;
+        const glideLinear = Math.min(1, Math.max(0, targetOrbit / 0.48));
+        const glide = glideLinear * glideLinear * (3 - 2 * glideLinear);
+        const curX = heroX + (sideX - heroX) * glide;
+        const curY = heroY + (sideY - heroY) * glide;
+        const curScale = heroScale + (sideScale - heroScale) * glide;
+        const curYaw = heroYaw + (sideYaw - heroYaw) * glide;
+        modelPivot.position.set(curX, curY, lastWidth >= 900 ? 0 : -0.08);
+        modelPivot.scale.setScalar(curScale);
+        modelPivot.rotation.y = curYaw + targetOrbit * Math.PI * 0.26;
+        overheadSpot.position.x = curX * 0.75 + 0.18;
+        spotTarget.position.x = curX;
       }
 
       renderer.render(scene, camera);
     };
 
-    rafId = window.requestAnimationFrame(animate);
+    // Fully suspend WebGL requestAnimationFrame when scrolled past Hero+About or tab hidden
+    const syncLoop = () => {
+      const shouldRun = !disposed && !document.hidden && Boolean(modelPivot) && stageVisible;
+      if (shouldRun && !rafId) {
+        rafId = window.requestAnimationFrame(animate);
+      } else if (!shouldRun && rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const unsubOrbit = subscribeOrbitState((state) => {
+      targetOrbit = Math.min(1, Math.max(0, state.progress || 0));
+      const nextVisible = state.visible !== false;
+      if (nextVisible !== stageVisible) {
+        stageVisible = nextVisible;
+        syncLoop();
+      }
+    });
+
+    const handleVisibility = () => syncLoop();
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    loadModel(primaryModelUrl);
 
     return () => {
       disposed = true;
-      window.cancelAnimationFrame(rafId);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      unsubOrbit();
+      document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('resize', handleResize);
       if (!isCoarsePointer) {
         window.removeEventListener('pointermove', handlePointerMove);
       }
-      docResizeObserver?.disconnect();
 
       if (modelPivot) {
         modelPivot.traverse((obj) => {
@@ -312,15 +383,6 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
       ref={containerRef}
       className={`site-model-layer ${isVisible ? 'is-visible' : ''}`}
       aria-hidden="true"
-    >
-      {!isLoaded && (
-        <div className="model-loader-indicator">
-          <div className="model-loader-ring"></div>
-          <span className="model-loader-text">
-            {loadProgress > 0 ? `${loadProgress}%` : 'LOADING'}
-          </span>
-        </div>
-      )}
-    </div>
+    />
   );
 }

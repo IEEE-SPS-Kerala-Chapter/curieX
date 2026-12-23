@@ -377,11 +377,11 @@ export const CURIEX = Object.freeze({
     cursorExplore: 'Explore',
   },
   assets: {
-    heroStatue: '/assets/minerva-hero-bg.jpg',
+    heroStatue: '/assets/minerva-hero-bg.webp',
     heroStatueAlt: 'Classical statue in the CURIE X hero artwork',
-    spsLogoOnline: 'https://www.ieeespskc.in/img/logo/sps%20kc%20png.png',
-    spsLogoFallback: '/assets/logos/ieee-sps-kerala.png',
-    wispLogo: '/assets/logos/wisp-kerala.png',
+    spsLogoOnline: '/assets/logos/ieee-sps-kerala.webp',
+    spsLogoFallback: '/assets/logos/ieee-sps-kerala.webp',
+    wispLogo: '/assets/logos/wisp-kerala.webp',
   },
   faq: [
     { question: 'Who can participate?', answer: 'CURIE X is planned as a women-only Buildathon. Final student eligibility criteria will be published by the organisers.' },

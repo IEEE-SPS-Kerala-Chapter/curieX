@@ -80,12 +80,12 @@ export default function LabyrinthSection() {
   };
 
   return (
-    <section id="labyrinth" className="section section--labyrinth" aria-labelledby="labyrinth-heading">
+    <section id="labyrinth" className="section section--sheet section--labyrinth" aria-labelledby="labyrinth-heading">
       <div className="container">
-        <header className="section-header reveal-header">
-          <p className="eyebrow">IX / INTERACTIVE MYTHOLOGY TRIAL</p>
-          <h2 id="labyrinth-heading" className="section-title">
-            The Minotaur’s Labyrinth
+        <header className="section-header section-header--center reveal-header">
+          <p className="eyebrow eyebrow--gold">IX / INTERACTIVE MYTHOLOGY TRIAL</p>
+          <h2 id="labyrinth-heading" className="section-title section-title--editorial">
+            The Minotaur’s <em>Labyrinth.</em>
           </h2>
           <p className="section-subtitle">
             Tilt the circular temple floor to guide the bronze Minotaur through the ten concentric rings of Minotaur’s Trial into the golden central sanctuary. Loaded on demand when you choose to play.
@@ -131,15 +131,17 @@ export default function LabyrinthSection() {
                   onClick={handleStartGame}
                 >
                   <span>Start Minotaur’s Trial</span>
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path
-                      d="M3.5 8H12.5M9 4.5L12.5 8L9 11.5"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
+                  <span className="btn__disc" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                      <path
+                        d="M3.5 8H12.5M9 4.5L12.5 8L9 11.5"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
                 </button>
                 <span className="labyrinth-controls-hint">
                   Desktop: Arrows / WASD · R Restart &nbsp;|&nbsp; Mobile: Tilt or Drag Board

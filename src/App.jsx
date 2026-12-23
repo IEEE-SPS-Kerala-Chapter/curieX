@@ -1,22 +1,64 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import CuriexLogo from './components/CuriexLogo.jsx';
-import EntityLogo from './components/EntityLogo.jsx';
-import HeroCountdown from './components/HeroCountdown.jsx';
-import HorizontalTimeline from './components/HorizontalTimeline.jsx';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import Lenis from 'lenis';
+import CuriexLogo, { BrandText } from './components/CuriexLogo.jsx';
+import HeroAboutOrbitalStage from './components/HeroAboutOrbitalStage.jsx';
 import ModelBackdrop from './components/ModelBackdrop.jsx';
-import SpeakersSection from './components/SpeakersSection.jsx';
-import SponsorsSection from './components/SponsorsSection.jsx';
-import RulesAndContactSection from './components/RulesAndContactSection.jsx';
-import LabyrinthSection from './components/labyrinth/LabyrinthSection.jsx';
+import SignalMarquee from './components/SignalMarquee.jsx';
 import RegisterModal from './components/RegisterModal.jsx';
 import MobileNavDrawer from './components/MobileNavDrawer.jsx';
+import { emitScrollVelocity, initCardSpotlights, subscribeOrbitState } from './utils/scrollReactive.js';
 import {
-  ABOUT_ENTITIES,
-  EVENT_DETAILS,
   SCHEDULE_DAYS,
   SPS_LOGO_ONLINE,
-  WOMEN_TRACKS,
 } from './data/eventData.js';
+
+// Code-split below-the-fold sections & warm-preload them during the CURIEX logo preloader
+// so initial paint stays light and subsequent scrolling is completely jitter-free.
+const loadExperiencePack = () => import('./components/ExperiencePackSection.jsx');
+const loadPrizesPodium = () => import('./components/PrizesPodiumSection.jsx');
+const loadTracksFolderDeck = () => import('./components/TracksFolderDeck.jsx');
+const loadHorizontalTimeline = () => import('./components/HorizontalTimeline.jsx');
+const loadSpeakersSection = () => import('./components/SpeakersSection.jsx');
+const loadVenueSection = () => import('./components/VenueSection.jsx');
+const loadSponsorsSection = () => import('./components/SponsorsSection.jsx');
+const loadRulesAndContact = () => import('./components/RulesAndContactSection.jsx');
+const loadLabyrinthSection = () => import('./components/labyrinth/LabyrinthSection.jsx');
+const loadClosingSignalStage = () => import('./components/ClosingSignalStage.jsx');
+
+const ExperiencePackSection = lazy(loadExperiencePack);
+const PrizesPodiumSection = lazy(loadPrizesPodium);
+const TracksFolderDeck = lazy(loadTracksFolderDeck);
+const HorizontalTimeline = lazy(loadHorizontalTimeline);
+const SpeakersSection = lazy(loadSpeakersSection);
+const VenueSection = lazy(loadVenueSection);
+const SponsorsSection = lazy(loadSponsorsSection);
+const RulesAndContactSection = lazy(loadRulesAndContact);
+const LabyrinthSection = lazy(loadLabyrinthSection);
+const ClosingSignalStage = lazy(loadClosingSignalStage);
+
+let preloadAllPromise = null;
+function preloadPageAssets() {
+  if (!preloadAllPromise) {
+    const fontsReady =
+      typeof document !== 'undefined' && document.fonts?.ready
+        ? document.fonts.ready.catch(() => {})
+        : Promise.resolve();
+    preloadAllPromise = Promise.allSettled([
+      fontsReady,
+      loadExperiencePack(),
+      loadPrizesPodium(),
+      loadTracksFolderDeck(),
+      loadHorizontalTimeline(),
+      loadSpeakersSection(),
+      loadVenueSection(),
+      loadSponsorsSection(),
+      loadRulesAndContact(),
+      loadLabyrinthSection(),
+      loadClosingSignalStage(),
+    ]);
+  }
+  return preloadAllPromise;
+}
 
 const RUBRIC_ITEMS = [
   {
@@ -49,10 +91,40 @@ const RUBRIC_ITEMS = [
   },
 ];
 
-const CHECKER_MESSAGES = {
-  solo: 'Register individually—you will be matched into a balanced 3–4 member squad during the Day 1 Team Formation Mixer.',
-  team: 'Teams of 3–4 women can register with a shared Team Name and select their problem arena together.',
-  beginner: 'No prior mastery needed—Day 1 guided labs and starter Python kits prepare you before the Buildathon begins.',
+const CHECKER_PATHS = {
+  solo: {
+    badge: 'SOLO DELEGATE PATH',
+    headline: 'Arrive solo, leave with a squad.',
+    summary:
+      'Register individually—you will be matched into a balanced 3–4 member interdisciplinary team during the Day 1 Team Formation & Brainstorming Mixer.',
+    points: [
+      'Guided matchmaking during Day 1 evening',
+      'Balanced skills across DSP, AI & prototyping',
+      'Full access to workshops & WeSat mentoring circles',
+    ],
+  },
+  team: {
+    badge: 'ALLIANCE PATH · 3–4 WOMEN',
+    headline: 'Bring your crew into the Arena.',
+    summary:
+      'Existing teams of 3–4 women can register with a shared Team Name, attend Day 1 labs together, and lock in their preferred Women’s Impact Track.',
+    points: [
+      'Register with a shared Team Name in the form',
+      'Pick from five women-centered Buildathon tracks',
+      'Dedicated IEEE SPS mentor check-ins overnight',
+    ],
+  },
+  beginner: {
+    badge: 'FIRST-TIME DSP BUILDER',
+    headline: 'Curiosity over prior mastery.',
+    summary:
+      'No advanced Signal Processing background required—Day 1 introductory sessions, the Agentic AI workshop, and starter notebooks prepare you before kickoff.',
+    points: [
+      'Day 1 SPS Domain Masterclass from first principles',
+      'Curated starter Python notebooks & sample datasets',
+      'Hands-on mentor guidance from idea to live demo',
+    ],
+  },
 };
 
 const FAQS = [
@@ -79,83 +151,348 @@ const FAQS = [
   },
 ];
 
+const NAV_ITEMS = [
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'prizes', label: 'Prizes' },
+  { id: 'tracks', label: 'Tracks' },
+  { id: 'schedule', label: 'Timeline' },
+  { id: 'venue', label: 'Venue' },
+  { id: 'sponsors', label: 'Sponsors' },
+  { id: 'faq', label: 'FAQ' },
+];
+
 export default function App() {
   const registerModalRef = useRef(null);
   const mobileDrawerRef = useRef(null);
-  const buildathonBannerRef = useRef(null);
+  const headerRef = useRef(null);
+  const spotlightBackdropRef = useRef(null);
+  const orbitalStageRef = useRef(null);
+  const lenisRef = useRef(null);
   const introTimersRef = useRef([]);
+  const modelSettledRef = useRef(false);
+  const assetsSettledRef = useRef(false);
+  const revealStartedRef = useRef(false);
+  const mountTimeRef = useRef(typeof performance !== 'undefined' ? performance.now() : 0);
 
-  const [introStage, setIntroStage] = useState('loading'); // 'loading' -> 'model' -> 'logo' -> 'ready'
+  const [preloaderPhase, setPreloaderPhase] = useState('active'); // 'active' -> 'fading' -> 'gone'
+  const [introStage, setIntroStage] = useState('loading'); // 'loading' -> 'model' -> 'ready'
   const [checkerMode, setCheckerMode] = useState('solo');
   const [activeRubricIdx, setActiveRubricIdx] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [isNavVisible, setIsNavVisible] = useState(false);
+  const [activeSection, setActiveSection] = useState('');
 
   const showModel = introStage !== 'loading';
-  const showLogo = introStage === 'logo' || introStage === 'ready';
+  const showLogo = introStage === 'model' || introStage === 'ready';
   const showRest = introStage === 'ready';
+  const shouldShowHeader = showRest && isNavVisible;
 
   const clearIntroTimers = useCallback(() => {
     introTimersRef.current.forEach((id) => window.clearTimeout(id));
     introTimersRef.current = [];
   }, []);
 
-  // Stage 1: Model appears on left third -> Stage 2: CurieX logo in right two-thirds -> Stage 3: +1s delay, load everything else
+  // Coordinate CURIEX logo preloader fade-out once the 3D model, fonts, and lazy sections are warmed
+  const triggerRevealIfReady = useCallback(
+    (force = false) => {
+      if (revealStartedRef.current) return;
+      if (!force && (!modelSettledRef.current || !assetsSettledRef.current)) return;
+
+      revealStartedRef.current = true;
+      clearIntroTimers();
+
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const elapsed =
+        typeof performance !== 'undefined' ? performance.now() - mountTimeRef.current : 500;
+      const minSplashMs = prefersReduced ? 120 : 480;
+      const waitMs = Math.max(0, minSplashMs - elapsed);
+
+      const startFade = () => {
+        // Begin fading out the CURIEX logo splash while revealing the 3D Minerva backdrop underneath
+        setIntroStage('model');
+        setPreloaderPhase('fading');
+
+        // Reveal hero elements & preloaded page sections right as the splash finishes dissolving
+        const restTimer = window.setTimeout(
+          () => {
+            setIntroStage('ready');
+          },
+          prefersReduced ? 40 : 200
+        );
+
+        const unmountTimer = window.setTimeout(
+          () => {
+            setPreloaderPhase('gone');
+          },
+          prefersReduced ? 180 : 720
+        );
+
+        introTimersRef.current.push(restTimer, unmountTimer);
+      };
+
+      if (waitMs > 0) {
+        const delayTimer = window.setTimeout(startFade, waitMs);
+        introTimersRef.current.push(delayTimer);
+      } else {
+        startFade();
+      }
+    },
+    [clearIntroTimers]
+  );
+
+  // Warm-load fonts + all lazy sections during the initial CURIEX logo preloader
+  useEffect(() => {
+    let active = true;
+    preloadPageAssets().finally(() => {
+      if (!active) return;
+      assetsSettledRef.current = true;
+      triggerRevealIfReady(false);
+    });
+
+    // Safety ceiling so slow networks or WebGL issues never trap the user behind the splash
+    const safetyTimer = window.setTimeout(() => {
+      triggerRevealIfReady(true);
+    }, 4500);
+
+    return () => {
+      active = false;
+      window.clearTimeout(safetyTimer);
+      clearIntroTimers();
+    };
+  }, [clearIntroTimers, triggerRevealIfReady]);
+
   const handleModelReady = useCallback(() => {
-    clearIntroTimers();
+    modelSettledRef.current = true;
+    triggerRevealIfReady(false);
+  }, [triggerRevealIfReady]);
+
+  const handleModelError = useCallback(() => {
+    modelSettledRef.current = true;
+    triggerRevealIfReady(false);
+  }, [triggerRevealIfReady]);
+
+  // Silky smooth wheel scrolling across the entire page via Lenis
+  // (keeps native momentum touch scrolling on mobile & disables for reduced-motion)
+  useEffect(() => {
+    if (!showRest) return undefined;
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      setIntroStage('ready');
-      return;
+    if (prefersReduced) return undefined;
+
+    const lenis = new Lenis({
+      lerp: 0.076,
+      smoothWheel: true,
+      wheelMultiplier: 0.92,
+      syncTouch: false,
+      autoRaf: true,
+      anchors: false,
+    });
+    lenisRef.current = lenis;
+
+    lenis.on('scroll', ({ velocity }) => {
+      emitScrollVelocity(velocity);
+    });
+
+    const cleanupSpotlights = initCardSpotlights();
+
+    return () => {
+      cleanupSpotlights();
+      lenisRef.current = null;
+      lenis.destroy();
+    };
+  }, [showRest]);
+
+  const scrollPageTo = useCallback((targetY, opts = {}) => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(targetY, { duration: opts.duration ?? 1.05 });
+    } else {
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
     }
+  }, []);
 
-    setIntroStage('model');
-    const logoTimer = window.setTimeout(() => {
-      setIntroStage('logo');
-      const restTimer = window.setTimeout(() => {
-        setIntroStage('ready');
-      }, 1000);
-      introTimersRef.current.push(restTimer);
-    }, 650);
-    introTimersRef.current.push(logoTimer);
-  }, [clearIntroTimers]);
-
-  const handleModelError = useCallback(() => {
-    clearIntroTimers();
-    setIntroStage('logo');
-    const restTimer = window.setTimeout(() => {
-      setIntroStage('ready');
-    }, 1000);
-    introTimersRef.current.push(restTimer);
-  }, [clearIntroTimers]);
-
-  useEffect(() => () => clearIntroTimers(), [clearIntroTimers]);
-
-  // Interactive spotlight pointer coordinates on the Buildathon banner
+  // Intercept all in-page #anchor clicks globally so Hero/About orbit cleanly and every
+  // section lands flush at its true layout top (unaffected by CSS scroll-driven transforms)
   useEffect(() => {
     if (!showRest) return undefined;
-    const container = buildathonBannerRef.current;
-    if (!container) return undefined;
 
-    let rect = container.getBoundingClientRect();
-    const resizeObserver = new ResizeObserver(() => {
-      rect = container.getBoundingClientRect();
-    });
-    resizeObserver.observe(container);
-
-    const handlePointerMove = (e) => {
-      if (rect.width <= 0 || rect.height <= 0) return;
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
-      container.style.setProperty('--mouse-x', `${x}%`);
-      container.style.setProperty('--mouse-y', `${y}%`);
+    const getDocumentTop = (el) => {
+      let top = 0;
+      let cur = el;
+      while (cur) {
+        top += cur.offsetTop;
+        cur = cur.offsetParent;
+      }
+      return top;
     };
 
-    container.addEventListener('pointermove', handlePointerMove, { passive: true });
+    const handleAnchorClick = (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+        return;
+      }
+      const anchor = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
+      if (!anchor) return;
+      const href = anchor.getAttribute('href');
+      if (!href || href === '#') return;
+
+      if (href === '#about') {
+        event.preventDefault();
+        orbitalStageRef.current?.jumpToAbout();
+        return;
+      }
+      if (href === '#hero') {
+        event.preventDefault();
+        orbitalStageRef.current?.jumpToHero();
+        return;
+      }
+
+      const id = href.slice(1);
+      const target = document.getElementById(id);
+      if (!target) return;
+
+      event.preventDefault();
+      const docTop = getDocumentTop(target);
+
+      let targetY = docTop;
+      if (id !== 'schedule') {
+        const padTop = parseFloat(window.getComputedStyle(target).paddingTop) || 0;
+        const navClearance = window.innerWidth < 900 ? 74 : 88;
+        if (padTop < navClearance) {
+          targetY = Math.max(0, docTop - (navClearance - padTop));
+        }
+      }
+
+      scrollPageTo(targetY, { duration: 1.0 });
+    };
+
+    document.addEventListener('click', handleAnchorClick, { capture: true });
+    return () => document.removeEventListener('click', handleAnchorClick, { capture: true });
+  }, [showRest, scrollPageTo]);
+
+  const handleOrbitalChapterChange = useCallback((chapterIdx) => {
+    setActiveSection((prev) => {
+      if (chapterIdx >= 1) return 'about';
+      return prev === 'about' ? '' : prev;
+    });
+  }, []);
+
+  // Hide navbar on Hero page; reveal floating glass capsule once scrolled to next page (Manifesto / below)
+  // + fallback scroll progress variable + hero spotlight fade + active-section scroll-spy
+  useEffect(() => {
+    if (!showRest) return undefined;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const supportsScrollTimeline =
+      typeof CSS !== 'undefined' &&
+      CSS.supports('(animation-timeline: scroll()) and (animation-range: 0% 100%)');
+
+    let latestOrbit = { progress: 0, visible: true, mode: window.innerWidth >= 900 ? 'desktop' : 'mobile' };
+
+    const evaluateNavVisibility = () => {
+      let nextVisible = false;
+      if (prefersReduced) {
+        nextVisible = window.scrollY >= (window.innerHeight || 800) * 0.65;
+      } else {
+        const threshold = latestOrbit.mode === 'desktop' ? 0.24 : 0.16;
+        nextVisible = !latestOrbit.visible || latestOrbit.progress >= threshold;
+      }
+      setIsNavVisible((prev) => (prev === nextVisible ? prev : nextVisible));
+
+      if (spotlightBackdropRef.current) {
+        const spotFade = prefersReduced
+          ? Math.max(0, 1 - window.scrollY / Math.max(1, (window.innerHeight || 800) * 0.85))
+          : latestOrbit.visible
+            ? Math.max(0, 1 - latestOrbit.progress * 2.15)
+            : 0;
+        spotlightBackdropRef.current.style.setProperty('--hero-spot-opacity', spotFade.toFixed(3));
+      }
+    };
+
+    const unsubOrbit = subscribeOrbitState((state) => {
+      latestOrbit = state;
+      evaluateNavVisibility();
+    });
+
+    let scrollRafId = 0;
+    const syncScrollState = () => {
+      scrollRafId = 0;
+      const y = window.scrollY;
+      evaluateNavVisibility();
+      if (y < 140) {
+        setActiveSection((prev) => (prev === '' ? prev : ''));
+      }
+      if (!supportsScrollTimeline && headerRef.current) {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, y / maxScroll));
+        headerRef.current.style.setProperty('--nav-progress', String(progress));
+      }
+    };
+
+    const scheduleScrollSync = () => {
+      if (!scrollRafId) {
+        scrollRafId = window.requestAnimationFrame(syncScrollState);
+      }
+    };
+
+    syncScrollState();
+    window.addEventListener('scroll', scheduleScrollSync, { passive: true });
+
+    let sectionObserver = null;
+    let sectionMutationObserver = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      const observedIds = ['about', 'experience', 'buildathon', 'prizes', 'tracks', 'schedule', 'speakers', 'venue', 'sponsors', 'faq', 'contact', 'labyrinth'];
+      const observedEls = new WeakSet();
+      const mapToNavId = {
+        buildathon: 'experience',
+        speakers: 'schedule',
+        contact: 'faq',
+        labyrinth: 'faq',
+      };
+
+      sectionObserver = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          if (visible.length > 0 && window.scrollY >= 140) {
+            const rawId = visible[0].target.id;
+            const navId = mapToNavId[rawId] || rawId;
+            setActiveSection(navId);
+          }
+        },
+        { rootMargin: '-28% 0px -54% 0px', threshold: [0, 0.15, 0.35] }
+      );
+
+      const bindSections = () => {
+        observedIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && !observedEls.has(el)) {
+            observedEls.add(el);
+            sectionObserver.observe(el);
+          }
+        });
+      };
+
+      bindSections();
+      const mainEl = document.getElementById('main-content');
+      if (mainEl && typeof MutationObserver !== 'undefined') {
+        sectionMutationObserver = new MutationObserver(bindSections);
+        sectionMutationObserver.observe(mainEl, { childList: true, subtree: true });
+      }
+    }
+
     return () => {
-      resizeObserver.disconnect();
-      container.removeEventListener('pointermove', handlePointerMove);
+      if (scrollRafId) window.cancelAnimationFrame(scrollRafId);
+      unsubOrbit();
+      window.removeEventListener('scroll', scheduleScrollSync);
+      sectionObserver?.disconnect();
+      sectionMutationObserver?.disconnect();
     };
   }, [showRest]);
 
@@ -176,17 +513,18 @@ export default function App() {
     return () => document.removeEventListener('toggle', handleToggle, { capture: true });
   }, []);
 
-  // Choreographed viewport-entry animations via IntersectionObserver (activates once Stage 3 mounts page sections)
+  // Choreographed viewport-entry animations via IntersectionObserver (also observes lazily mounted chunks)
   useEffect(() => {
     if (!showRest) return undefined;
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const targets = document.querySelectorAll('.reveal-card, .reveal-header, .reveal-left, .reveal-right');
+    const REVEAL_SELECTOR = '.reveal-card, .reveal-header, .reveal-left, .reveal-right';
 
     if (prefersReduced || typeof IntersectionObserver === 'undefined') {
-      targets.forEach((el) => el.classList.add('is-visible'));
+      document.querySelectorAll(REVEAL_SELECTOR).forEach((el) => el.classList.add('is-visible'));
       return undefined;
     }
 
+    const tracked = new WeakSet();
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -196,33 +534,71 @@ export default function App() {
           }
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
+      { threshold: 0.01, rootMargin: '80px 0px 40px 0px' }
     );
 
-    targets.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    const observeAll = () => {
+      document.querySelectorAll(REVEAL_SELECTOR).forEach((el) => {
+        if (!tracked.has(el)) {
+          tracked.add(el);
+          observer.observe(el);
+        }
+      });
+    };
+
+    observeAll();
+    const mainEl = document.getElementById('main-content');
+    let mo = null;
+    if (mainEl && typeof MutationObserver !== 'undefined') {
+      mo = new MutationObserver(observeAll);
+      mo.observe(mainEl, { childList: true, subtree: true });
+    }
+
+    return () => {
+      observer.disconnect();
+      mo?.disconnect();
+    };
   }, [showRest]);
 
-  const openRegistration = () => {
-    registerModalRef.current?.open();
-  };
+  const openRegistration = useCallback((trackId) => {
+    registerModalRef.current?.open(typeof trackId === 'string' ? { trackId } : {});
+  }, []);
 
   const openMobileDrawer = () => {
     mobileDrawerRef.current?.open();
   };
 
   return (
-    <div className={`app-shell ${showRest ? 'is-page-ready' : 'is-page-intro'}`}>
+    <div className={`app-shell ${showRest ? 'is-page-ready' : 'is-page-intro'} ${preloaderPhase === 'active' ? 'is-preloading' : ''}`}>
+      {preloaderPhase !== 'gone' && (
+        <div
+          className={`site-preloader ${preloaderPhase === 'fading' ? 'is-fading' : ''}`}
+          role="status"
+          aria-live="polite"
+          aria-label="Loading CURIE X"
+        >
+          <div className="site-preloader__inner">
+            <CuriexLogo variant="hero" ariaLabel="CURIEX" />
+            <span className="site-preloader__bar" aria-hidden="true"></span>
+          </div>
+        </div>
+      )}
+
       <div className="site-fixed-backdrop" aria-hidden="true">
-        <img
-          src="/assets/minerva-hero-bg.jpg"
-          alt=""
-          className="hero-statue-img"
-          width="1200"
-          height="900"
-          fetchPriority="high"
-        />
+        <picture>
+          <source srcSet="/assets/minerva-hero-bg.webp" type="image/webp" />
+          <img
+            src="/assets/minerva-hero-bg.jpg"
+            alt=""
+            className="hero-statue-img"
+            width="1024"
+            height="728"
+            fetchPriority="high"
+            decoding="async"
+          />
+        </picture>
         <div className="hero-vignette"></div>
+        <div ref={spotlightBackdropRef} className="hero-spotlight-backdrop"></div>
         <svg className="perspective-grid" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
           <line x1="80" y1="0" x2="170" y2="900" stroke="#7F122D" strokeWidth="1.2" opacity="0.55" />
           <line x1="1360" y1="0" x2="1270" y2="900" stroke="#7F122D" strokeWidth="1.2" opacity="0.55" />
@@ -240,458 +616,244 @@ export default function App() {
         onModelError={handleModelError}
       />
 
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
+      {/* FLOATING ARCHITECTURAL GLASS CAPSULE NAVBAR (HIDDEN ON HERO UNTIL NEXT PAGE) */}
+      <header
+        ref={headerRef}
+        className={`site-header ${shouldShowHeader ? 'is-revealed is-scrolled' : 'is-hero-hidden'}`}
+        inert={!shouldShowHeader}
+      >
+        <div className="nav-capsule">
+          <div className="nav-inner">
+            <div className="nav-brand-cluster">
+              <a href="#hero" className="brand-link" aria-label="CURIEX Home">
+                <CuriexLogo variant="nav" />
+              </a>
+              <span className="nav-hairline" aria-hidden="true"></span>
+              <a
+                href="https://signalprocessingsociety.org/community-involvement/women-signal-processing"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="nav-wisp-logo"
+                title="Visit WISP — Women in Signal Processing"
+                aria-label="IEEE SPS Kerala Chapter WISP — Women in Signal Processing"
+              >
+                <img
+                  src="/assets/logos/wisp-kerala.webp"
+                  alt="IEEE SPS Kerala Chapter WISP — Women in Signal Processing"
+                  width="92"
+                  height="43"
+                  decoding="async"
+                />
+              </a>
+            </div>
 
-      {/* SINGLE-TIER ARCHITECTURAL EDITORIAL NAVBAR */}
-      <header className={`site-header ${showRest ? 'is-revealed' : 'is-intro-hidden'}`}>
-        <div className="container nav-inner">
-          <div className="nav-brand-cluster">
-            <a href="#hero" className="brand-link" aria-label="CURIEX Home">
-              <CuriexLogo variant="nav" />
-            </a>
-            <span className="nav-hairline" aria-hidden="true"></span>
-            <a
-              href="https://signalprocessingsociety.org/community-involvement/women-signal-processing"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="nav-wisp-logo"
-              title="Visit WISP — Women in Signal Processing"
-              aria-label="IEEE SPS Kerala Chapter WISP — Women in Signal Processing"
-            >
-              <img
-                src="/assets/logos/wisp-kerala.png"
-                alt="IEEE SPS Kerala Chapter WISP — Women in Signal Processing"
-                width="92"
-                height="43"
-              />
-            </a>
+            <nav className="primary-nav" aria-label="Primary">
+              <ul className="nav-list">
+                {NAV_ITEMS.map((item) => {
+                  const isActive = activeSection === item.id;
+                  return (
+                    <li key={item.id}>
+                      <a
+                        href={`#${item.id}`}
+                        className={isActive ? 'is-active' : undefined}
+                        aria-current={isActive ? 'location' : undefined}
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <div className="nav-actions">
+              <a
+                href="https://www.ieeespskc.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="nav-sps-logo"
+                title="Visit IEEE SPS Kerala Chapter"
+                aria-label="IEEE Signal Processing Society Kerala Chapter Website"
+              >
+                <img
+                  src={SPS_LOGO_ONLINE}
+                  alt="IEEE Signal Processing Society Kerala Chapter"
+                  width="68"
+                  height="46"
+                  decoding="async"
+                />
+              </a>
+
+              <span className="nav-hairline nav-hairline--actions" aria-hidden="true"></span>
+
+              <button
+                type="button"
+                className="nav-register-btn"
+                id="open-register-btn"
+                onClick={openRegistration}
+              >
+                <span>Register</span>
+                <span className="nav-register-btn__disc" aria-hidden="true">
+                  <svg className="nav-register-btn__arrow" width="13" height="13" viewBox="0 0 16 16" fill="none">
+                    <path
+                      d="M3.5 8H12.5M9 4.5L12.5 8L9 11.5"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="nav-mobile-register"
+                onClick={openRegistration}
+              >
+                Register
+              </button>
+
+              <button
+                type="button"
+                className="mobile-menu-btn"
+                aria-label="Open navigation menu"
+                aria-expanded={drawerOpen}
+                aria-controls="mobile-nav-drawer"
+                onClick={openMobileDrawer}
+              >
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M4 8H20M4 16H15"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
 
-          <nav className="primary-nav" aria-label="Primary">
-            <ul className="nav-list">
-              <li><a href="#about">About</a></li>
-              <li><a href="#tracks">Tracks</a></li>
-              <li><a href="#schedule">Timeline</a></li>
-              <li><a href="#speakers">Speakers</a></li>
-              <li><a href="#sponsors">Sponsors</a></li>
-              <li><a href="#faq">FAQ</a></li>
-              <li><a href="#labyrinth">Labyrinth</a></li>
-            </ul>
-          </nav>
-
-          <div className="nav-actions">
-            <a
-              href="https://www.ieeespskc.in/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="nav-sps-logo"
-              title="Visit IEEE SPS Kerala Chapter"
-              aria-label="IEEE Signal Processing Society Kerala Chapter Website"
-            >
-              <img
-                src={SPS_LOGO_ONLINE}
-                alt="IEEE Signal Processing Society Kerala Chapter"
-                width="68"
-                height="46"
-                onError={(e) => {
-                  e.currentTarget.src = '/assets/logos/ieee-sps-kerala.png';
-                }}
-              />
-            </a>
-
-            <span className="nav-hairline nav-hairline--actions" aria-hidden="true"></span>
-
-            <button
-              type="button"
-              className="nav-register-btn"
-              id="open-register-btn"
-              onClick={openRegistration}
-            >
-              <span className="nav-register-btn__gem" aria-hidden="true"></span>
-              <span>Register Now</span>
-              <svg className="nav-register-btn__arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <path
-                  d="M3 8H13M9.5 4.5L13 8L9.5 11.5"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              className="mobile-menu-btn"
-              aria-label="Open navigation menu"
-              aria-expanded={drawerOpen}
-              aria-controls="mobile-nav-drawer"
-              onClick={openMobileDrawer}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M4 7H20M4 12H20M4 17H14"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </button>
+          <div className="nav-progress-track" aria-hidden="true">
+            <span className="nav-progress-bar"></span>
           </div>
         </div>
       </header>
 
       <main id="main-content">
-        {/* HERO SECTION */}
-        <section id="hero" className="hero" aria-labelledby="hero-title">
-          <div className="hero-stage-grid">
-            <div className="hero-model-spacer" aria-hidden="true"></div>
-
-            <div className="hero-content">
-              <div className={`hero-wordmark-wrap intro-logo-stage ${showLogo ? 'is-revealed' : ''}`}>
-                <svg className="orbital-rings" viewBox="0 0 820 340" aria-hidden="true">
-                  <ellipse
-                    cx="410"
-                    cy="170"
-                    rx="370"
-                    ry="124"
-                    transform="rotate(-11 410 170)"
-                    fill="none"
-                    stroke="#B3928D"
-                    strokeWidth="1"
-                    opacity="0.52"
-                  />
-                  <ellipse
-                    cx="410"
-                    cy="170"
-                    rx="382"
-                    ry="132"
-                    transform="rotate(-11 410 170)"
-                    fill="none"
-                    stroke="#603D41"
-                    strokeWidth="0.9"
-                    opacity="0.7"
-                  />
-                </svg>
-                <CuriexLogo variant="hero" />
-              </div>
-
-              <div className={`headline-orbit-stage intro-rest-stage ${showRest ? 'is-revealed' : ''}`} style={{ '--rest-delay': '0ms' }}>
-                <h1 id="hero-title" className="hero-display">
-                  <span className="hero-display__line">Where wisdom</span>
-                  <span className="hero-display__line"><em>commands the signal.</em></span>
-                </h1>
-              </div>
-
-              {/* SUBTLE EDITORIAL VENUE & DATE LINE */}
-              <div className={`hero-event-banner intro-rest-stage ${showRest ? 'is-revealed' : ''}`} style={{ '--rest-delay': '110ms' }} aria-label="Event date and venue">
-                <div className="hero-event-pill">
-                  <span className="hero-event-icon" aria-hidden="true">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                      <rect x="3" y="4.5" width="18" height="16.5" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
-                      <path d="M8 2.5V6.5M16 2.5V6.5M3 9.5H21" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                    </svg>
-                  </span>
-                  <span className="hero-event-label">{EVENT_DETAILS.dateLabel}</span>
-                  <strong className="hero-event-value">{EVENT_DETAILS.dateValue}</strong>
-                </div>
-
-                <span className="hero-event-sep" aria-hidden="true"></span>
-
-                <div className="hero-event-pill">
-                  <span className="hero-event-icon" aria-hidden="true">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
-                      <path
-                        d="M12 21C15.5 17.4 19 13.8 19 9.5C19 5.63 15.87 2.5 12 2.5C8.13 2.5 5 5.63 5 9.5C5 13.8 8.5 17.4 12 21Z"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinejoin="round"
-                      />
-                      <circle cx="12" cy="9.5" r="2.6" stroke="currentColor" strokeWidth="1.6" />
-                    </svg>
-                  </span>
-                  <span className="hero-event-label">{EVENT_DETAILS.venueLabel}</span>
-                  <strong className="hero-event-value">{EVENT_DETAILS.venueValue}</strong>
-                </div>
-              </div>
-
-              <div className={`intro-rest-stage ${showRest ? 'is-revealed' : ''}`} style={{ '--rest-delay': '200ms' }}>
-                <HeroCountdown targetIso={EVENT_DETAILS.countdownTargetIso} />
-              </div>
-
-              <div className={`hero-actions intro-rest-stage ${showRest ? 'is-revealed' : ''}`} style={{ '--rest-delay': '300ms' }}>
-                <button
-                  type="button"
-                  className="btn btn--primary"
-                  id="hero-register-btn"
-                  onClick={openRegistration}
-                >
-                  Register Your Spot
-                </button>
-                <a href="#buildathon" className="btn btn--secondary">
-                  Enter the Buildathon
-                </a>
-              </div>
-            </div>
-          </div>
-
-          <div className={`greek-meander-frieze intro-rest-stage ${showRest ? 'is-revealed' : ''}`} aria-hidden="true"></div>
-        </section>
+        {/* UNIFIED HORIZONTAL ORBITAL STAGE: HERO + ABOUT MANIFESTO + FOUR PILLARS AROUND 3D MINERVA */}
+        <HeroAboutOrbitalStage
+          ref={orbitalStageRef}
+          showLogo={showLogo}
+          showRest={showRest}
+          onOpenRegistration={openRegistration}
+          onChapterChange={handleOrbitalChapterChange}
+          scrollPageTo={scrollPageTo}
+        />
 
         {showRest && (
           <div className="page-rest-sections">
-        {/* ABOUT & MANIFESTO */}
-        <section id="about" className="section section--about" aria-labelledby="about-heading">
-          <div className="container">
-            <div className="editorial-split">
-              <div className="editorial-lead reveal-left">
-                <p className="eyebrow">I / THE PANTHEON OF WISDOM</p>
-                <h2 id="about-heading" className="section-title">
-                  The Wisdom of Minerva. The Precision of Signals.
-                </h2>
-                <p className="lead-copy">
-                  Inspired by <strong>Minerva</strong>—Greek and Roman mythology’s goddess of wisdom, strategic warfare, mathematics, and inventive craft—and named in tribute to pioneer Marie Curie,{' '}
-                  <strong>CURIΣX</strong> summons women technologists and researchers across Kerala to command the signal processing frontier.
-                </p>
-              </div>
+        {/* KINETIC SCROLL-REACTIVE SIGNAL RIBBON */}
+        <SignalMarquee />
 
-              <aside className="editorial-manifesto reveal-right" aria-label="The Aegis Inscription">
-                <div className="manifesto-frame">
-                  <p className="manifesto-quote">
-                    “Nothing in life is to be feared, it is only to be understood. Now is the time to understand more, so that we may fear less.”
-                  </p>
-                  <p className="manifesto-attribution">— Marie Skłodowska-Curie · Inscription of Athena</p>
-                  <dl className="metrics-grid">
-                    <div className="metric-item">
-                      <dt>Duration</dt>
-                      <dd>II Days</dd>
-                    </div>
-                    <div className="metric-item">
-                      <dt>Cohort</dt>
-                      <dd>100% Women Cohort</dd>
-                    </div>
-                    <div className="metric-item">
-                      <dt>Tracks</dt>
-                      <dd>V Impact Tracks</dd>
-                    </div>
-                    <div className="metric-item">
-                      <dt>The Trial</dt>
-                      <dd>24-Hr Buildathon</dd>
-                    </div>
-                  </dl>
-                </div>
-              </aside>
-            </div>
-
-            {/* FOUR ENTITY ABOUT CARDS WITH DEDICATED LOGOS */}
-            <div className="entities-section">
-              <div className="entities-header reveal-header">
-                <p className="eyebrow eyebrow--gold">THE PILLARS BEHIND CURIΣX</p>
-                <h3 className="entities-title">Four Entities Uniting for Women in Signal Processing</h3>
-              </div>
-
-              <div className="entities-grid">
-                {ABOUT_ENTITIES.map((entity, idx) => (
-                  <article
-                    key={entity.id}
-                    className="entity-card reveal-card"
-                    style={{ '--card-idx': idx }}
-                  >
-                    <div className="entity-card__logo-row">
-                      <EntityLogo entity={entity} />
-                      <span className="entity-card__badge">{entity.badge}</span>
-                    </div>
-
-                    <div className="entity-card__body">
-                      <h4>{entity.title}</h4>
-                      <p className="entity-card__subtitle">{entity.subtitle}</p>
-                      <p className="entity-card__desc">{entity.description}</p>
-                    </div>
-
-                    <footer className="entity-card__foot">
-                      <a
-                        href={entity.href}
-                        target={entity.external ? '_blank' : undefined}
-                        rel={entity.external ? 'noopener noreferrer' : undefined}
-                        className="entity-card__link"
-                      >
-                        <span>{entity.linkLabel}</span>
-                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                          <path
-                            d="M3.5 8.5L8.5 3.5M8.5 3.5H4.5M8.5 3.5V7.5"
-                            stroke="currentColor"
-                            strokeWidth="1.4"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </a>
-                    </footer>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
+        {/* THE CURIE X EXPERIENCE BENTO PACK */}
+        <Suspense fallback={null}>
+          <ExperiencePackSection onRegister={openRegistration} />
+        </Suspense>
 
         {/* BUILDATHON SHOWCASE */}
-        <section id="buildathon" className="section section--buildathon" aria-labelledby="buildathon-heading">
+        <section id="buildathon" className="section section--sheet section--buildathon" aria-labelledby="buildathon-heading">
           <div className="container">
-            <div className="buildathon-banner-wrap">
-              <div ref={buildathonBannerRef} className="buildathon-banner reveal-card">
-                <div className="buildathon-reveal-layer" aria-hidden="true">
-                  <svg className="buildathon-lattice-svg" viewBox="0 0 1100 380" preserveAspectRatio="none">
-                    <defs>
-                      <pattern id="buildathon-grid" width="36" height="36" patternUnits="userSpaceOnUse">
-                        <path d="M 36 0 L 0 0 0 36" fill="none" stroke="rgba(184, 138, 59, 0.34)" strokeWidth="0.7" />
-                      </pattern>
-                    </defs>
-                    <rect width="1100" height="380" fill="url(#buildathon-grid)" />
-                    <path
-                      d="M0 245 Q 140 165, 280 245 T 560 245 T 840 245 T 1100 245"
-                      fill="none"
-                      stroke="#B88A3B"
-                      strokeWidth="1.4"
-                      opacity="0.75"
-                    />
-                  </svg>
+            <header className="section-header section-header--center reveal-header">
+              <p className="eyebrow eyebrow--gold">II / THE AEGIS TRIAL · CULMINATING BUILDATHON</p>
+              <h2 id="buildathon-heading" className="section-title section-title--editorial">
+                Unite under the Aegis.
+                <br />
+                Forge what’s <em>next.</em>
+              </h2>
+              <p className="section-subtitle">
+                The climax of <CuriexLogo variant="inline" ariaLabel="CURIE X" /> is an intensive 24-hour practical Buildathon where alliances of <strong>3 to 4 women</strong> engineer working signal-driven prototypes guided by IEEE SPS mentors.
+              </p>
+
+              <dl className="buildathon-stats-strip" aria-label="Buildathon format overview">
+                <div>
+                  <dt>Format</dt>
+                  <dd>24 Hours</dd>
                 </div>
+                <div>
+                  <dt>Squad Size</dt>
+                  <dd>3–4 Women</dd>
+                </div>
+                <div>
+                  <dt>Evaluation</dt>
+                  <dd>100-Pt Scale</dd>
+                </div>
+              </dl>
+            </header>
 
-                <svg
-                  className="buildathon-ambient-wave"
-                  viewBox="0 0 1200 110"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    className="ambient-wave-path ambient-wave-path--primary"
-                    d="M0 55 C 75 15, 150 95, 225 55 S 375 15, 450 55 S 600 95, 675 55 S 825 15, 900 55 S 1050 95, 1125 55 S 1275 15, 1350 55"
-                    fill="none"
-                    stroke="rgba(184, 138, 59, 0.28)"
-                    strokeWidth="1.5"
-                  />
-                  <path
-                    className="ambient-wave-path ambient-wave-path--secondary"
-                    d="M0 55 C 60 88, 120 22, 180 55 S 300 88, 360 55 S 480 22, 540 55 S 660 88, 720 55 S 840 22, 900 55 S 1020 88, 1080 55 S 1200 22, 1260 55"
-                    fill="none"
-                    stroke="rgba(127, 18, 45, 0.42)"
-                    strokeWidth="1.2"
-                  />
-                </svg>
-
-                <div className="buildathon-crown-stage" aria-hidden="true">
-                  <div className="crown-aura"></div>
-                  <svg className="crown-orbit crown-orbit--outer" viewBox="0 0 140 140" width="136" height="136">
-                    <circle
-                      cx="70"
-                      cy="70"
-                      r="62"
-                      fill="none"
-                      stroke="rgba(184, 138, 59, 0.52)"
-                      strokeWidth="1"
-                      strokeDasharray="6 6"
-                    />
-                    <circle cx="70" cy="8" r="2.8" fill="#B88A3B" />
-                  </svg>
-                  <svg className="crown-orbit crown-orbit--inner" viewBox="0 0 140 140" width="136" height="136">
-                    <circle
-                      cx="70"
-                      cy="70"
-                      r="49"
-                      fill="none"
-                      stroke="rgba(127, 18, 45, 0.72)"
-                      strokeWidth="1.2"
-                      strokeDasharray="24 14 8 14"
-                    />
-                  </svg>
-                  {/* Minerva Corinthian Crest, Spear & Laurel Wreath SVG */}
-                  <div className="buildathon-crown">
-                    <svg viewBox="0 0 80 96" width="70" height="86">
-                      <defs>
-                        <linearGradient id="crownGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="#C3B3AD" />
-                          <stop offset="45%" stopColor="#B88A3B" />
-                          <stop offset="100%" stopColor="#7F122D" />
-                        </linearGradient>
-                      </defs>
-                      {/* Vertical Spear of Athena */}
-                      <path d="M40 4L44 16H36L40 4Z" fill="url(#crownGoldGrad)" />
-                      <line x1="40" y1="16" x2="40" y2="92" stroke="url(#crownGoldGrad)" strokeWidth="2.2" strokeLinecap="round" />
-                      {/* Laurel Wreath */}
-                      <path d="M18 68C10 56 10 38 19 25M62 68C70 56 70 38 61 25" fill="none" stroke="#B88A3B" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="3 5" />
-                      {/* Aegis Shield */}
-                      <path d="M21 26H59V48C59 64 49 76 40 81C31 76 21 64 21 48V26Z" fill="rgba(17, 9, 13, 0.92)" stroke="url(#crownGoldGrad)" strokeWidth="2.4" />
-                      {/* Inner Corinthian Plume & Spear Motif */}
-                      <path d="M29 36C34 31 46 31 51 36" fill="none" stroke="#C3B3AD" strokeWidth="1.6" strokeLinecap="round" />
-                      <path d="M33 41H47V53C47 60 40 66 40 66C40 66 33 60 33 53V41Z" fill="rgba(184, 138, 59, 0.16)" stroke="#B88A3B" strokeWidth="1.5" />
-                      <path d="M40 41V65M35 49H45" stroke="#C3B3AD" strokeWidth="1.4" strokeLinecap="round" />
-                    </svg>
+            <div className="aegis-split-grid">
+              {/* Left Panel: The Scales of Minerva (Proportional Bar + Clean Hairline Ledger) */}
+              <div className="aegis-panel aegis-panel--scales reveal-left">
+                <div className="aegis-panel__head">
+                  <div>
+                    <span className="aegis-panel__kicker">JUDGING RUBRIC</span>
+                    <h3>The Scales of <em>Athena</em></h3>
                   </div>
+                  <span className="aegis-total-pill">100 PTS</span>
                 </div>
 
-                <div className="buildathon-intro">
-                  <div className="buildathon-eyebrow-row">
-                    <p className="eyebrow eyebrow--gold">II / THE AEGIS TRIAL — CULMINATING BUILDATHON</p>
-                  </div>
-                  <h2 id="buildathon-heading" className="section-title">
-                    Unite Under the Aegis. Decode the Unseen. Forge What’s Next.
-                  </h2>
-                  <p className="lead-copy">
-                    The climax of Curie X is an intensive practical Buildathon where participants form alliances of{' '}
-                    <strong>3 to 4 women</strong>, receive curated real-world challenges, and engineer working prototypes guided by IEEE SPS mentors.
-                  </p>
+                {/* Proportional 100-pt visual spectrum bar */}
+                <div className="scales-bar" role="presentation">
+                  {RUBRIC_ITEMS.map((item, idx) => (
+                    <button
+                      key={`bar-${item.code}`}
+                      type="button"
+                      className={`scales-bar__seg scales-bar__seg--${idx} ${activeRubricIdx === idx ? 'is-active' : ''}`}
+                      style={{ '--seg-weight': item.num }}
+                      onClick={() => setActiveRubricIdx(idx)}
+                      onMouseEnter={() => setActiveRubricIdx(idx)}
+                      aria-label={`${item.label}: ${item.pct}`}
+                      title={`${item.label} (${item.pct})`}
+                    />
+                  ))}
                 </div>
-              </div>
-            </div>
 
-            <div className="rubric-grid">
-              <div className="rubric-card reveal-card">
-                <div className="rubric-card__head">
-                  <h3>The Scales of Minerva</h3>
-                  <span className="rubric-weight-badge">100 PTS TOTAL</span>
-                </div>
-                <ul className="rubric-list">
+                <ul className="scales-ledger">
                   {RUBRIC_ITEMS.map((item, idx) => {
                     const isActive = activeRubricIdx === idx;
                     return (
                       <li key={item.code}>
                         <button
                           type="button"
-                          className={`rubric-item ${isActive ? 'is-active' : ''}`}
+                          className={`scales-row ${isActive ? 'is-active' : ''}`}
                           onMouseEnter={() => setActiveRubricIdx(idx)}
                           onFocus={() => setActiveRubricIdx(idx)}
                           onClick={() => setActiveRubricIdx(idx)}
                           aria-pressed={isActive}
                         >
-                          <div className="rubric-row">
-                            <span className="rubric-item__label">
-                              <span className="rubric-item__code">{item.code}</span>
-                              {item.label}
-                            </span>
-                            <strong className="rubric-item__pct">{item.pct}</strong>
-                          </div>
+                          <span className="scales-row__top">
+                            <span className="scales-row__code">{item.code}</span>
+                            <span className="scales-row__title">{item.label}</span>
+                            <strong className="scales-row__pct">{item.pct}</strong>
+                          </span>
+                          <span className="scales-row__detail">{item.detail}</span>
                         </button>
                       </li>
                     );
                   })}
                 </ul>
-                <div key={activeRubricIdx} className="rubric-spotlight-box panel-enter" aria-live="polite">
-                  <div className="rubric-spotlight-meta">
-                    <span className="rubric-spotlight-code">{RUBRIC_ITEMS[activeRubricIdx].code}</span>
-                    <span className="rubric-spotlight-pct">{RUBRIC_ITEMS[activeRubricIdx].pct} WEIGHT</span>
-                  </div>
-                  <p className="rubric-spotlight-desc">{RUBRIC_ITEMS[activeRubricIdx].detail}</p>
-                </div>
               </div>
 
-              <div className="rubric-card reveal-card">
-                <div className="rubric-card__head">
-                  <h3>Oracle of Readiness</h3>
+              {/* Right Panel: Oracle of Readiness (Rich Crimson Companion Card) */}
+              <div className="aegis-panel aegis-panel--oracle reveal-right">
+                <div className="aegis-panel__head">
+                  <div>
+                    <span className="aegis-panel__kicker">PARTICIPATION GUIDE</span>
+                    <h3>Oracle of <em>Readiness</em></h3>
+                  </div>
                 </div>
-                <p className="body-copy">Unsure if you need a squad before entering the Agora? Consult your path:</p>
-                <div className="checker-controls" role="group" aria-label="Team status check">
+
+                <div className="oracle-segmented" role="group" aria-label="Select your participation path">
                   {[
                     { id: 'solo', label: 'Joining Solo' },
                     { id: 'team', label: 'Bringing a Team' },
@@ -702,100 +864,97 @@ export default function App() {
                       <button
                         key={option.id}
                         type="button"
-                        className={`chip ${isSelected ? 'is-active' : ''}`}
+                        className={`oracle-seg-btn ${isSelected ? 'is-active' : ''}`}
+                        aria-pressed={isSelected}
                         onClick={() => setCheckerMode(option.id)}
                       >
-                        {isSelected && <span className="chip-beacon" aria-hidden="true"></span>}
-                        <span>{option.label}</span>
+                        {option.label}
                       </button>
                     );
                   })}
                 </div>
-                <div key={checkerMode} className="checker-stage panel-enter" aria-live="polite">
-                  <p className="checker-output">{CHECKER_MESSAGES[checkerMode]}</p>
+
+                <div key={checkerMode} className="oracle-body panel-enter" aria-live="polite">
+                  <span className="oracle-path-badge">{CHECKER_PATHS[checkerMode].badge}</span>
+                  <h4 className="oracle-path-headline">{CHECKER_PATHS[checkerMode].headline}</h4>
+                  <p className="oracle-path-summary">{CHECKER_PATHS[checkerMode].summary}</p>
+
+                  <ul className="oracle-checklist">
+                    {CHECKER_PATHS[checkerMode].points.map((point) => (
+                      <li key={point}>
+                        <span className="oracle-check-dot" aria-hidden="true"></span>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="oracle-footer">
+                  <button type="button" className="btn btn--pearl" onClick={openRegistration}>
+                    <span>Claim Your Buildathon Spot</span>
+                    <span className="btn__disc" aria-hidden="true">
+                      <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+                        <path
+                          d="M3.5 8H12.5M9 4.5L12.5 8L9 11.5"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </span>
+                  </button>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* FIVE WOMEN-CENTERED BUILDATHON TRACKS */}
-        <section id="tracks" className="section section--tracks" aria-labelledby="tracks-heading">
-          <div className="container">
-            <header className="section-header reveal-header">
-              <p className="eyebrow">III / THE FIVE WOMEN’S IMPACT TRACKS</p>
-              <h2 id="tracks-heading" className="section-title">
-                Five Tracks Where Women Engineer Solutions for Women
-              </h2>
-              <p className="section-subtitle">
-                Every Buildathon team selects from five critical women-focused domains—crafting practical, signal-driven and AI-assisted solutions to real challenges faced by women. Final problem statements will be revealed at kickoff.
-              </p>
-            </header>
+        {/* PRIZES & LAURELS — WARM MARBLE ALABASTER EDITORIAL SHEET */}
+        <Suspense fallback={null}>
+          <PrizesPodiumSection />
+        </Suspense>
 
-            <div className="tracks-grid tracks-grid--five">
-              {WOMEN_TRACKS.map((track, idx) => (
-                <article
-                  key={track.id}
-                  className="track-card track-card--women reveal-card"
-                  style={{ '--card-idx': idx }}
-                >
-                  <header className="track-card__head">
-                    <div className="track-card__meta-row">
-                      <span className="track-code">{track.numeral}</span>
-                      <span className="track-mythic">{track.mythic}</span>
-                    </div>
-                    <h3>{track.title}</h3>
-                  </header>
+        {/* FIVE WOMEN-CENTERED BUILDATHON TRACKS — STACKING MINERVA DOSSIER FOLDERS */}
+        <Suspense fallback={null}>
+          <TracksFolderDeck onRegisterTrack={openRegistration} />
+        </Suspense>
 
-                  <div className="track-card__main">
-                    <p className="track-card__body">{track.summary}</p>
-                    <div className="track-problem-box coming-soon-wrap" aria-label="Problem statement coming soon">
-                      <div className="coming-soon-blur" aria-hidden="true">
-                        <span className="track-problem-label">Problem Statement</span>
-                        <p className="track-problem-text">{track.problemStatement}</p>
-                      </div>
-                      <div className="coming-soon-veil">
-                        <span className="coming-soon-badge">Problem Statement · Coming Soon</span>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* HORIZONTAL TIMELINE SCHEDULE */}
-        <section id="schedule" className="section section--schedule" aria-labelledby="schedule-heading">
-          <div className="container">
-            <header className="section-header reveal-header">
-              <p className="eyebrow">IV / CHRONICLES OF THE AGORA · EVENT TIMELINE</p>
-              <h2 id="schedule-heading" className="section-title">
-                Two Days of Wisdom, Workshops &amp; Buildathon Execution
-              </h2>
-              <p className="section-subtitle">
-                Scroll horizontally across our structured two-day schedule—from opening talks, panels, and the Agentic AI workshop to Buildathon mentoring and jury finals.
-              </p>
-            </header>
-
-            <HorizontalTimeline days={SCHEDULE_DAYS} />
-          </div>
-        </section>
+        {/* HORIZONTAL SCROLL-DRIVEN TWO-DAY SCHEDULE STAGE */}
+        <Suspense fallback={null}>
+          <HorizontalTimeline
+            days={SCHEDULE_DAYS}
+            onRegister={openRegistration}
+            scrollPageTo={scrollPageTo}
+          />
+        </Suspense>
 
         {/* SPEAKERS, PANELISTS, AGENTIC WORKSHOP & MENTORS */}
-        <SpeakersSection />
+        <Suspense fallback={null}>
+          <SpeakersSection />
+        </Suspense>
 
-        {/* SPONSORSHIPS & COLLABORATIONS */}
-        <SponsorsSection />
+        {/* FIND THE AGORA — STYLIZED RIT KOTTAYAM VENUE & TRAVEL (WARM MARBLE BAND) */}
+        <Suspense fallback={null}>
+          <VenueSection />
+        </Suspense>
+
+        {/* SPONSORSHIPS & COLLABORATIONS (WARM MARBLE BAND) */}
+        <Suspense fallback={null}>
+          <SponsorsSection />
+        </Suspense>
 
         {/* FAQ ACCORDION */}
-        <section id="faq" className="section section--faq" aria-labelledby="faq-heading">
+        <section id="faq" className="section section--sheet section--faq" aria-labelledby="faq-heading">
           <div className="container faq-container">
-            <header className="section-header reveal-header">
-              <p className="eyebrow">VII / SCROLLS OF INQUIRY</p>
-              <h2 id="faq-heading" className="section-title">
-                Counsel for Prospective Initiates
+            <header className="section-header section-header--center reveal-header">
+              <p className="eyebrow eyebrow--gold">VII / SCROLLS OF INQUIRY</p>
+              <h2 id="faq-heading" className="section-title section-title--editorial">
+                Good <em>questions.</em>
               </h2>
+              <p className="section-subtitle">
+                Everything prospective delegates and teams ask before stepping into the Agora.
+              </p>
             </header>
 
             <div className="faq-list">
@@ -808,14 +967,16 @@ export default function App() {
                   style={{ '--card-idx': idx }}
                 >
                   <summary>
-                    <span>{item.q}</span>
-                    <svg className="faq-chevron" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                      <path className="faq-bar-h" d="M3.5 9H14.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                      <path className="faq-bar-v" d="M9 3.5V14.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                    </svg>
+                    <span className="faq-question-text"><BrandText text={item.q} /></span>
+                    <span className="faq-plus-disc" aria-hidden="true">
+                      <svg className="faq-chevron" width="16" height="16" viewBox="0 0 18 18" fill="none">
+                        <path className="faq-bar-h" d="M3.5 9H14.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                        <path className="faq-bar-v" d="M9 3.5V14.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                      </svg>
+                    </span>
                   </summary>
                   <div className="faq-answer">
-                    <p>{item.a}</p>
+                    <p><BrandText text={item.a} /></p>
                   </div>
                 </details>
               ))}
@@ -824,32 +985,145 @@ export default function App() {
         </section>
 
         {/* PRIZES, RULES & ORGANISER CONTACT */}
-        <RulesAndContactSection />
+        <Suspense fallback={null}>
+          <RulesAndContactSection />
+        </Suspense>
 
         {/* THE MINOTAUR'S LABYRINTH (STRICTLY LAZY-LOADED ON START CLICK) */}
-        <LabyrinthSection />
+        <Suspense fallback={null}>
+          <LabyrinthSection />
+        </Suspense>
+
+        {/* MONUMENTAL CLOSING STAGE WITH LIVE HARMONIC SIGNAL HORIZON */}
+        <Suspense fallback={null}>
+          <ClosingSignalStage onRegister={openRegistration} />
+        </Suspense>
           </div>
         )}
       </main>
 
       {showRest && (
       <footer className="site-footer page-rest-sections">
-        <div className="container">
-          <div className="footer-top reveal-card">
-            <div className="footer-brand">
-              <div className="footer-logos">
+        <div className="footer-sheet">
+          <div className="container">
+            <div className="footer-editorial-grid reveal-card">
+              <div className="footer-brand-col">
                 <a href="#hero" className="footer-curiex-logo" aria-label="CURIEX Home">
                   <CuriexLogo variant="nav" />
                 </a>
+                <p className="footer-editorial-lead">
+                  <em>Born from wisdom. Built for what’s next.</em> A two-day women-only Signal Processing flagship &amp; 24-hour Buildathon hosted by{' '}
+                  <a href="https://www.ieeespskc.in/" target="_blank" rel="noopener noreferrer" className="inline-link">
+                    IEEE SPS Kerala Chapter
+                  </a>
+                  ,{' '}
+                  <a
+                    href="https://signalprocessingsociety.org/community-involvement/women-signal-processing"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-link"
+                  >
+                    WISP Kerala
+                  </a>
+                  , and{' '}
+                  <a href="https://www.rit.ac.in/" target="_blank" rel="noopener noreferrer" className="inline-link">
+                    IEEE SPS SBC RIT
+                  </a>
+                  .
+                </p>
+
+                <div className="footer-cta-row">
+                  <button
+                    type="button"
+                    className="btn btn--pearl"
+                    id="footer-register-btn"
+                    onClick={openRegistration}
+                  >
+                    <span>Claim Your Seat</span>
+                    <span className="btn__disc" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+                        <path d="M3.5 8H12.5M9 4.5L12.5 8L9 11.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                  </button>
+                  <a
+                    href="https://www.instagram.com/ieeespskerala"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn--ghost-light"
+                  >
+                    Follow @ieeespskerala
+                  </a>
+                </div>
+              </div>
+
+              <div className="footer-nav-columns">
+                <nav aria-label="The Event" className="footer-nav-col">
+                  <p className="footer-col-label">The Event</p>
+                  <ul>
+                    <li><a href="#about">About <CuriexLogo variant="inline" ariaLabel="CURIE X" /></a></li>
+                    <li><a href="#experience">The Experience</a></li>
+                    <li><a href="#prizes">Prizes &amp; Laurels</a></li>
+                    <li><a href="#tracks">Five Tracks</a></li>
+                    <li><a href="#schedule">Two-Day Timeline</a></li>
+                    <li><a href="#venue">Venue &amp; Travel</a></li>
+                  </ul>
+                </nav>
+
+                <nav aria-label="Get Involved" className="footer-nav-col">
+                  <p className="footer-col-label">Get Involved</p>
+                  <ul>
+                    <li><a href="#sponsors">Sponsorships</a></li>
+                    <li><a href="#contact">Prizes &amp; Rules</a></li>
+                    <li><a href="#labyrinth">Minotaur’s Labyrinth</a></li>
+                    <li>
+                      <a
+                        href="https://www.ieee.org/membership-catalog/productdetail/showProductDetailPage.html?product=MEMSP001&refProd=MEMSP001"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Join IEEE SPS
+                      </a>
+                    </li>
+                    <li>
+                      <a href="https://dub.sh/Denoised" target="_blank" rel="noopener noreferrer">
+                        Denoised Newsletter
+                      </a>
+                    </li>
+                  </ul>
+                </nav>
+
+                <nav aria-label="Write to us" className="footer-nav-col">
+                  <p className="footer-col-label">Write to us</p>
+                  <ul>
+                    <li><a href="mailto:curiexwisp@gmail.com">curiexwisp@gmail.com</a></li>
+                    <li><a href="mailto:ieeespskerala@gmail.com">ieeespskerala@gmail.com</a></li>
+                    <li className="footer-col-note">One desk for delegates, teams, mentors &amp; patrons.</li>
+                  </ul>
+                </nav>
+
+                <nav aria-label="Ecosystem" className="footer-nav-col">
+                  <p className="footer-col-label">Portals</p>
+                  <ul>
+                    <li><a href="https://www.ieeespskc.in/" target="_blank" rel="noopener noreferrer">ieeespskc.in</a></li>
+                    <li><a href="https://signalprocessingsociety.org/" target="_blank" rel="noopener noreferrer">IEEE SPS Global</a></li>
+                    <li><a href="https://ieeekerala.org/" target="_blank" rel="noopener noreferrer">IEEE Kerala Section</a></li>
+                    <li><a href="https://www.rit.ac.in/" target="_blank" rel="noopener noreferrer">RIT Kottayam</a></li>
+                  </ul>
+                </nav>
+              </div>
+            </div>
+
+            <div className="footer-crests-strip">
+              <div className="footer-logos">
                 <a href="https://www.ieeespskc.in/" target="_blank" rel="noopener noreferrer" aria-label="IEEE SPS Kerala Chapter">
                   <img
                     src={SPS_LOGO_ONLINE}
                     alt="IEEE Signal Processing Society Kerala Chapter"
                     width="88"
                     height="60"
-                    onError={(e) => {
-                      e.currentTarget.src = '/assets/logos/ieee-sps-kerala.png';
-                    }}
+                    loading="lazy"
+                    decoding="async"
                   />
                 </a>
                 <a
@@ -860,10 +1134,12 @@ export default function App() {
                   aria-label="IEEE SPS Kerala Chapter WISP — Women in Signal Processing"
                 >
                   <img
-                    src="/assets/logos/wisp-kerala.png"
+                    src="/assets/logos/wisp-kerala.webp"
                     alt="IEEE SPS Kerala Chapter WISP — Women in Signal Processing"
                     width="96"
                     height="45"
+                    loading="lazy"
+                    decoding="async"
                   />
                 </a>
                 <a
@@ -874,120 +1150,133 @@ export default function App() {
                   aria-label="IEEE SB RIT — Rajiv Gandhi Institute of Technology, Kottayam"
                 >
                   <img
-                    src="/assets/logos/ieee-sps-sbc-rit.png"
+                    src="/assets/logos/ieee-sps-sbc-rit.webp"
                     alt="IEEE SB RIT"
                     width="110"
                     height="27"
+                    loading="lazy"
+                    decoding="async"
                   />
                 </a>
               </div>
-              <p className="footer-tagline">UNDER THE AEGIS OF MINERVA • BORN FROM WISDOM. BUILT FOR WHAT’S NEXT.</p>
-              <p className="footer-org">
-                Organized by{' '}
-                <a href="https://www.ieeespskc.in/" target="_blank" rel="noopener noreferrer" className="inline-link">
-                  IEEE Signal Processing Society Kerala Chapter
-                </a>
-                ,{' '}
+
+              <div className="footer-socials">
+                <span className="socials-label">Follow IEEE SPS Kerala</span>
+                <ul className="social-list">
+                  <li>
+                    <a href="https://whatsapp.com/channel/0029VaUBEMQKQuJFMXYUhJ0U" target="_blank" rel="noopener noreferrer" aria-label="IEEE SPS Kerala WhatsApp Channel">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                        <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.1c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-2-.1-.5-.2-1.1-.4-1.9-.7-3.3-1.4-5.4-4.8-5.6-5-.2-.3-1.3-1.8-1.3-3.4s.8-2.4 1.1-2.7c.3-.3.7-.4.9-.4h.7c.2 0 .5-.1.8.6.3.7 1 2.4 1.1 2.6.1.2.1.4 0 .6-.1.2-.2.4-.4.6-.2.2-.4.4-.5.6-.2.2-.4.4-.2.7.2.3.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.8.3.1.5.1.7-.1.2-.2.9-1 1.1-1.4.2-.3.5-.3.8-.2.3.1 2 .9 2.3 1.1.3.2.6.3.7.4.1.2.1.8-.1 1.5Z" />
+                      </svg>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://www.instagram.com/ieeespskerala" target="_blank" rel="noopener noreferrer" aria-label="IEEE SPS Kerala Instagram">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                        <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm10.5 1.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" />
+                      </svg>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://www.linkedin.com/company/ieee-sps-kerala-chapter" target="_blank" rel="noopener noreferrer" aria-label="IEEE SPS Kerala LinkedIn">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                        <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm7 0h3.8v1.7h.1a4.2 4.2 0 0 1 3.8-2.1c4 0 4.8 2.6 4.8 6.1V21h-4v-5.5c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21h-4V9Z" />
+                      </svg>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://www.facebook.com/ieeespskerala" target="_blank" rel="noopener noreferrer" aria-label="IEEE SPS Kerala Facebook">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                        <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.6V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V11H7.6v3h2.7v8h3.2Z" />
+                      </svg>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://x.com/ieeespskerala" target="_blank" rel="noopener noreferrer" aria-label="IEEE SPS Kerala on X">
+                      <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                      </svg>
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="footer-bottom">
+              <span className="footer-tagline">UNDER THE AEGIS OF ATHENA · <CuriexLogo variant="inline" ariaLabel="CURIE X" /> · WISP KERALA</span>
+              <div className="footer-bottom__right">
                 <a
-                  href="https://signalprocessingsociety.org/community-involvement/women-signal-processing"
+                  className="footer-site-link"
+                  href="https://www.ieeespskc.in/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-link"
                 >
-                  WISP Kerala
+                  www.ieeespskc.in
                 </a>
-                , and{' '}
-                <a href="https://www.rit.ac.in/" target="_blank" rel="noopener noreferrer" className="inline-link">
-                  IEEE SPS SBC RIT
-                </a>
-                .
-              </p>
-              <ul className="footer-ext-links">
-                <li><a href="https://signalprocessingsociety.org/" target="_blank" rel="noopener noreferrer">IEEE Signal Processing Society</a></li>
-                <li><a href="https://ieeekerala.org/" target="_blank" rel="noopener noreferrer">IEEE Kerala Section</a></li>
-                <li>
-                  <a
-                    href="https://www.ieee.org/membership-catalog/productdetail/showProductDetailPage.html?product=MEMSP001&refProd=MEMSP001"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Join IEEE SPS
-                  </a>
-                </li>
-                <li><a href="https://dub.sh/Denoised" target="_blank" rel="noopener noreferrer">Denoised Newsletter</a></li>
-                <li><a href="mailto:curiexwisp@gmail.com">curiexwisp@gmail.com</a></li>
-                <li><a href="mailto:ieeespskerala@gmail.com">ieeespskerala@gmail.com</a></li>
-              </ul>
-            </div>
-            <div className="footer-cta">
-              <button
-                type="button"
-                className="btn btn--primary"
-                id="footer-register-btn"
-                onClick={openRegistration}
-              >
-                Claim Your Seat
-              </button>
+                <button
+                  type="button"
+                  className="footer-top-disc"
+                  aria-label="Back to top"
+                  title="Back to top"
+                  onClick={() => scrollPageTo(0, { duration: 1.1 })}
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                    <path d="M8 12.5V3.5M4.5 7L8 3.5L11.5 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              </div>
             </div>
           </div>
 
-          <div className="footer-bottom">
-            <a
-              className="footer-site-link"
-              href="https://www.ieeespskc.in/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              www.ieeespskc.in
-            </a>
-
-            <div className="footer-socials">
-              <span className="socials-label">follow us on</span>
-              <ul className="social-list">
-                <li>
-                  <a href="https://whatsapp.com/channel/0029VaUBEMQKQuJFMXYUhJ0U" target="_blank" rel="noopener noreferrer" aria-label="IEEE SPS Kerala WhatsApp Channel">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-                      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.1c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-2-.1-.5-.2-1.1-.4-1.9-.7-3.3-1.4-5.4-4.8-5.6-5-.2-.3-1.3-1.8-1.3-3.4s.8-2.4 1.1-2.7c.3-.3.7-.4.9-.4h.7c.2 0 .5-.1.8.6.3.7 1 2.4 1.1 2.6.1.2.1.4 0 .6-.1.2-.2.4-.4.6-.2.2-.4.4-.5.6-.2.2-.4.4-.2.7.2.3.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.8.3.1.5.1.7-.1.2-.2.9-1 1.1-1.4.2-.3.5-.3.8-.2.3.1 2 .9 2.3 1.1.3.2.6.3.7.4.1.2.1.8-.1 1.5Z" />
-                    </svg>
-                  </a>
-                </li>
-                <li>
-                  <a href="https://www.instagram.com/ieeespskerala" target="_blank" rel="noopener noreferrer" aria-label="IEEE SPS Kerala Instagram">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-                      <path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7Zm10.5 1.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" />
-                    </svg>
-                  </a>
-                </li>
-                <li>
-                  <a href="https://www.linkedin.com/company/ieee-sps-kerala-chapter" target="_blank" rel="noopener noreferrer" aria-label="IEEE SPS Kerala LinkedIn">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-                      <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm7 0h3.8v1.7h.1a4.2 4.2 0 0 1 3.8-2.1c4 0 4.8 2.6 4.8 6.1V21h-4v-5.5c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21h-4V9Z" />
-                    </svg>
-                  </a>
-                </li>
-                <li>
-                  <a href="https://www.facebook.com/ieeespskerala" target="_blank" rel="noopener noreferrer" aria-label="IEEE SPS Kerala Facebook">
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-                      <path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.6V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V11H7.6v3h2.7v8h3.2Z" />
-                    </svg>
-                  </a>
-                </li>
-                <li>
-                  <a href="https://x.com/ieeespskerala" target="_blank" rel="noopener noreferrer" aria-label="IEEE SPS Kerala on X">
-                    <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
-                      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                    </svg>
-                  </a>
-                </li>
-              </ul>
-            </div>
+          <div className="footer-watermark footer-watermark--logo" aria-hidden="true">
+            <CuriexLogo variant="watermark" ariaLabel="" />
           </div>
+
+          {/* Architectural Fine-Line Colonnade & Fourier Signal Skyline (inspired by beachhack.in footer horizon art) */}
+          <svg
+            viewBox="0 10 1440 110"
+            className="footer-skyline-svg"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <g fill="none" stroke="rgba(242, 231, 225, 0.36)" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round">
+              {/* Classical Doric Temple Pediment & Colonnade on left */}
+              <path d="M40 116 H392 M54 108 H378" stroke="rgba(223, 182, 100, 0.48)" />
+              <path d="M58 50 L216 14 L374 50 Z" stroke="rgba(223, 182, 100, 0.56)" />
+              <path d="M84 46 L216 21 L348 46" stroke="rgba(242, 231, 225, 0.25)" />
+              <line x1="54" y1="56" x2="378" y2="56" stroke="rgba(223, 182, 100, 0.52)" />
+              {[76, 118, 160, 202, 244, 286, 328, 356].map((x) => (
+                <g key={x}>
+                  <line x1={x} y1="56" x2={x} y2="108" />
+                  <line x1={x + 6} y1="56" x2={x + 6} y2="108" opacity="0.55" />
+                  <line x1={x - 3} y1="56" x2={x + 9} y2="56" />
+                </g>
+              ))}
+              {/* Horizon ground & Fourier Signal Skyline stretching to the right */}
+              <path d="M0 116 H1440" stroke="rgba(223, 182, 100, 0.34)" />
+              <path
+                d="M392 94 C 446 94, 468 54, 514 54 S 574 104, 622 74 S 692 26, 748 68 S 824 106, 884 58 S 962 32, 1024 78 S 1106 96, 1172 64 S 1264 38, 1334 82 S 1400 94, 1440 76"
+                stroke="rgba(223, 182, 100, 0.58)"
+                strokeWidth="1.4"
+              />
+              <path
+                d="M412 104 C 482 72, 548 112, 624 88 S 764 46, 848 92 S 986 110, 1084 74 S 1236 58, 1344 96 S 1410 104, 1440 94"
+                stroke="rgba(242, 231, 225, 0.28)"
+              />
+              {/* Subtle vertical frequency spectrum ticks on far right */}
+              {[1060, 1084, 1108, 1132, 1156, 1180, 1204, 1228, 1252, 1276, 1300, 1324, 1348, 1372].map((x, idx) => {
+                const h = [16, 28, 42, 24, 52, 64, 44, 34, 48, 30, 22, 36, 20, 14][idx];
+                return <line key={x} x1={x} y1="116" x2={x} y2={116 - h} stroke="rgba(242, 231, 225, 0.24)" />;
+              })}
+            </g>
+          </svg>
         </div>
       </footer>
       )}
 
       <MobileNavDrawer
         ref={mobileDrawerRef}
+        activeSection={activeSection}
         onOpenRegister={openRegistration}
         onOpenChange={setDrawerOpen}
       />

@@ -1,0 +1,2191 @@
+/* ==========================================================================
+   CURIΣX — BeachHack-Inspired Visual Craft Layer
+   Three-surface editorial cadence (Obsidian · Imperial Burgundy · Warm Marble),
+   stacking Minerva track dossier folders, isometric blueprint hover-assembly,
+   3-act halftone schedule strip, stepped prize podiums, pixel-mosaic speaker
+   reveals, stylized RIT Kottayam map card, accessible copy buttons, and
+   architectural temple-colonnade footer skyline.
+   ========================================================================== */
+
+:root {
+  --marble-bg: #FAF9F8;
+  --marble-surface: #FFFFFF;
+  --marble-surface-deep: #F2F0EE;
+  --marble-ink: #140B0E;
+  --marble-muted: #594A4F;
+  --marble-wine: #65162B;
+  --marble-gold: #9A6B20;
+  --marble-hairline: rgba(20, 11, 14, 0.1);
+}
+
+picture {
+  display: contents;
+}
+
+/* ==========================================================================
+   1. Warm Marble Alabaster Editorial Light Surface Cadence
+   ========================================================================== */
+.section--marble {
+  position: relative;
+  z-index: 3;
+  background: var(--marble-bg);
+  color: var(--marble-ink);
+  border-top-color: rgba(22, 11, 15, 0.08);
+  box-shadow: 0 -24px 64px rgba(0, 0, 0, 0.42);
+}
+
+.section--marble::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(65% 45% at 50% 0%, rgba(255, 255, 255, 0.85), transparent 70%),
+    radial-gradient(50% 40% at 88% 85%, rgba(184, 138, 59, 0.03), transparent 70%);
+}
+
+.section--marble > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.eyebrow--wine {
+  color: var(--marble-wine);
+  letter-spacing: 0.2em;
+}
+
+.section-title--marble {
+  color: var(--marble-ink);
+}
+
+.section-title--marble em {
+  color: var(--marble-wine);
+  background: none;
+  -webkit-text-fill-color: var(--marble-wine);
+}
+
+#prizes .section-title--marble em {
+  color: #9A6B20;
+  background: linear-gradient(125deg, #7D5212 0%, #C7953B 50%, #8C5E18 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.section-subtitle--marble {
+  color: var(--marble-muted);
+}
+
+/* Seamless FAQ dark rounded sheet overlapping the Warm Marble Sponsors band */
+#faq.section--sheet {
+  margin-block-start: calc(var(--sheet-radius) * -0.5);
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+  box-shadow: 0 -24px 60px rgba(0, 0, 0, 0.36);
+}
+
+/* ==========================================================================
+   2. Stacking Minerva Dossier Folders (#tracks)
+   ========================================================================== */
+#tracks.section--tracks-deck {
+  contain: none;
+  overflow: visible;
+  overflow-x: clip;
+  padding-block: clamp(6rem, 9.5vw, 8.25rem) clamp(5.5rem, 9vw, 8rem);
+}
+
+.dossier-deck {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.25rem, 4.5svh, 3.5rem);
+  max-inline-size: 1140px;
+  margin-inline: auto;
+  padding-block-end: 1.5rem;
+}
+
+.dossier-folder {
+  position: sticky;
+  inset-block-start: calc(96px + var(--folder-idx, 0) * 30px);
+  z-index: calc(10 + var(--folder-idx, 0));
+  display: flex;
+  flex-direction: column;
+  filter: drop-shadow(0 -14px 28px rgba(0, 0, 0, 0.44));
+}
+
+/* Physical 1/5-cut folder top tab — exact 5-column equal grid alignment */
+.dossier-folder__tab-row {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-block-end: -1px;
+  pointer-events: none;
+}
+
+.dossier-folder__tab {
+  position: relative;
+  grid-column: calc(var(--folder-idx, 0) + 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  padding: 0.52rem 0.6rem 0.46rem;
+  border-radius: 14px 14px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border: 1px solid var(--folder-border);
+  border-bottom: none;
+  background: var(--folder-top-color);
+  color: var(--folder-muted);
+}
+
+/* Seamless bridge masking the folder body's top border & inset highlight directly under the tab */
+.dossier-folder__tab::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -3px;
+  block-size: 4px;
+  background: var(--folder-top-color);
+  pointer-events: none;
+}
+
+.dossier-folder__tab-code {
+  font-weight: 600;
+  color: var(--folder-accent);
+}
+
+.dossier-folder__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(300px, 0.88fr);
+  gap: clamp(2rem, 3.5vw, 3.25rem);
+  align-items: stretch;
+  min-block-size: clamp(460px, 60svh, 580px);
+  padding: clamp(2.25rem, 4vw, 3.4rem);
+  border-radius: 24px;
+  background: var(--folder-bg);
+  color: var(--folder-fg);
+  border: 1px solid var(--folder-border);
+  box-shadow: inset 0 1px 0 var(--folder-highlight);
+}
+
+.dossier-folder__top {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: clamp(1.5rem, 3svh, 2.4rem);
+  padding-block: clamp(0.35rem, 1svh, 0.9rem);
+}
+
+.dossier-folder:first-child .dossier-folder__body {
+  border-top-left-radius: 0;
+}
+
+.dossier-folder:last-child .dossier-folder__body {
+  border-top-right-radius: 0;
+}
+
+/* Curated Minerva Dossier Palettes (vertical gradients match --folder-top-color seamlessly at the tab weld) */
+.dossier-folder--crimson {
+  --folder-top-color: #65132A;
+  --folder-bg: linear-gradient(180deg, #65132A 0%, #520F22 48%, #3F0A1A 100%);
+  --folder-fg: #FAF3EE;
+  --folder-muted: rgba(250, 243, 238, 0.74);
+  --folder-accent: #F4D893;
+  --folder-border: rgba(244, 216, 147, 0.34);
+  --folder-highlight: rgba(244, 216, 147, 0.22);
+  --folder-chip-bg: rgba(14, 5, 9, 0.36);
+  --folder-art-bg: rgba(18, 5, 10, 0.34);
+  --folder-scan: rgba(244, 216, 147, 0.56);
+  --folder-scan-peak: #FFF1C9;
+  --folder-cta-bg: #F4ECE5;
+  --folder-cta-fg: #18090D;
+  --folder-cta-disc: #65162B;
+  --folder-cta-disc-fg: #F4ECE5;
+}
+
+.dossier-folder--obsidian {
+  --folder-top-color: #190E13;
+  --folder-bg: linear-gradient(180deg, #190E13 0%, #130A0E 52%, #0D070A 100%);
+  --folder-fg: #F2E7E1;
+  --folder-muted: rgba(242, 231, 225, 0.72);
+  --folder-accent: #DFB664;
+  --folder-border: rgba(223, 182, 100, 0.34);
+  --folder-highlight: rgba(244, 216, 147, 0.16);
+  --folder-chip-bg: rgba(127, 18, 45, 0.26);
+  --folder-art-bg: rgba(101, 22, 43, 0.18);
+  --folder-scan: rgba(223, 182, 100, 0.52);
+  --folder-scan-peak: #F4D893;
+  --folder-cta-bg: #DFB664;
+  --folder-cta-fg: #14080C;
+  --folder-cta-disc: #14080C;
+  --folder-cta-disc-fg: #F4D893;
+}
+
+.dossier-folder--gold {
+  --folder-top-color: #D2A653;
+  --folder-bg: linear-gradient(180deg, #D2A653 0%, #C39442 52%, #B28232 100%);
+  --folder-fg: #190B10;
+  --folder-muted: rgba(25, 11, 16, 0.76);
+  --folder-accent: #4D0F21;
+  --folder-border: rgba(25, 11, 16, 0.26);
+  --folder-highlight: rgba(255, 245, 215, 0.55);
+  --folder-chip-bg: rgba(25, 11, 16, 0.1);
+  --folder-art-bg: rgba(25, 11, 16, 0.1);
+  --folder-scan: rgba(25, 11, 16, 0.48);
+  --folder-scan-peak: #4D0F21;
+  --folder-cta-bg: #190B10;
+  --folder-cta-fg: #F4ECE5;
+  --folder-cta-disc: #DFB664;
+  --folder-cta-disc-fg: #190B10;
+}
+
+.dossier-folder--marble {
+  --folder-top-color: #FCFBFA;
+  --folder-bg: linear-gradient(180deg, #FCFBFA 0%, #F7F6F4 55%, #F2F0EE 100%);
+  --folder-fg: #190B10;
+  --folder-muted: rgba(25, 11, 16, 0.72);
+  --folder-accent: #65162B;
+  --folder-border: rgba(25, 11, 16, 0.18);
+  --folder-highlight: rgba(255, 255, 255, 0.8);
+  --folder-chip-bg: rgba(101, 22, 43, 0.08);
+  --folder-art-bg: rgba(101, 22, 43, 0.07);
+  --folder-scan: rgba(101, 22, 43, 0.42);
+  --folder-scan-peak: #65162B;
+  --folder-cta-bg: #65162B;
+  --folder-cta-fg: #FAF3EE;
+  --folder-cta-disc: #FAF3EE;
+  --folder-cta-disc-fg: #65162B;
+}
+
+.dossier-folder--plum {
+  --folder-top-color: #3A0F1E;
+  --folder-bg: linear-gradient(180deg, #3A0F1E 0%, #2C0B17 52%, #1E0710 100%);
+  --folder-fg: #F5EBE4;
+  --folder-muted: rgba(245, 235, 228, 0.74);
+  --folder-accent: #F4D893;
+  --folder-border: rgba(244, 216, 147, 0.32);
+  --folder-highlight: rgba(244, 216, 147, 0.18);
+  --folder-chip-bg: rgba(244, 216, 147, 0.12);
+  --folder-art-bg: rgba(10, 4, 7, 0.38);
+  --folder-scan: rgba(242, 231, 225, 0.46);
+  --folder-scan-peak: #F4D893;
+  --folder-cta-bg: #F4ECE5;
+  --folder-cta-fg: #18090D;
+  --folder-cta-disc: #65162B;
+  --folder-cta-disc-fg: #F4ECE5;
+}
+
+.dossier-folder__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.dossier-folder__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--folder-accent);
+}
+
+.dossier-folder__sep {
+  opacity: 0.45;
+}
+
+.dossier-folder__mythic {
+  color: var(--folder-muted);
+}
+
+.dossier-folder__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.2vw, 2.85rem);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.012em;
+  color: var(--folder-fg);
+}
+
+.dossier-folder__summary {
+  margin: 0;
+  font-size: clamp(0.98rem, 1.2vw, 1.12rem);
+  line-height: 1.66;
+  color: var(--folder-muted);
+  max-inline-size: 50ch;
+}
+
+.dossier-folder__foot {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.dossier-folder__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.42rem 0.45rem 0.42rem 1.05rem;
+  border-radius: 999px;
+  border: none;
+  background: var(--folder-cta-bg);
+  color: var(--folder-cta-fg);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+.dossier-folder__cta:hover {
+  transform: translateY(-2px);
+}
+
+.dossier-folder__cta-disc {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: 50%;
+  background: var(--folder-cta-disc);
+  color: var(--folder-cta-disc-fg);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dossier-folder__cta:hover .dossier-folder__cta-disc {
+  transform: translateX(2px);
+}
+
+.dossier-folder__art-panel {
+  position: relative;
+  display: block;
+  border-radius: 18px;
+  background: var(--folder-art-bg);
+  border: 1px solid var(--folder-border);
+  overflow: hidden;
+  min-block-size: clamp(360px, 48svh, 460px);
+  block-size: 100%;
+}
+
+.dossier-holo-canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.dossier-art-label {
+  position: absolute;
+  inset-block-start: 0.78rem;
+  inset-inline-start: 1rem;
+  z-index: 2;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.15em;
+  color: var(--folder-muted);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   3. Isometric Bento Hover-Assembly Micro-Motion (#experience)
+   ========================================================================== */
+.pack-iso .iso-float {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pack-card:hover .pack-iso .iso-float {
+  transform: translateY(-7px);
+}
+
+/* ==========================================================================
+   4. Full-Schedule Scroll-Driven Horizontal Carousel (#schedule)
+   ========================================================================== */
+#schedule.schedule-pin-stage {
+  position: relative;
+  contain: none;
+  overflow: visible;
+  overflow-x: clip;
+  padding-block: 0;
+}
+
+.schedule-pin-sticky {
+  position: sticky;
+  inset-block-start: 0;
+  block-size: 100svh;
+  min-block-size: 620px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(0.75rem, 2svh, 1.5rem);
+  padding-block: clamp(7.5rem, 13svh, 9.25rem) clamp(1.75rem, 3.2svh, 2.75rem);
+  overflow: hidden;
+}
+
+.schedule-pin-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  flex-shrink: 0;
+}
+
+.schedule-pin-title {
+  margin-block: 0.25rem 0;
+  font-size: clamp(2.1rem, 4.2vw, 3.6rem);
+  line-height: 0.98;
+}
+
+.schedule-pin-header__right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.schedule-day-pills {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(12, 5, 8, 0.56);
+  border: 1px solid rgba(244, 216, 147, 0.22);
+}
+
+.schedule-day-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(242, 231, 225, 0.72);
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.schedule-day-pill small {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  opacity: 0.72;
+}
+
+.schedule-day-pill.is-active {
+  background: #FAF3EE;
+  color: #2B0914;
+}
+
+.schedule-day-pill.is-active small {
+  color: #65162B;
+  opacity: 1;
+}
+
+.schedule-step-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.schedule-counter {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  color: rgba(244, 216, 147, 0.88);
+  padding-inline-end: 0.25rem;
+}
+
+.schedule-pin-cta {
+  padding-block: 0.36rem;
+  font-size: 0.84rem;
+}
+
+/* Horizontal Timeline Viewport & Rail */
+.tl-viewport {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  inline-size: 100%;
+}
+
+.tl-rail {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  inline-size: max-content;
+  align-items: stretch;
+  gap: clamp(1.1rem, 2vw, 1.75rem);
+  padding-inline: max(clamp(1.25rem, 4vw, 3.5rem), calc((100vw - 1280px) / 2 + 1.5rem));
+  will-change: transform;
+}
+
+/* Continuous chronological gold hairline across all 18 nodes */
+.tl-wire {
+  position: absolute;
+  inset-block-start: 39px;
+  inset-inline: 0;
+  block-size: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(244, 216, 147, 0.1) 0%,
+    rgba(244, 216, 147, 0.42) 6%,
+    rgba(244, 216, 147, 0.42) 94%,
+    rgba(244, 216, 147, 0.1) 100%
+  );
+  pointer-events: none;
+}
+
+.tl-node-col {
+  position: relative;
+  flex: 0 0 clamp(275px, 24vw, 345px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.tl-node-col--day-split {
+  margin-inline-start: clamp(1rem, 2.2vw, 2.2rem);
+}
+
+.tl-node-col--day-split::before {
+  content: '';
+  position: absolute;
+  inset-block: 14px 12px;
+  inset-inline-start: calc(clamp(1rem, 2.2vw, 2.2rem) * -0.55);
+  inline-size: 1px;
+  background: linear-gradient(180deg, transparent, rgba(244, 216, 147, 0.48), transparent);
+}
+
+.tl-axis-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  min-block-size: 46px;
+}
+
+.tl-axis-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.68rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: rgba(14, 5, 9, 0.6);
+  border: 1px solid rgba(244, 216, 147, 0.24);
+  color: rgba(242, 231, 225, 0.78);
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.tl-node-col.is-current .tl-axis-pill {
+  background: #F4D893;
+  border-color: #F4D893;
+  color: #1D070F;
+  font-weight: 600;
+}
+
+.tl-axis-dot {
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+  background: #3F0B1C;
+  border: 2px solid rgba(244, 216, 147, 0.58);
+  transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.tl-node-col.is-passed .tl-axis-dot {
+  background: rgba(244, 216, 147, 0.55);
+  border-color: #F4D893;
+}
+
+.tl-node-col.is-current .tl-axis-dot {
+  background: #FAF3EE;
+  border-color: #F4D893;
+  transform: scale(1.25);
+  box-shadow: 0 0 0 5px rgba(244, 216, 147, 0.22);
+}
+
+.tl-time-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-block-size: 1.9rem;
+}
+
+.tl-time-big {
+  font-family: var(--font-serif);
+  font-size: clamp(1.12rem, 1.45vw, 1.38rem);
+  font-weight: 500;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: #FAF3EE;
+}
+
+.tl-time-day {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: rgba(242, 231, 225, 0.62);
+  white-space: nowrap;
+}
+
+.tl-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px;
+  background: rgba(15, 6, 10, 0.62);
+  border: 1px solid rgba(244, 216, 147, 0.2);
+  cursor: pointer;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.35s ease;
+}
+
+.tl-node-col.is-current .tl-card,
+.tl-card:hover {
+  transform: translateY(-4px);
+  background: rgba(18, 7, 11, 0.86);
+  border-color: rgba(244, 216, 147, 0.58);
+  box-shadow: 0 22px 44px rgba(0, 0, 0, 0.42);
+}
+
+.tl-card__visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  block-size: clamp(112px, 16svh, 142px);
+  padding: 0.85rem;
+  background: radial-gradient(75% 85% at 50% 45%, rgba(127, 18, 45, 0.38), rgba(10, 4, 7, 0.72));
+  border-block-end: 1px solid rgba(244, 216, 147, 0.14);
+}
+
+.tl-card__num {
+  position: absolute;
+  inset-block-start: 0.65rem;
+  inset-inline-end: 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: rgba(244, 216, 147, 0.62);
+}
+
+.tl-card-art {
+  inline-size: min(100%, 172px);
+  block-size: auto;
+  max-block-size: 100%;
+}
+
+.tl-card__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  padding: 1.05rem 1.2rem 1.25rem;
+  min-block-size: 138px;
+}
+
+.tl-card__chapter {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.15em;
+  color: #DFB664;
+}
+
+.tl-card__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.2rem, 1.55vw, 1.42rem);
+  font-weight: 500;
+  line-height: 1.16;
+  color: #FAF3EE;
+}
+
+.tl-card__desc {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.48;
+  color: rgba(242, 231, 225, 0.72);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   5. Stepped Architectural Prize Podiums (#prizes on Warm Marble)
+   ========================================================================== */
+.section--prizes {
+  padding-block: clamp(6rem, 9.5vw, 8.25rem) clamp(4.5rem, 8vw, 7rem);
+}
+
+.podium-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 2.2vw, 1.6rem);
+  margin-block-end: clamp(1.25rem, 2.4vw, 1.8rem);
+}
+
+.podium-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: clamp(1.6rem, 3vw, 2.45rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.4rem;
+}
+
+.podium-card--crimson {
+  background: linear-gradient(155deg, #6E142D 0%, #440B1C 100%);
+  color: #FAF3EE;
+  box-shadow: 0 22px 46px rgba(68, 11, 28, 0.24);
+}
+
+.podium-card--obsidian {
+  background: linear-gradient(155deg, #1A0F14 0%, #0D070A 100%);
+  color: #F4ECE5;
+  box-shadow: 0 22px 46px rgba(13, 7, 10, 0.22);
+}
+
+/* Diagonal corner ribbon (inspired by BeachHack OPEN TRACK ribbon) */
+.podium-ribbon {
+  position: absolute;
+  inset-block-start: 1.15rem;
+  inset-inline-end: -2.4rem;
+  transform: rotate(38deg);
+  padding: 0.28rem 2.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.podium-ribbon--gold {
+  background: #DFB664;
+  color: #18090D;
+}
+
+.podium-ribbon--crimson {
+  background: #7F122D;
+  color: #F4D893;
+}
+
+.podium-card__head h3 {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.65rem, 2.5vw, 2.15rem);
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.podium-card__head p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: rgba(250, 243, 238, 0.74);
+  max-inline-size: 38ch;
+}
+
+.podium-pool-readout {
+  font-family: var(--font-mono);
+  font-size: clamp(1.65rem, 3.2vw, 2.6rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  color: #FAF3EE;
+}
+
+.podium-pool-readout--gold {
+  color: #F4D893;
+}
+
+/* Stepped II - I - III Architectural Podium Blocks */
+.podium-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: clamp(0.55rem, 1.2vw, 0.9rem);
+  padding-block-start: 0.5rem;
+}
+
+.podium-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.podium-col__tag {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.12em;
+  color: rgba(244, 216, 147, 0.88);
+  text-align: center;
+}
+
+.podium-col__block {
+  inline-size: 100%;
+  border-radius: 14px 14px 10px 10px;
+  display: grid;
+  place-items: start center;
+  padding-block-start: 0.8rem;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.podium-card:hover .podium-col--first .podium-col__block {
+  transform: translateY(-4px);
+}
+
+.podium-col--first .podium-col__block {
+  block-size: 122px;
+}
+
+.podium-col--second .podium-col__block {
+  block-size: 86px;
+}
+
+.podium-col--third .podium-col__block {
+  block-size: 62px;
+}
+
+.podium-card--crimson .podium-col--first .podium-col__block {
+  background: #FAF3EE;
+  color: #5C1126;
+}
+
+.podium-card--crimson .podium-col--second .podium-col__block,
+.podium-card--crimson .podium-col--third .podium-col__block {
+  background: rgba(250, 243, 238, 0.14);
+  border: 1px solid rgba(244, 216, 147, 0.24);
+  color: #FAF3EE;
+}
+
+.podium-card--obsidian .podium-col--first .podium-col__block {
+  background: linear-gradient(180deg, #E5BC6E 0%, #B88A3B 100%);
+  color: #160B0F;
+}
+
+.podium-card--obsidian .podium-col--second .podium-col__block,
+.podium-card--obsidian .podium-col--third .podium-col__block {
+  background: rgba(244, 216, 147, 0.11);
+  border: 1px solid rgba(223, 182, 100, 0.24);
+  color: #F4D893;
+}
+
+.podium-col__rank {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.podium-col__label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  color: rgba(250, 243, 238, 0.72);
+  text-align: center;
+}
+
+/* Delegate Provisions Strip (below Podiums) */
+.perks-strip {
+  border-radius: 24px;
+  padding: clamp(1.4rem, 2.8vw, 2.2rem);
+  background: var(--marble-surface);
+  border: 1px solid var(--marble-hairline);
+}
+
+.perks-strip__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.85rem;
+  margin-block-end: 1.35rem;
+  padding-block-end: 1.15rem;
+  border-block-end: 1px solid var(--marble-hairline);
+}
+
+.perks-strip__head h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.6rem, 2.4vw, 2.1rem);
+  font-weight: 500;
+  color: var(--marble-ink);
+}
+
+.perks-strip__head h3 em {
+  color: var(--marble-wine);
+  font-style: italic;
+}
+
+.perks-strip__head p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--marble-muted);
+  max-inline-size: 46ch;
+}
+
+.perks-strip__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.perk-tile {
+  padding: 1.1rem 1.2rem;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1px solid rgba(22, 11, 15, 0.08);
+}
+
+.perk-tile__num {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: var(--marble-wine);
+  margin-block-end: 0.45rem;
+}
+
+.perk-tile h4 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--marble-ink);
+}
+
+.perk-tile p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--marble-muted);
+}
+
+/* ==========================================================================
+   6. Refined Confirmed Speakers + Pixel-Mosaic Upcoming Reveals (#speakers)
+   ========================================================================== */
+.speakers-confirmed-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.5rem);
+  margin-block-end: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.speaker-confirmed-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 22px;
+  background: linear-gradient(160deg, rgba(30, 12, 18, 0.92), rgba(14, 7, 10, 0.96));
+  border: 1px solid rgba(223, 182, 100, 0.22);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+
+.speaker-confirmed-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(244, 216, 147, 0.48);
+}
+
+.speaker-confirmed-card__visual {
+  position: relative;
+  block-size: 158px;
+  background: radial-gradient(circle at 50% 45%, rgba(127, 18, 45, 0.42), rgba(12, 6, 9, 0.96));
+  border-block-end: 1px solid rgba(223, 182, 100, 0.14);
+  overflow: hidden;
+}
+
+.speaker-crest-stage {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  display: grid;
+  place-items: center;
+}
+
+.speaker-crest-bg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.speaker-crest-monogram {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-serif);
+  font-size: 2.3rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #F4D893;
+}
+
+.speaker-confirmed-card__body {
+  padding: 1.25rem 1.35rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  flex: 1;
+}
+
+.speaker-confirmed-card__body h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: #FAF3EE;
+}
+
+.speakers-upcoming-panel {
+  border-radius: 22px;
+  padding: clamp(1.25rem, 2.5vw, 1.9rem);
+  background: rgba(16, 8, 12, 0.72);
+  border: 1px solid rgba(223, 182, 100, 0.18);
+}
+
+.speakers-upcoming-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding-block-end: 1rem;
+  margin-block-end: 0.85rem;
+  border-block-end: 1px solid rgba(223, 182, 100, 0.14);
+}
+
+.speakers-upcoming-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  color: #DFB664;
+  margin-block-end: 0.25rem;
+}
+
+.speakers-upcoming-panel__head h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  font-weight: 500;
+  color: #FAF3EE;
+}
+
+.speakers-upcoming-panel__head h3 em {
+  color: #F4D893;
+  font-style: italic;
+}
+
+.speakers-upcoming-count {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: rgba(242, 231, 225, 0.6);
+}
+
+.speakers-upcoming-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.speaker-reveal-row {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 0.85rem;
+  border-block-end: 1px solid rgba(242, 231, 225, 0.08);
+}
+
+.speaker-reveal-row:last-child {
+  border-block-end: none;
+  padding-block-end: 0.15rem;
+}
+
+.speaker-reveal-row__avatar {
+  inline-size: 54px;
+  block-size: 54px;
+  border-radius: 12px;
+  background: rgba(244, 216, 147, 0.06);
+  border: 1px solid rgba(223, 182, 100, 0.2);
+  display: grid;
+  place-items: center;
+  padding: 5px;
+}
+
+.speaker-mosaic-svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.speaker-reveal-row__info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  min-inline-size: 0;
+}
+
+.speaker-reveal-row__cat {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #DFB664;
+}
+
+.speaker-reveal-row__info strong {
+  font-family: var(--font-sans);
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: #FAF3EE;
+}
+
+.speaker-reveal-row__org {
+  font-size: 0.8rem;
+  color: rgba(242, 231, 225, 0.6);
+}
+
+.speaker-reveal-row__badge {
+  padding: 0.32rem 0.72rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #F4D893;
+  border: 1px solid rgba(223, 182, 100, 0.3);
+  background: rgba(127, 18, 45, 0.24);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   7. Stylized RIT Kottayam Venue Map & Floating Copy-GPS Card (#venue)
+   ========================================================================== */
+.section--venue {
+  padding-block: clamp(6rem, 9.5vw, 8.25rem) clamp(2.5rem, 4vw, 3.5rem);
+}
+
+.venue-map-stage {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  border: 1px solid var(--marble-hairline);
+  background: #F3F2F0;
+  box-shadow: 0 22px 48px rgba(22, 11, 15, 0.08);
+  margin-block-end: 1.35rem;
+  min-block-size: 420px;
+}
+
+.venue-live-map {
+  position: relative;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: 460px;
+  background: #F3F2F0;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Override Leaflet 1.9 plus-lighter blend mode + global img max-width reset so tiles render crisply */
+.venue-live-map .leaflet-tile {
+  max-width: none !important;
+  max-height: none !important;
+  mix-blend-mode: normal !important;
+  filter: saturate(0.58) sepia(10%) contrast(1.04);
+}
+
+.venue-live-map .leaflet-pane img {
+  max-width: none !important;
+  max-height: none !important;
+}
+
+.venue-leaflet-icon {
+  background: transparent;
+  border: none;
+}
+
+.venue-map-attrib {
+  position: absolute;
+  inset-block-start: 0.9rem;
+  inset-inline-start: 0.9rem;
+  z-index: 410;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(20, 11, 14, 0.08);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  color: var(--marble-muted);
+}
+
+.venue-map-attrib a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.venue-map-attrib a:hover {
+  text-decoration: underline;
+}
+
+/* Custom pulsing Minerva Pin on live map */
+.venue-live-marker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.venue-live-marker__pulse {
+  position: absolute;
+  inset-block-end: -4px;
+  inset-inline-start: 50%;
+  inline-size: 46px;
+  block-size: 46px;
+  margin-inline-start: -23px;
+  border-radius: 50%;
+  background: rgba(101, 22, 43, 0.22);
+  border: 1.5px solid rgba(101, 22, 43, 0.45);
+  animation: venuePulse 2.6s ease-out infinite;
+}
+
+.venue-live-marker__pin {
+  position: relative;
+  z-index: 2;
+  display: block;
+  filter: drop-shadow(0 8px 14px rgba(20, 11, 14, 0.26));
+}
+
+.venue-live-marker__tag {
+  position: absolute;
+  inset-inline-start: calc(100% + 6px);
+  inset-block-start: 6px;
+  z-index: 3;
+  padding: 0.34rem 0.72rem;
+  border-radius: 999px;
+  background: #140B0E;
+  color: #F4D893;
+  border: 1px solid rgba(223, 182, 100, 0.48);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  box-shadow: 0 10px 22px rgba(20, 11, 14, 0.22);
+}
+
+@keyframes venuePulse {
+  0% { transform: scale(0.55); opacity: 0.85; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+.venue-float-card {
+  position: absolute;
+  inset-block-end: clamp(1rem, 2.2vw, 1.6rem);
+  inset-inline-start: clamp(1rem, 2.2vw, 1.6rem);
+  z-index: 420;
+  inline-size: min(calc(100% - 2rem), 375px);
+  padding: 1.35rem 1.45rem;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(20, 11, 14, 0.1);
+  box-shadow: 0 18px 38px rgba(20, 11, 14, 0.12);
+  color: var(--marble-ink);
+}
+
+.venue-pin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--marble-wine);
+  margin-block-end: 0.55rem;
+}
+
+.venue-pin-dot {
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background: var(--marble-wine);
+}
+
+.venue-float-card__name {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--marble-ink);
+}
+
+.venue-float-card__addr {
+  margin: 0 0 0.85rem;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--marble-muted);
+}
+
+.venue-coords-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.55rem 0.45rem 0.8rem;
+  border-radius: 12px;
+  background: var(--marble-bg);
+  border: 1px solid var(--marble-hairline);
+  margin-block-end: 0.85rem;
+}
+
+.venue-coords-val {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--marble-ink);
+  flex: 1;
+}
+
+.venue-maps-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--marble-wine);
+  text-decoration: none;
+}
+
+.venue-maps-link:hover {
+  text-decoration: underline;
+}
+
+.venue-logistics-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+  gap: 1.25rem;
+}
+
+.venue-transit-panel,
+.venue-pack-panel {
+  border-radius: 22px;
+  padding: clamp(1.3rem, 2.4vw, 1.85rem);
+  background: var(--marble-surface);
+  border: 1px solid var(--marble-hairline);
+}
+
+.venue-panel-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--marble-wine);
+  margin-block-end: 0.9rem;
+}
+
+.venue-transit-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.venue-transit-list li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding-block: 0.72rem;
+  border-block-end: 1px solid var(--marble-hairline);
+}
+
+.venue-transit-list li:last-child {
+  border-block-end: none;
+  padding-block-end: 0;
+}
+
+.venue-transit-code {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  padding: 0.25rem 0.45rem;
+  border-radius: 8px;
+  text-align: center;
+  background: rgba(101, 22, 43, 0.1);
+  color: var(--marble-wine);
+}
+
+.venue-transit-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.venue-transit-copy strong {
+  font-size: 0.92rem;
+  color: var(--marble-ink);
+}
+
+.venue-transit-copy span {
+  font-size: 0.8rem;
+  color: var(--marble-muted);
+}
+
+.venue-transit-dist {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--marble-ink);
+  white-space: nowrap;
+}
+
+.venue-pack-note {
+  margin: 0 0 1.05rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--marble-muted);
+}
+
+.venue-pack-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.venue-pack-chips li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.68rem 0.8rem;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid rgba(22, 11, 15, 0.08);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--marble-ink);
+}
+
+.venue-pack-ico {
+  color: var(--marble-wine);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   8. Warm Marble Sponsors Ledger + Pixel-Mosaic Slots (#sponsors)
+   ========================================================================== */
+.section--sponsors.section--marble {
+  padding-block: clamp(5.5rem, 8vw, 7rem) clamp(5rem, 8vw, 7rem);
+  box-shadow: none;
+}
+
+.sponsor-ledger--marble .sponsor-ledger-row {
+  border-block-start-color: var(--marble-hairline);
+}
+
+.sponsor-ledger--marble .sponsor-ledger-row:last-child {
+  border-block-end-color: var(--marble-hairline);
+}
+
+.sponsor-ledger--marble .sponsor-ledger-row__index {
+  color: var(--marble-wine);
+}
+
+.sponsor-ledger--marble .sponsor-tier-title {
+  color: var(--marble-ink);
+}
+
+.sponsor-ledger--marble .sponsor-tier-desc {
+  color: var(--marble-muted);
+}
+
+/* Keep white partner logos razor-sharp inside refined obsidian crest plates on marble */
+.sponsor-card--crest-plate {
+  background: linear-gradient(155deg, #1B0D13 0%, #0E070A 100%) !important;
+  border: 1px solid rgba(22, 11, 15, 0.14) !important;
+  box-shadow: 0 12px 28px rgba(22, 11, 15, 0.12);
+}
+
+.sponsor-card--mosaic {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(22, 11, 15, 0.025) 0 10px,
+      transparent 10px 20px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(22, 11, 15, 0.025) 0 10px,
+      transparent 10px 20px
+    ),
+    var(--marble-surface) !important;
+  border: 1px dashed rgba(101, 22, 43, 0.28) !important;
+  min-block-size: 112px;
+  display: grid;
+  place-items: center;
+}
+
+.sponsor-mosaic-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sponsor-mosaic-mono {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  color: rgba(22, 11, 15, 0.28);
+}
+
+.sponsor-mosaic-pill {
+  padding: 0.28rem 0.72rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--marble-wine);
+  background: rgba(101, 22, 43, 0.08);
+  border: 1px solid rgba(101, 22, 43, 0.2);
+}
+
+.sponsor-cta-banner--marble {
+  background: linear-gradient(148deg, #5C1126 0%, #240812 100%) !important;
+  border: 1px solid rgba(223, 182, 100, 0.26) !important;
+  box-shadow: 0 24px 48px rgba(22, 11, 15, 0.18);
+}
+
+.sponsor-cta-banner--marble h3,
+.sponsor-cta-banner--marble .body-copy {
+  color: #FAF3EE;
+}
+
+/* ==========================================================================
+   9. Accessible Copy Button + Rules Disclosure + Footer Temple Skyline
+   ========================================================================== */
+.copy-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.copy-btn {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 30px;
+  min-block-size: 30px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid rgba(223, 182, 100, 0.28);
+  background: rgba(244, 216, 147, 0.08);
+  color: #F4D893;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.copy-wrap--marble .copy-btn {
+  border-color: rgba(22, 11, 15, 0.16);
+  background: #FFFFFF;
+  color: var(--marble-wine);
+}
+
+.copy-btn:hover {
+  border-color: rgba(244, 216, 147, 0.6);
+  background: rgba(223, 182, 100, 0.18);
+}
+
+.copy-wrap--marble .copy-btn:hover {
+  border-color: var(--marble-wine);
+  background: rgba(101, 22, 43, 0.08);
+}
+
+.copy-btn__ico {
+  grid-area: 1 / 1;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.copy-btn__ico--check {
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+.copy-btn[data-copied] .copy-btn__ico--copy {
+  opacity: 0;
+  transform: scale(0.7);
+}
+
+.copy-btn[data-copied] .copy-btn__ico--check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.copy-tip {
+  position: absolute;
+  inset-block-end: calc(100% + 6px);
+  inset-inline-end: 0;
+  padding: 0.22rem 0.55rem;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  background: #160B0F;
+  color: #F4D893;
+  border: 1px solid rgba(223, 182, 100, 0.35);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.copy-btn[data-copied] + .copy-tip,
+.copy-btn[data-failed] + .copy-tip {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Rules & Contact Enhancements */
+.rc-rules-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-block-end: 0.35rem;
+}
+
+.rc-rules-count {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  color: #DFB664;
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid rgba(223, 182, 100, 0.28);
+  background: rgba(223, 182, 100, 0.08);
+  white-space: nowrap;
+}
+
+.rc-rules-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+}
+
+.rc-rule-num {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: #DFB664;
+  flex-shrink: 0;
+}
+
+.rc-copy-dd {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: nowrap;
+  max-inline-size: 100%;
+}
+
+.rc-copy-dd .inline-link {
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+/* Full-viewport 100svh Architectural Footer — always fits cleanly below the floating navbar */
+.footer-sheet {
+  min-block-size: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-block: clamp(6.25rem, 11svh, 7.5rem) 0;
+}
+
+.footer-sheet > .container {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.footer-editorial-grid {
+  gap: clamp(1.5rem, 3svh, 2.5rem) clamp(2rem, 3.5vw, 3.5rem);
+  padding-block-end: clamp(1.25rem, 2.6svh, 2rem);
+}
+
+.footer-brand-col {
+  gap: clamp(0.7rem, 1.5svh, 1.05rem);
+}
+
+.footer-editorial-lead {
+  font-size: clamp(0.86rem, 0.8rem + 0.25vw, 0.94rem);
+  line-height: 1.58;
+}
+
+.footer-nav-columns {
+  column-gap: clamp(1.35rem, 2.4vw, 2.2rem);
+}
+
+.footer-col-label {
+  margin-block-end: clamp(0.55rem, 1.1svh, 0.8rem);
+}
+
+.footer-nav-col ul {
+  gap: clamp(0.34rem, 0.72svh, 0.5rem);
+}
+
+@media (min-width: 960px) {
+  .footer-nav-columns {
+    grid-template-columns: minmax(110px, 0.9fr) minmax(125px, 1fr) minmax(195px, 1.35fr) minmax(125px, 1fr);
+  }
+}
+
+.footer-nav-col a {
+  white-space: nowrap;
+}
+
+.footer-crests-strip {
+  padding-block: clamp(0.85rem, 1.8svh, 1.25rem);
+}
+
+.footer-bottom {
+  padding-block-start: clamp(0.75rem, 1.6svh, 1.1rem);
+}
+
+/* Footer Back-to-Top Disc + Architectural Colonnade Skyline */
+.footer-bottom__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.footer-top-disc {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(244, 216, 147, 0.35);
+  background: #F4ECE5;
+  color: #160B0F;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+}
+
+.footer-top-disc:hover {
+  transform: translateY(-3px);
+  background: #F4D893;
+}
+
+.footer-watermark {
+  margin: clamp(0.45rem, 1.2svh, 0.9rem) 0 0;
+  font-size: clamp(3.2rem, min(10.5vw, 12.5svh), 7.4rem);
+  line-height: 0.9;
+  -webkit-text-stroke: 1px rgba(223, 182, 100, 0.22);
+}
+
+.footer-skyline-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: clamp(54px, 8.2svh, 84px);
+  margin-block-start: clamp(0.15rem, 0.5svh, 0.4rem);
+  pointer-events: none;
+  opacity: 0.92;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   10. Responsive Tuning (Tablet & Mobile 390px)
+   ========================================================================== */
+@media (max-width: 960px) {
+  .dossier-folder__body {
+    grid-template-columns: minmax(0, 1fr);
+    min-block-size: clamp(470px, 62svh, 560px);
+    gap: 1.4rem;
+  }
+
+  .dossier-folder__art-panel {
+    min-block-size: 0;
+    block-size: 265px;
+  }
+
+  .podium-cards-grid,
+  .perks-strip__grid,
+  .speakers-confirmed-grid,
+  .venue-logistics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .dossier-folder {
+    inset-block-start: calc(84px + var(--folder-idx, 0) * 18px);
+  }
+
+  .dossier-folder__tab-row {
+    gap: 0.2rem;
+  }
+
+  .dossier-folder__tab {
+    padding: 0.38rem 0.2rem 0.34rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.06em;
+    border-radius: 10px 10px 0 0;
+  }
+
+  .dossier-deck {
+    gap: 1.85rem;
+  }
+
+  .dossier-folder__body {
+    min-block-size: clamp(460px, 64svh, 540px);
+    padding: 1.55rem 1.3rem;
+    gap: 1.25rem;
+    border-radius: 18px;
+  }
+
+  .dossier-folder:first-child .dossier-folder__body {
+    border-top-left-radius: 0;
+  }
+
+  .dossier-folder:last-child .dossier-folder__body {
+    border-top-right-radius: 0;
+  }
+
+  .dossier-folder__art-panel {
+    block-size: 245px;
+  }
+
+  .dossier-folder__foot {
+    inline-size: 100%;
+  }
+
+  .dossier-folder__cta {
+    inline-size: 100%;
+    justify-content: space-between;
+  }
+
+  /* Pinned Schedule Carousel Mobile Tuning */
+  .schedule-pin-sticky {
+    padding-block: 6.5rem 1.5rem;
+    min-block-size: 100svh;
+  }
+
+  .schedule-pin-header {
+    gap: 0.7rem;
+  }
+
+  .schedule-pin-title {
+    font-size: 2rem;
+  }
+
+  .schedule-pin-cta {
+    display: none;
+  }
+
+  .schedule-day-pill {
+    padding: 0.34rem 0.72rem;
+    font-size: 0.76rem;
+  }
+
+  .schedule-day-pill small {
+    display: none;
+  }
+
+  .tl-node-col {
+    flex: 0 0 268px;
+  }
+
+  .tl-card__visual {
+    block-size: 104px;
+  }
+
+  .tl-card__copy {
+    padding: 0.9rem 1rem 1.05rem;
+    min-block-size: 124px;
+  }
+
+  /* Podiums stay crisp & scannable on 390px */
+  .podium-card {
+    padding: 1.35rem 1.15rem;
+    border-radius: 20px;
+  }
+
+  .podium-col--first .podium-col__block {
+    block-size: 98px;
+  }
+
+  .podium-col--second .podium-col__block {
+    block-size: 72px;
+  }
+
+  .podium-col--third .podium-col__block {
+    block-size: 52px;
+  }
+
+  /* Venue Map stacks floating card neatly beneath cartography on small screens */
+  .venue-map-stage {
+    min-block-size: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .venue-live-map {
+    block-size: 270px;
+  }
+
+  .venue-live-marker__tag {
+    inset-inline-start: 50%;
+    inset-block-start: auto;
+    inset-block-end: calc(100% + 6px);
+    transform: translateX(-50%);
+  }
+
+  .venue-float-card {
+    position: relative;
+    inset: auto;
+    inline-size: auto;
+    margin: -1.4rem 0.75rem 0.75rem;
+    padding: 1.1rem 1.15rem;
+  }
+
+  .venue-transit-list li {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .venue-transit-dist {
+    grid-column: 2;
+    font-size: 0.72rem;
+  }
+
+  .venue-pack-chips {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Speaker upcoming rows */
+  .speaker-reveal-row {
+    grid-template-columns: 44px minmax(0, 1fr);
+  }
+
+  .speaker-reveal-row__avatar {
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  .speaker-reveal-row__badge {
+    grid-column: 2;
+    justify-self: start;
+    margin-block-start: 0.25rem;
+  }
+
+  .sponsor-card--mosaic {
+    min-block-size: 76px;
+  }
+
+  .sponsor-mosaic-mono {
+    display: none;
+  }
+
+  /* 100svh Mobile Footer — fits completely below the floating mobile navbar */
+  .footer-sheet {
+    min-block-size: 100svh;
+    padding-block: 5.25rem 0;
+  }
+
+  .footer-sheet > .container {
+    justify-content: space-between;
+  }
+
+  .footer-editorial-grid {
+    gap: 0.95rem;
+    padding-block-end: 0.8rem;
+  }
+
+  .footer-brand-col {
+    gap: 0.48rem;
+  }
+
+  .footer-brand-col .footer-curiex-logo img {
+    block-size: 28px;
+  }
+
+  .footer-editorial-lead {
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  .footer-editorial-lead em {
+    font-size: 0.9rem;
+  }
+
+  .footer-cta-row {
+    flex-wrap: nowrap;
+    justify-content: center;
+    gap: 0.45rem;
+    margin-block-start: 0.15rem;
+  }
+
+  .footer-cta-row .btn {
+    inline-size: auto;
+    min-block-size: 36px;
+    padding: 0.2rem 0.76rem;
+    font-size: 0.72rem;
+    white-space: nowrap;
+    justify-content: center;
+  }
+
+  .footer-cta-row .btn:has(.btn__disc) {
+    padding: 0.18rem 0.22rem 0.18rem 0.78rem;
+    gap: 0.42rem;
+  }
+
+  .footer-cta-row .btn__disc {
+    inline-size: 26px;
+    block-size: 26px;
+  }
+
+  .footer-nav-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem 0.85rem;
+  }
+
+  .footer-col-label {
+    font-size: 0.58rem;
+    margin-block-end: 0.34rem;
+  }
+
+  .footer-nav-col ul {
+    gap: 0.22rem;
+  }
+
+  .footer-nav-col a {
+    font-size: 0.74rem;
+    line-height: 1.28;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .footer-col-note {
+    font-size: 0.67rem;
+    line-height: 1.3;
+  }
+
+  .footer-crests-strip {
+    padding-block: 0.6rem;
+    gap: 0.5rem 1rem;
+  }
+
+  .footer-crests-strip .footer-logos {
+    gap: 0.85rem;
+  }
+
+  .footer-crests-strip .footer-logos img {
+    block-size: 24px;
+  }
+
+  .footer-crests-strip .footer-logos .footer-wisp-logo img,
+  .footer-crests-strip .footer-logos .footer-rit-logo img {
+    block-size: 18px;
+  }
+
+  .footer-socials .socials-label {
+    display: none;
+  }
+
+  .footer-bottom {
+    padding-block-start: 0.55rem;
+    gap: 0.45rem;
+    justify-content: center;
+  }
+
+  .footer-tagline {
+    font-size: 0.56rem;
+    letter-spacing: 0.1em;
+    text-align: center;
+  }
+
+  .footer-site-link {
+    font-size: 0.74rem;
+  }
+
+  .footer-top-disc {
+    inline-size: 32px;
+    block-size: 32px;
+  }
+
+  .footer-watermark {
+    margin: 0.35rem 0 0;
+    font-size: clamp(2.4rem, 13vw, 3.4rem);
+    line-height: 0.9;
+  }
+
+  .footer-skyline-svg {
+    block-size: 46px;
+    margin-block-start: 0.15rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schedule-pin-sticky {
+    position: relative;
+    block-size: auto;
+    min-block-size: 0;
+  }
+  .tl-viewport {
+    overflow-x: auto;
+    padding-block: 1rem;
+  }
+  .venue-live-marker__pulse {
+    animation: none;
+  }
+  .pack-iso .iso-float,
+  .copy-btn__ico,
+  .copy-tip {
+    transition: none;
+  }
+}

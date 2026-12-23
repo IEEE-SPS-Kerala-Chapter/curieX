@@ -26,6 +26,18 @@ const contentMetaPlugin = {
 
 export default defineConfig({
   plugins: [react(), contentMetaPlugin],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/three')) return 'vendor-three';
+          if (id.includes('node_modules/lenis')) return 'vendor-lenis';
+          if (id.includes('node_modules/react')) return 'vendor-react';
+          return undefined;
+        },
+      },
+    },
+  },
   server: {
     port: 8080,
     open: true,

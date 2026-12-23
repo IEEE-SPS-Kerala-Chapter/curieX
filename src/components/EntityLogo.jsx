@@ -115,6 +115,7 @@ export default function EntityLogo({ entity, compact = false }) {
         height={entity.logoHeight}
         className="entity-logo-img"
         loading="lazy"
+        decoding="async"
         onError={() => {
           if (imgStage === 'primary' && entity.fallbackLogoSrc) {
             setImgStage('fallback');

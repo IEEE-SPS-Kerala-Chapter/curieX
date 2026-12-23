@@ -1,6 +1,6 @@
 import { CONTACT, CURIEX, EVENT_START_ISO } from '../content/curiex.js';
 
-export const SPS_LOGO_ONLINE = 'https://www.ieeespskc.in/img/logo/sps%20kc%20png.png';
+export const SPS_LOGO_ONLINE = '/assets/logos/ieee-sps-kerala.webp';
 
 /**
  * Highlighted event date & venue shown prominently in the Hero section.
@@ -37,7 +37,7 @@ export const ABOUT_ENTITIES = [
     href: '#hero',
     linkLabel: 'Explore the Program',
     description:
-      'Named in tribute to Marie Skłodowska-Curie and guided by the classical wisdom of Minerva, CurieX is a two-day women-only flagship event uniting technical talks, panel discussions, an Agentic AI & Signal Processing workshop, and a practical Buildathon where women engineer real-world solutions for women.',
+      'Named in tribute to Marie Skłodowska-Curie and guided by the classical wisdom of Athena, CurieX is a two-day women-only flagship event uniting technical talks, panel discussions, an Agentic AI & Signal Processing workshop, and a practical Buildathon where women engineer real-world solutions for women.',
     highlights: ['Two-Day Women-Only Cohort', 'Keynotes, Panels & Agentic Lab', 'Practical Impact Buildathon'],
   },
   {
@@ -46,7 +46,7 @@ export const ABOUT_ENTITIES = [
     title: 'About IEEE SPS KC WISP',
     subtitle: 'IEEE SPS Kerala Chapter WISP Initiative',
     logoType: 'image',
-    logoSrc: '/assets/logos/wisp-kerala.png',
+    logoSrc: '/assets/logos/wisp-kerala.webp',
     logoAlt: 'IEEE SPS Kerala Chapter WISP — Women in Signal Processing',
     logoWidth: 136,
     logoHeight: 64,
@@ -64,7 +64,6 @@ export const ABOUT_ENTITIES = [
     subtitle: 'IEEE Signal Processing Society Kerala Chapter',
     logoType: 'image',
     logoSrc: SPS_LOGO_ONLINE,
-    fallbackLogoSrc: '/assets/logos/ieee-sps-kerala.png',
     logoAlt: 'IEEE Signal Processing Society Kerala Chapter',
     logoWidth: 112,
     logoHeight: 76,
@@ -81,7 +80,7 @@ export const ABOUT_ENTITIES = [
     title: 'About IEEE SPS SBC RIT',
     subtitle: 'Rajiv Gandhi Institute of Technology, Kottayam',
     logoType: 'rit-crest',
-    logoSrc: '/assets/logos/ieee-sps-sbc-rit.png',
+    logoSrc: '/assets/logos/ieee-sps-sbc-rit.webp',
     logoAlt: 'IEEE SB RIT — IEEE SPS Student Branch Chapter RIT Kottayam',
     logoWidth: 165,
     logoHeight: 40,
@@ -169,9 +168,9 @@ function inferSessionFormat(title) {
   if (lower.includes('presentation')) return 'Jury Demos';
   if (lower.includes('award') || lower.includes('closing')) return 'Valedictory';
   if (lower.includes('inauguration') || lower.includes('registration')) return 'Ceremony';
-  if (lower.includes('lunch') || lower.includes('tea') || lower.includes('breakfast') || lower.includes('dinner')) return 'Refreshments';
-  if (lower.includes('game') || lower.includes('icebreaking')) return 'Interactive';
   if (lower.includes('team formation')) return 'Matchmaking';
+  if (lower.includes('lunch') || lower.includes('tea break') || lower.includes('breakfast') || lower.includes('dinner')) return 'Refreshments';
+  if (lower.includes('game') || lower.includes('icebreaking')) return 'Interactive';
   return 'Session';
 }
 
@@ -338,7 +337,6 @@ export const SPONSOR_TIERS = [
         role: 'Organizing Chapter',
         logoType: 'image',
         logoSrc: SPS_LOGO_ONLINE,
-        fallbackLogoSrc: '/assets/logos/ieee-sps-kerala.png',
         href: 'https://www.ieeespskc.in/',
       },
       {
@@ -346,7 +344,7 @@ export const SPONSOR_TIERS = [
         name: 'IEEE SPS KC WISP',
         role: 'Women in Signal Processing',
         logoType: 'image',
-        logoSrc: '/assets/logos/wisp-kerala.png',
+        logoSrc: '/assets/logos/wisp-kerala.webp',
         href: 'https://signalprocessingsociety.org/community-involvement/women-signal-processing',
       },
       {
@@ -354,7 +352,7 @@ export const SPONSOR_TIERS = [
         name: 'IEEE SPS SBC RIT',
         role: 'Host Student Branch Chapter',
         logoType: 'rit-crest',
-        logoSrc: '/assets/logos/ieee-sps-sbc-rit.png',
+        logoSrc: '/assets/logos/ieee-sps-sbc-rit.webp',
         href: 'https://www.rit.ac.in/',
       },
     ],
@@ -418,14 +416,6 @@ export const SPONSOR_TIERS = [
         logoType: 'placeholder',
         monogram: 'AGORA',
         href: 'mailto:ieeespskerala@gmail.com?subject=CurieX%20Community%20Collaboration',
-      },
-      {
-        id: 'partner-media',
-        name: 'Campus & Media Partner',
-        role: 'Community Collaboration Slot',
-        logoType: 'placeholder',
-        monogram: 'CHRONICLE',
-        href: 'mailto:ieeespskerala@gmail.com?subject=CurieX%20Media%20Collaboration',
       },
     ],
   },
