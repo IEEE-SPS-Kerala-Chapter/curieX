@@ -34,6 +34,9 @@ export default function HeroAboutOrbitalStage({
 }) {
   const stageRef = useRef(null);
   const stickyRef = useRef(null);
+  const spotBeamRef = useRef(null);
+  const bottomFadeRef = useRef(null);
+  const mobileScrimRef = useRef(null);
   const railRef = useRef(null);
 
   const [isDesktop, setIsDesktop] = useState(() =>
@@ -79,6 +82,7 @@ export default function HeroAboutOrbitalStage({
 
     const activeChapters = isDesktop ? DESKTOP_CHAPTERS : MOBILE_CHAPTERS;
     const snapPoints = activeChapters.map((c) => c.targetProgress);
+    const supportsScrollEnd = typeof window !== 'undefined' && 'onscrollend' in window;
 
     let rafId = 0;
     let snapTimerId = 0;
@@ -88,10 +92,24 @@ export default function HeroAboutOrbitalStage({
     let isTouching = false;
     let cachedScrollable = 1;
     let cachedMaxShift = 0;
+    let lastMeasuredWidth = window.innerWidth;
+    let lastScrollY = window.scrollY;
+
+    const getStablePinHeight = () => {
+      if (isDesktop) {
+        return stickyRef.current?.offsetHeight || window.innerHeight || 844;
+      }
+      // On mobile, `.site-fixed-backdrop` is locked to `100lvh` and `.orbital-stage` is
+      // `calc(280svh + 100lvh)`, so subtracting `100lvh` yields the exact constant travel span
+      // immune to Chrome's dynamic top search bar resizing.
+      const lvhEl = document.querySelector('.site-fixed-backdrop');
+      return lvhEl?.offsetHeight || stickyRef.current?.offsetHeight || window.innerHeight || 844;
+    };
 
     const measure = () => {
-      const vh = window.innerHeight || 844;
-      cachedScrollable = Math.max(1, stage.offsetHeight - vh);
+      lastMeasuredWidth = window.innerWidth;
+      const pinHeight = getStablePinHeight();
+      cachedScrollable = Math.max(1, stage.offsetHeight - pinHeight);
       cachedMaxShift = Math.max(0, rail.scrollWidth - window.innerWidth);
     };
 
@@ -102,9 +120,15 @@ export default function HeroAboutOrbitalStage({
       const now = performance.now();
       if (now < ignoreSnapUntil || isTouching) return;
 
-      // Wait a little longer if Lenis momentum is still moving noticeably
-      if (Math.abs(getScrollVelocity()) > 1.35) {
+      // On desktop wait if Lenis momentum is still moving; on mobile wait if native scroll is still moving
+      if (isDesktop && Math.abs(getScrollVelocity()) > 1.35) {
         snapTimerId = window.setTimeout(triggerSnap, 110);
+        return;
+      }
+
+      if (!isDesktop && Math.abs(window.scrollY - lastScrollY) > 0.5) {
+        lastScrollY = window.scrollY;
+        snapTimerId = window.setTimeout(triggerSnap, 160);
         return;
       }
 
@@ -130,11 +154,11 @@ export default function HeroAboutOrbitalStage({
       }
 
       // Already cleanly snapped
-      if (Math.abs(progress - bestTarget) < 0.012) return;
+      if (Math.abs(progress - bestTarget) < 0.014) return;
 
       const stageTop = rect.top + window.scrollY;
       const targetY = stageTop + scrollable * bestTarget;
-      ignoreSnapUntil = performance.now() + 650;
+      ignoreSnapUntil = performance.now() + 700;
       if (scrollPageTo) {
         scrollPageTo(targetY, { duration: 0.56 });
       } else {
@@ -144,6 +168,7 @@ export default function HeroAboutOrbitalStage({
 
     const syncOrbit = () => {
       rafId = 0;
+      lastScrollY = window.scrollY;
       const rect = stage.getBoundingClientRect();
       const scrollable = cachedScrollable;
       const rawScrolled = -rect.top;
@@ -158,10 +183,15 @@ export default function HeroAboutOrbitalStage({
       }
 
       rail.style.transform = `translate3d(${(-progress * cachedMaxShift).toFixed(2)}px, 0, 0)`;
-      if (stickyRef.current) {
-        const fadeSpeed = isDesktop ? 2.4 : 3.35;
-        const spotFade = visible ? Math.max(0, 1 - progress * fadeSpeed) : 0;
-        stickyRef.current.style.setProperty('--hero-spot-opacity', spotFade.toFixed(3));
+
+      // Direct leaf opacity updates (compositor-only, zero inherited CSS-variable subtree recalc)
+      const fadeSpeed = isDesktop ? 2.4 : 3.35;
+      const spotFade = visible ? Math.max(0, 1 - progress * fadeSpeed) : 0;
+      const spotStr = spotFade.toFixed(3);
+      if (spotBeamRef.current) spotBeamRef.current.style.opacity = spotStr;
+      if (bottomFadeRef.current) bottomFadeRef.current.style.opacity = spotStr;
+      if (mobileScrimRef.current && !isDesktop) {
+        mobileScrimRef.current.style.opacity = (1 - spotFade).toFixed(3);
       }
 
       emitOrbitState({ progress, visible, mode: isDesktop ? 'desktop' : 'mobile' });
@@ -172,9 +202,12 @@ export default function HeroAboutOrbitalStage({
       }
       updateChapter(slideIdx, progress);
 
-      window.clearTimeout(snapTimerId);
-      if (!isTouching && rawScrolled > 4 && rawScrolled < scrollable - 4 && performance.now() >= ignoreSnapUntil) {
-        snapTimerId = window.setTimeout(triggerSnap, isDesktop ? 170 : 210);
+      // When native scrollend is supported on mobile, let scrollend drive snapping so we never fight touch momentum
+      if (isDesktop || !supportsScrollEnd) {
+        window.clearTimeout(snapTimerId);
+        if (!isTouching && rawScrolled > 4 && rawScrolled < scrollable - 4 && performance.now() >= ignoreSnapUntil) {
+          snapTimerId = window.setTimeout(triggerSnap, isDesktop ? 170 : 280);
+        }
       }
     };
 
@@ -185,6 +218,10 @@ export default function HeroAboutOrbitalStage({
     };
 
     const handleResize = () => {
+      // Ignore height-only mobile Chrome address-bar expand/collapse to prevent mid-scroll horizontal jumps
+      if (!isDesktop && Math.abs(window.innerWidth - lastMeasuredWidth) < 2) {
+        return;
+      }
       measure();
       scheduleSync();
     };
@@ -200,8 +237,17 @@ export default function HeroAboutOrbitalStage({
 
     const handleTouchEnd = () => {
       isTouching = false;
-      window.clearTimeout(snapTimerId);
-      snapTimerId = window.setTimeout(triggerSnap, 210);
+      if (!supportsScrollEnd) {
+        window.clearTimeout(snapTimerId);
+        snapTimerId = window.setTimeout(triggerSnap, 280);
+      }
+    };
+
+    const handleScrollEnd = () => {
+      if (!isDesktop && !isTouching && performance.now() >= ignoreSnapUntil) {
+        window.clearTimeout(snapTimerId);
+        snapTimerId = window.setTimeout(triggerSnap, 40);
+      }
     };
 
     const handleKeyDown = (event) => {
@@ -209,8 +255,7 @@ export default function HeroAboutOrbitalStage({
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.querySelector('dialog[open]')) return;
       const rect = stage.getBoundingClientRect();
-      const vh = window.innerHeight || 844;
-      const scrollable = Math.max(1, stage.offsetHeight - vh);
+      const scrollable = cachedScrollable;
       const rawScrolled = -rect.top;
       if (rawScrolled < -20 || rawScrolled > scrollable + 20) return;
 
@@ -234,6 +279,9 @@ export default function HeroAboutOrbitalStage({
     window.addEventListener('touchstart', handleTouchStart, { passive: true });
     window.addEventListener('touchend', handleTouchEnd, { passive: true });
     window.addEventListener('touchcancel', handleTouchEnd, { passive: true });
+    if (supportsScrollEnd) {
+      window.addEventListener('scrollend', handleScrollEnd, { passive: true });
+    }
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
@@ -245,6 +293,9 @@ export default function HeroAboutOrbitalStage({
       window.removeEventListener('touchstart', handleTouchStart);
       window.removeEventListener('touchend', handleTouchEnd);
       window.removeEventListener('touchcancel', handleTouchEnd);
+      if (supportsScrollEnd) {
+        window.removeEventListener('scrollend', handleScrollEnd);
+      }
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isDesktop, showRest, updateChapter, scrollPageTo]);
@@ -257,8 +308,9 @@ export default function HeroAboutOrbitalStage({
       const chaptersList = isDesktop ? DESKTOP_CHAPTERS : MOBILE_CHAPTERS;
       const chapter = chaptersList[Math.max(0, Math.min(chaptersList.length - 1, index))];
       const stageTop = stage.getBoundingClientRect().top + window.scrollY;
-      const vh = window.innerHeight || 844;
-      const scrollable = Math.max(0, stage.offsetHeight - vh);
+      const lvhEl = !isDesktop ? document.querySelector('.site-fixed-backdrop') : null;
+      const pinHeight = lvhEl?.offsetHeight || stickyRef.current?.offsetHeight || window.innerHeight || 844;
+      const scrollable = Math.max(0, stage.offsetHeight - pinHeight);
       const targetY = stageTop + scrollable * chapter.targetProgress;
       if (scrollPageTo) {
         scrollPageTo(targetY, { duration: 0.72 });
@@ -289,7 +341,9 @@ export default function HeroAboutOrbitalStage({
       <span id="about" className="orbital-about-anchor" aria-hidden="true"></span>
 
       <div ref={stickyRef} className="orbital-sticky">
-        <div className="orbital-mobile-scrim" aria-hidden="true"></div>
+        <div ref={spotBeamRef} className="orbital-spot-beam" aria-hidden="true"></div>
+        <div ref={bottomFadeRef} className="orbital-bottom-fade" aria-hidden="true"></div>
+        <div ref={mobileScrimRef} className="orbital-mobile-scrim" aria-hidden="true"></div>
         <div
           ref={railRef}
           className="orbital-rail"

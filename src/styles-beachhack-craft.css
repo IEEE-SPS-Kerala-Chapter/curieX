@@ -421,8 +421,9 @@ picture {
 .schedule-pin-sticky {
   position: sticky;
   inset-block-start: 0;
-  block-size: 100svh;
-  min-block-size: 620px;
+  block-size: 100vh;
+  block-size: 100dvh;
+  min-block-size: 560px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;

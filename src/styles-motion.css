@@ -254,7 +254,15 @@ body:has(.site-preloader:not(.is-fading)) {
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: curiex-gold-shimmer 7.5s ease-in-out infinite;
+  }
+
+  /* Run background-position shimmer only on desktop fine-pointer devices to avoid 60fps mobile text repaints */
+  @media (min-width: 900px) and (pointer: fine) {
+    .section-title--editorial em,
+    .closing-stage__title em,
+    .hero-display em {
+      animation: curiex-gold-shimmer 7.5s ease-in-out infinite;
+    }
   }
 
   @keyframes curiex-colon-beat {
@@ -336,20 +344,22 @@ body:has(.site-preloader:not(.is-fading)) {
         box-shadow 0.28s ease;
     }
 
-    /* 4a. Backdrop Depth Parallax (Hero now orbits horizontally inside HeroAboutOrbitalStage) */
-    @keyframes curiex-backdrop-parallax {
-      from {
-        transform: scale(1) translate3d(0, 0, 0);
+    /* 4a. Backdrop Depth Parallax (Desktop only — keeps mobile fixed backdrop static & zero-cost) */
+    @media (min-width: 900px) {
+      @keyframes curiex-backdrop-parallax {
+        from {
+          transform: scale(1) translate3d(0, 0, 0);
+        }
+        to {
+          transform: scale(1.1) translate3d(0, -3.5%, 0);
+        }
       }
-      to {
-        transform: scale(1.1) translate3d(0, -3.5%, 0);
-      }
-    }
 
-    .is-page-ready .hero-statue-img {
-      animation: curiex-backdrop-parallax linear both;
-      animation-timeline: scroll(block root);
-      animation-range: 0px 260vh;
+      .is-page-ready .hero-statue-img {
+        animation: curiex-backdrop-parallax linear both;
+        animation-timeline: scroll(block root);
+        animation-range: 0px 260vh;
+      }
     }
 
     /* 4b. Stacked Architectural Sheet Elevation */

@@ -39,7 +39,7 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
       typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
     const isMobileView =
       typeof window !== 'undefined' && (window.innerWidth < 900 || isCoarsePointer);
-    const maxPixelRatio = isMobileView ? 1.25 : 1.5;
+    const maxPixelRatio = isMobileView ? 1.1 : 1.5;
     // Always load the Meshopt + WebP optimized 974 KB statue (98.7K tris vs 47.7 MB / 4.94M tris raw)
     // to eliminate initial load lag and 60fps scroll jitter across both desktop and mobile.
     const primaryModelUrl = '/assets/model-mobile.glb';
@@ -56,7 +56,7 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
 
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: !isMobileView,
         alpha: true,
         powerPreference: isMobileView ? 'default' : 'high-performance',
       });
@@ -110,11 +110,13 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
     crimsonRim.position.set(-3.2, 1.6, -2.6);
     scene.add(crimsonRim);
 
-    const goldRim = new THREE.DirectionalLight(0xecc273, 1.45);
-    goldRim.position.set(3.1, 2.2, -2.4);
-    scene.add(goldRim);
+    if (!isMobileView) {
+      const goldRim = new THREE.DirectionalLight(0xecc273, 1.45);
+      goldRim.position.set(3.1, 2.2, -2.4);
+      scene.add(goldRim);
+    }
 
-    const frontFill = new THREE.DirectionalLight(0xd9c6bc, 0.55);
+    const frontFill = new THREE.DirectionalLight(0xd9c6bc, isMobileView ? 0.72 : 0.55);
     frontFill.position.set(-1.2, -0.4, 3.4);
     scene.add(frontFill);
 

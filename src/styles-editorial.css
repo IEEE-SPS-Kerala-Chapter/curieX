@@ -869,26 +869,25 @@ html.lenis {
   position: relative;
   inline-size: 100%;
   block-size: 100vh;
-  block-size: 100svh;
+  block-size: 100dvh;
   min-block-size: 620px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
-/* Non-sliding pinned Hero spotlight beam & bottom pedestal dissolve (fades seamlessly on scroll with zero edge seam) */
-.orbital-sticky::before,
-.orbital-sticky::after {
-  content: "";
+/* Non-sliding pinned leaf overlays — direct compositor opacity updates (zero subtree CSS-var recalc) */
+.orbital-spot-beam,
+.orbital-bottom-fade {
   position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: var(--hero-spot-opacity, 1);
+  opacity: 1;
   will-change: opacity;
 }
 
-.orbital-sticky::before {
+.orbital-spot-beam {
   mix-blend-mode: screen;
   background:
     radial-gradient(
@@ -907,7 +906,7 @@ html.lenis {
     );
 }
 
-.orbital-sticky::after {
+.orbital-bottom-fade {
   background: linear-gradient(
     180deg,
     transparent 74%,
@@ -1097,25 +1096,33 @@ html.lenis {
   padding-block-start: 0.45rem;
 }
 
-/* Mobile (< 900px): Pinned Sticky Vertical-to-Horizontal Orbital Track Around Minerva */
+/* Mobile (< 900px): Pinned Sticky Vertical-to-Horizontal Orbital Track Around Athena */
 @media (max-width: 899px) {
   .orbital-stage.is-orbital-ready {
+    /* Fixed scrollHeight (280svh travel + 100lvh pin) so Chrome toolbar hide/show never shifts scrollHeight */
     block-size: 380svh;
+    block-size: calc(280svh + 100lvh);
   }
 
   .orbital-stage.is-orbital-intro {
-    block-size: 100svh;
+    block-size: 100vh;
+    block-size: 100dvh;
   }
 
   .orbital-sticky {
     position: sticky;
     inset-block-start: 0;
     block-size: 100vh;
-    block-size: 100svh;
-    min-block-size: 620px;
+    block-size: 100dvh;
+    min-block-size: 540px;
   }
 
-  .orbital-sticky::after {
+  /* Avoid expensive full-screen GPU readback from mix-blend-mode on mobile Chrome */
+  .orbital-spot-beam {
+    mix-blend-mode: normal;
+  }
+
+  .orbital-bottom-fade {
     background: linear-gradient(
       180deg,
       transparent 50%,
@@ -1137,7 +1144,7 @@ html.lenis {
       rgba(9, 4, 7, 0.84) 50%,
       rgba(7, 3, 5, 0.92) 100%
     );
-    opacity: calc(1 - var(--hero-spot-opacity, 1));
+    opacity: 0;
     will-change: opacity;
   }
 
@@ -1190,6 +1197,7 @@ html.lenis {
 
   .hero-wordmark-wrap--front .curiex-logo--hero {
     inline-size: min(260px, 64vw, 23svh);
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.88));
   }
 
   .hero-poster-left {

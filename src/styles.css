@@ -1403,8 +1403,10 @@ select {
     animation: orbit-breathe 7.5s ease-in-out infinite;
   }
 
-  .perspective-grid {
-    animation: grid-shimmer 6s ease-in-out infinite;
+  @media (min-width: 900px) {
+    .perspective-grid {
+      animation: grid-shimmer 6s ease-in-out infinite;
+    }
   }
 
   .kicker-dot {
