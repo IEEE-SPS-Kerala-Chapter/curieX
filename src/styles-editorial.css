@@ -1131,7 +1131,12 @@ html.lenis {
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    background: linear-gradient(180deg, rgba(9, 5, 7, 0.46) 0%, rgba(9, 5, 7, 0.74) 100%);
+    background: linear-gradient(
+      180deg,
+      rgba(8, 4, 6, 0.8) 0%,
+      rgba(9, 4, 7, 0.84) 50%,
+      rgba(7, 3, 5, 0.92) 100%
+    );
     opacity: calc(1 - var(--hero-spot-opacity, 1));
     will-change: opacity;
   }
@@ -1371,17 +1376,21 @@ html.lenis {
   .orbital-title {
     font-size: clamp(1.68rem, 7vw, 2.2rem);
     margin-block-end: 0.45rem;
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.92);
   }
 
   .orbital-lead-copy {
-    font-size: 0.82rem;
-    line-height: 1.48;
+    font-size: 0.84rem;
+    line-height: 1.52;
+    color: rgba(242, 231, 225, 0.94);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9);
   }
 
   .orbital-manifesto-card {
     padding: 0.95rem 1rem;
     border-radius: 1.1rem;
-    background: rgba(14, 7, 11, 0.82);
+    background: rgba(11, 5, 8, 0.92);
+    border-color: rgba(223, 182, 100, 0.34);
   }
 
   .orbital-metrics-grid {
@@ -1398,7 +1407,7 @@ html.lenis {
   .orbital-entity-card {
     padding: 0.85rem 0.95rem;
     gap: 0.45rem;
-    background: rgba(12, 6, 9, 0.84);
+    background: rgba(11, 5, 8, 0.92);
   }
 
   .orbital-entity-card .entity-card__logo-row {

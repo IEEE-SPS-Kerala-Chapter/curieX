@@ -159,7 +159,8 @@ export default function HeroAboutOrbitalStage({
 
       rail.style.transform = `translate3d(${(-progress * cachedMaxShift).toFixed(2)}px, 0, 0)`;
       if (stickyRef.current) {
-        const spotFade = visible ? Math.max(0, 1 - progress * 2.4) : 0;
+        const fadeSpeed = isDesktop ? 2.4 : 3.35;
+        const spotFade = visible ? Math.max(0, 1 - progress * fadeSpeed) : 0;
         stickyRef.current.style.setProperty('--hero-spot-opacity', spotFade.toFixed(3));
       }
 

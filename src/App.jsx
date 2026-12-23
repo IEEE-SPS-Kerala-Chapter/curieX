@@ -405,10 +405,11 @@ export default function App() {
       setIsNavVisible((prev) => (prev === nextVisible ? prev : nextVisible));
 
       if (spotlightBackdropRef.current) {
+        const fadeSpeed = latestOrbit.mode === 'desktop' ? 2.15 : 3.35;
         const spotFade = prefersReduced
           ? Math.max(0, 1 - window.scrollY / Math.max(1, (window.innerHeight || 800) * 0.85))
           : latestOrbit.visible
-            ? Math.max(0, 1 - latestOrbit.progress * 2.15)
+            ? Math.max(0, 1 - latestOrbit.progress * fadeSpeed)
             : 0;
         spotlightBackdropRef.current.style.setProperty('--hero-spot-opacity', spotFade.toFixed(3));
       }
