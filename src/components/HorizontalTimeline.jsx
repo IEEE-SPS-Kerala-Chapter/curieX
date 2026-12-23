@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BrandText } from './CuriexLogo.jsx';
 
 /**
  * Crisp isometric/architectural line-art icons per session format,
@@ -148,8 +147,19 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
   const viewportRef = useRef(null);
   const railRef = useRef(null);
 
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 900 : true
+  );
   const [activeIdx, setActiveIdx] = useState(0);
   const [stageHeight, setStageHeight] = useState(4200);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 900px)');
+    const handleChange = () => setIsDesktop(mq.matches);
+    handleChange();
+    mq.addEventListener('change', handleChange);
+    return () => mq.removeEventListener('change', handleChange);
+  }, []);
 
   // Flatten Day I + Day II into one continuous chronological journey
   const allItems = useMemo(() => {
@@ -182,7 +192,8 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
   const activeItem = allItems[activeIdx] || allItems[0];
   const activeDayOrder = activeItem?.dayOrder ?? 0;
 
-  // Measure horizontal rail overflow and map it to vertical stage scroll height
+  // Desktop (>= 900px): map horizontal rail overflow to pinned vertical scroll height.
+  // Mobile (< 900px) & reduced-motion: natural vertical timeline scroll with lightweight day tracking.
   useEffect(() => {
     const stage = stageRef.current;
     const viewport = viewportRef.current;
@@ -193,10 +204,28 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (prefersReduced) {
+    if (!isDesktop || prefersReduced) {
       rail.style.transform = '';
       setStageHeight(0);
-      return undefined;
+
+      if (typeof IntersectionObserver === 'undefined') return undefined;
+      const nodes = Array.from(rail.querySelectorAll('[data-tl-idx]'));
+      const io = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length > 0) {
+            const idx = Number(visible[0].target.getAttribute('data-tl-idx'));
+            if (Number.isFinite(idx)) {
+              setActiveIdx((prev) => (prev === idx ? prev : idx));
+            }
+          }
+        },
+        { rootMargin: '-22% 0px -62% 0px', threshold: 0.05 }
+      );
+      nodes.forEach((n) => io.observe(n));
+      return () => io.disconnect();
     }
 
     let maxShift = 0;
@@ -250,13 +279,27 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
       window.removeEventListener('scroll', scheduleSync);
       window.removeEventListener('resize', measure);
     };
-  }, [total]);
+  }, [isDesktop, total]);
 
   const jumpToIndex = useCallback(
     (targetIdx) => {
       const stage = stageRef.current;
       if (!stage) return;
       const clamped = Math.max(0, Math.min(total - 1, targetIdx));
+
+      if (!isDesktop) {
+        const node = railRef.current?.querySelector(`[data-tl-idx="${clamped}"]`);
+        if (node) {
+          const targetY = Math.max(0, node.getBoundingClientRect().top + window.scrollY - 90);
+          if (scrollPageTo) {
+            scrollPageTo(targetY, { duration: 0.65 });
+          } else {
+            window.scrollTo({ top: targetY, behavior: 'smooth' });
+          }
+        }
+        return;
+      }
+
       const stageTop = stage.getBoundingClientRect().top + window.scrollY;
       const vh = window.innerHeight || 844;
       const scrollable = Math.max(1, stage.offsetHeight - vh);
@@ -271,7 +314,7 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
         window.scrollTo({ top: targetY, behavior: 'smooth' });
       }
     },
-    [scrollPageTo, total]
+    [isDesktop, scrollPageTo, total]
   );
 
   return (
@@ -366,6 +409,7 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
               return (
                 <div
                   key={`${item.dayKey}-${item.step}`}
+                  data-tl-idx={item.globalIdx}
                   role="listitem"
                   className={`tl-node-col ${item.isDayStart && item.dayOrder === 1 ? 'tl-node-col--day-split' : ''} ${isCurrent ? 'is-current' : ''} ${isPassed ? 'is-passed' : ''}`}
                 >
@@ -393,7 +437,7 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
                         {item.dayOrder === 0 ? 'DAY I · THE LYCEUM' : 'DAY II · THE ARENA'}
                       </span>
                       <h3 className="tl-card__title">{item.title}</h3>
-                      <p className="tl-card__desc"><BrandText text={item.desc} /></p>
+                      <p className="tl-card__desc">{item.desc}</p>
                     </div>
                   </article>
                 </div>

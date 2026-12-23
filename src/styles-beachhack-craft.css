@@ -1738,13 +1738,14 @@ picture {
   overflow-wrap: anywhere;
 }
 
-/* Full-viewport 100svh Architectural Footer — always fits cleanly below the floating navbar */
+/* Full-viewport 100dvh Architectural Footer (navbar auto-hides cleanly when footer is in view) */
 .footer-sheet {
-  min-block-size: 100svh;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding-block: clamp(6.25rem, 11svh, 7.5rem) 0;
+  padding-block: clamp(2.5rem, 6dvh, 4.25rem) 0;
 }
 
 .footer-sheet > .container {
@@ -1911,46 +1912,6 @@ picture {
     justify-content: space-between;
   }
 
-  /* Pinned Schedule Carousel Mobile Tuning */
-  .schedule-pin-sticky {
-    padding-block: 6.5rem 1.5rem;
-    min-block-size: 100svh;
-  }
-
-  .schedule-pin-header {
-    gap: 0.7rem;
-  }
-
-  .schedule-pin-title {
-    font-size: 2rem;
-  }
-
-  .schedule-pin-cta {
-    display: none;
-  }
-
-  .schedule-day-pill {
-    padding: 0.34rem 0.72rem;
-    font-size: 0.76rem;
-  }
-
-  .schedule-day-pill small {
-    display: none;
-  }
-
-  .tl-node-col {
-    flex: 0 0 268px;
-  }
-
-  .tl-card__visual {
-    block-size: 104px;
-  }
-
-  .tl-card__copy {
-    padding: 0.9rem 1rem 1.05rem;
-    min-block-size: 124px;
-  }
-
   /* Podiums stay crisp & scannable on 390px */
   .podium-card {
     padding: 1.35rem 1.15rem;
@@ -2032,10 +1993,15 @@ picture {
     display: none;
   }
 
-  /* 100svh Mobile Footer — fits completely below the floating mobile navbar */
+  /* 100dvh Mobile Footer — full viewport with navbar auto-hidden */
   .footer-sheet {
-    min-block-size: 100svh;
-    padding-block: 5.25rem 0;
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
+    padding-block: 2.25rem 0;
+  }
+
+  .curiex-logo--watermark {
+    block-size: clamp(42px, 8dvh, 66px);
   }
 
   .footer-sheet > .container {
@@ -2168,6 +2134,134 @@ picture {
   .footer-skyline-svg {
     block-size: 46px;
     margin-block-start: 0.15rem;
+  }
+}
+
+@media (max-width: 899px) {
+  /* Replace animated GPU drop-shadow filter on sticky folders wrapping live canvases with static box-shadow */
+  .dossier-folder {
+    filter: none;
+  }
+
+  .dossier-folder__body {
+    box-shadow:
+      0 -10px 24px rgba(0, 0, 0, 0.42),
+      inset 0 1px 0 var(--folder-highlight);
+  }
+
+  /* Vertical Chronological Timeline on Mobile & Tablet (< 900px) */
+  .schedule-pin-sticky {
+    position: relative;
+    block-size: auto;
+    min-block-size: 0;
+    overflow: visible;
+    padding-block: 4.5rem 3.5rem;
+    gap: 1.5rem;
+  }
+
+  .schedule-pin-header {
+    gap: 0.9rem;
+  }
+
+  .schedule-pin-title {
+    font-size: clamp(1.9rem, 7.2vw, 2.4rem);
+  }
+
+  .schedule-pin-cta,
+  .schedule-step-controls {
+    display: none;
+  }
+
+  .schedule-day-pill {
+    padding: 0.36rem 0.85rem;
+    font-size: 0.78rem;
+  }
+
+  .schedule-day-pill small {
+    display: inline;
+  }
+
+  .tl-viewport {
+    overflow: visible;
+    padding-inline: 1rem;
+    display: block;
+  }
+
+  .tl-rail {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.15rem;
+    inline-size: 100%;
+    max-inline-size: 560px;
+    margin-inline: auto;
+    padding-inline: 1.5rem 0;
+    will-change: auto;
+  }
+
+  .tl-wire {
+    inset-block: 0.65rem 0.65rem;
+    inset-inline-start: 0.42rem;
+    inset-inline-end: auto;
+    inline-size: 1.5px;
+    block-size: auto;
+    background: linear-gradient(
+      180deg,
+      rgba(244, 216, 147, 0.58) 0%,
+      rgba(244, 216, 147, 0.22) 100%
+    );
+  }
+
+  .tl-node-col {
+    flex: none;
+    inline-size: 100%;
+    position: relative;
+    gap: 0.45rem;
+  }
+
+  .tl-node-col--day-split {
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+    margin-block-start: 0.75rem;
+    padding-block-start: 1.35rem;
+    border-block-start: 1px dashed rgba(244, 216, 147, 0.34);
+  }
+
+  .tl-node-col--day-split::before {
+    display: none;
+  }
+
+  .tl-axis-row {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    padding-block-end: 0;
+  }
+
+  .tl-axis-dot {
+    position: absolute;
+    inset-inline-start: -1.42rem;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    margin: 0;
+  }
+
+  .tl-time-row {
+    padding-inline-start: 0;
+  }
+
+  .tl-card {
+    inline-size: 100%;
+  }
+
+  .tl-card__visual {
+    block-size: 96px;
+  }
+
+  .tl-card__copy {
+    padding: 0.95rem 1.05rem 1.1rem;
+    min-block-size: 0;
   }
 }
 

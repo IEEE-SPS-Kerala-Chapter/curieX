@@ -1,9 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { BrandText } from './CuriexLogo.jsx';
 import { subscribeScrollVelocity } from '../utils/scrollReactive.js';
 
 const ITEMS = [
-  'CURIΣX 2027',
+  'CURIE X 2027',
   'WOMEN IN SIGNAL PROCESSING',
   '24-HR WOMEN-ONLY BUILDATHON',
   'IEEE SPS KERALA CHAPTER',
@@ -106,7 +105,7 @@ export default function SignalMarquee() {
             {ITEMS.map((text) => (
               <span key={`${copy}-${text}`} className="signal-marquee__item">
                 <span className="signal-marquee__gem"></span>
-                <span><BrandText text={text} /></span>
+                <span>{text}</span>
               </span>
             ))}
           </div>

@@ -1,5 +1,5 @@
 import { useEffect, useImperativeHandle, useRef } from 'react';
-import CuriexLogo, { BrandText } from './CuriexLogo.jsx';
+import CuriexLogo from './CuriexLogo.jsx';
 import { closeTopLayer } from '../utils/topLayerAnimation.js';
 import { EVENT_DETAILS } from '../data/eventData.js';
 
@@ -13,7 +13,7 @@ const SECTION_LINKS = [
   { id: 'venue', href: '#venue', label: 'Venue & Travel' },
   { id: 'sponsors', href: '#sponsors', label: 'Sponsors' },
   { id: 'faq', href: '#faq', label: 'Good Questions' },
-  { id: 'contact', href: '#contact', label: 'Rules & Contact' },
+  { id: 'contact', href: '#contact', label: 'Contact & Organisers' },
   { id: 'labyrinth', href: '#labyrinth', label: 'Minotaur’s Labyrinth' },
 ];
 
@@ -133,7 +133,7 @@ export default function MobileNavDrawer({ ref, activeSection = '', onOpenRegiste
                     onClick={handleLinkClick}
                   >
                     <span className="mobile-drawer__idx">{String(idx + 1).padStart(2, '0')}</span>
-                    <span className="mobile-drawer__label"><BrandText text={item.label} /></span>
+                    <span className="mobile-drawer__label">{item.label}</span>
                     <svg className="mobile-drawer__arrow" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                       <path
                         d="M3.5 8H12.5M9 4.5L12.5 8L9 11.5"

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import CuriexLogo from './CuriexLogo.jsx';
 
 function computeRemaining(targetMs) {
   const diffSec = Math.max(0, Math.floor((targetMs - Date.now()) / 1000));
@@ -34,7 +33,7 @@ export default function HeroCountdown({ targetIso }) {
   if (timeLeft.ended) {
     return (
       <div className="hero-countdown" aria-live="polite">
-        <span className="hero-countdown__live"><CuriexLogo variant="inline" ariaLabel="CURIE X" /> IS LIVE</span>
+        <span className="hero-countdown__live">CURIE X IS LIVE</span>
       </div>
     );
   }

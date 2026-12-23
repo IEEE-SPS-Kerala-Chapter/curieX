@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { BrandText } from './CuriexLogo.jsx';
 import { SPEAKER_CATEGORIES, SPEAKERS_LIST } from '../data/eventData.js';
 
 /**
@@ -132,7 +131,7 @@ export default function SpeakersSection() {
                 <div className="speaker-confirmed-card__body">
                   <h3>{person.name}</h3>
                   <p className="speaker-role">{person.role}</p>
-                  <p className="speaker-org"><BrandText text={person.org} /></p>
+                  <p className="speaker-org">{person.org}</p>
                   <div className="speaker-session-box">
                     <span className="speaker-session-label">Session</span>
                     <p className="speaker-session-title">{person.sessionTitle}</p>
@@ -165,7 +164,7 @@ export default function SpeakersSection() {
                   <div className="speaker-reveal-row__info">
                     <span className="speaker-reveal-row__cat">{person.categoryLabel}</span>
                     <strong>{person.sessionTitle}</strong>
-                    <span className="speaker-reveal-row__org"><BrandText text={person.org} /></span>
+                    <span className="speaker-reveal-row__org">{person.org}</span>
                   </div>
                   <span className="speaker-reveal-row__badge">Revealing Soon</span>
                 </li>

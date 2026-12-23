@@ -1,6 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
-import CuriexLogo, { BrandText } from './components/CuriexLogo.jsx';
+import CuriexLogo from './components/CuriexLogo.jsx';
 import HeroAboutOrbitalStage from './components/HeroAboutOrbitalStage.jsx';
 import ModelBackdrop from './components/ModelBackdrop.jsx';
 import SignalMarquee from './components/SignalMarquee.jsx';
@@ -8,6 +8,8 @@ import RegisterModal from './components/RegisterModal.jsx';
 import MobileNavDrawer from './components/MobileNavDrawer.jsx';
 import { emitScrollVelocity, initCardSpotlights, subscribeOrbitState } from './utils/scrollReactive.js';
 import {
+  EVENT_RULES,
+  EVENT_RULES_NOTE,
   SCHEDULE_DAYS,
   SPS_LOGO_ONLINE,
 } from './data/eventData.js';
@@ -155,7 +157,6 @@ const NAV_ITEMS = [
   { id: 'hero', label: 'Hero' },
   { id: 'about', label: 'About' },
   { id: 'buildathon', label: 'Buildathon' },
-  { id: 'prizes', label: 'Extra' },
   { id: 'tracks', label: 'Tracks' },
   { id: 'schedule', label: 'Schedule' },
   { id: 'faq', label: 'FAQ' },
@@ -165,6 +166,7 @@ export default function App() {
   const registerModalRef = useRef(null);
   const mobileDrawerRef = useRef(null);
   const headerRef = useRef(null);
+  const footerRef = useRef(null);
   const spotlightBackdropRef = useRef(null);
   const orbitalStageRef = useRef(null);
   const lenisRef = useRef(null);
@@ -172,6 +174,8 @@ export default function App() {
   const modelSettledRef = useRef(false);
   const assetsSettledRef = useRef(false);
   const revealStartedRef = useRef(false);
+  const navVisibleRef = useRef(false);
+  const activeSectionRef = useRef('');
   const mountTimeRef = useRef(typeof performance !== 'undefined' ? performance.now() : 0);
 
   const [preloaderPhase, setPreloaderPhase] = useState('active'); // 'active' -> 'fading' -> 'gone'
@@ -179,13 +183,39 @@ export default function App() {
   const [checkerMode, setCheckerMode] = useState('solo');
   const [activeRubricIdx, setActiveRubricIdx] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [isNavVisible, setIsNavVisible] = useState(false);
-  const [activeSection, setActiveSection] = useState('');
+  const [drawerActiveSection, setDrawerActiveSection] = useState('');
 
   const showModel = introStage !== 'loading';
   const showLogo = introStage === 'model' || introStage === 'ready';
   const showRest = introStage === 'ready';
-  const shouldShowHeader = showRest && isNavVisible;
+
+  const applyActiveNavDom = useCallback((nextId) => {
+    if (activeSectionRef.current === nextId) return;
+    activeSectionRef.current = nextId;
+    const header = headerRef.current;
+    if (!header) return;
+    const links = header.querySelectorAll('.primary-nav a[data-nav-id]');
+    links.forEach((link) => {
+      const isMatch = link.getAttribute('data-nav-id') === nextId;
+      link.classList.toggle('is-active', isMatch);
+      if (isMatch) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }, []);
+
+  const applyHeaderVisibilityDom = useCallback((visible) => {
+    if (navVisibleRef.current === visible) return;
+    navVisibleRef.current = visible;
+    const header = headerRef.current;
+    if (!header) return;
+    header.classList.toggle('is-revealed', visible);
+    header.classList.toggle('is-scrolled', visible);
+    header.classList.toggle('is-hero-hidden', !visible);
+    header.inert = !visible;
+  }, []);
 
   const clearIntroTimers = useCallback(() => {
     introTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -371,14 +401,18 @@ export default function App() {
     return () => document.removeEventListener('click', handleAnchorClick, { capture: true });
   }, [showRest, scrollPageTo]);
 
-  const handleOrbitalChapterChange = useCallback((chapterIdx) => {
-    setActiveSection((prev) => {
-      if (chapterIdx >= 1) return 'about';
-      return prev === 'about' ? '' : prev;
-    });
-  }, []);
+  const handleOrbitalChapterChange = useCallback(
+    (chapterIdx) => {
+      if (chapterIdx >= 1) {
+        applyActiveNavDom('about');
+      } else if (activeSectionRef.current === 'about') {
+        applyActiveNavDom('');
+      }
+    },
+    [applyActiveNavDom]
+  );
 
-  // Hide navbar on Hero page; reveal floating glass capsule once scrolled to next page (Manifesto / below)
+  // Hide navbar on Hero & Footer via direct DOM class toggles (zero root React re-renders during scroll)
   // + fallback scroll progress variable + hero spotlight fade + active-section scroll-spy
   useEffect(() => {
     if (!showRest) return undefined;
@@ -401,7 +435,16 @@ export default function App() {
         const threshold = latestOrbit.mode === 'desktop' ? 0.24 : 0.16;
         nextVisible = !latestOrbit.visible || latestOrbit.progress >= threshold;
       }
-      setIsNavVisible((prev) => (prev === nextVisible ? prev : nextVisible));
+
+      // Hide floating navbar cleanly when the full-viewport 100dvh footer enters view
+      if (nextVisible && footerRef.current) {
+        const footerTop = footerRef.current.getBoundingClientRect().top;
+        if (footerTop <= (window.innerHeight || 800) * 0.42) {
+          nextVisible = false;
+        }
+      }
+
+      applyHeaderVisibilityDom(nextVisible);
 
       if (spotlightBackdropRef.current) {
         const fadeSpeed = latestOrbit.mode === 'desktop' ? 2.15 : 3.35;
@@ -410,7 +453,7 @@ export default function App() {
           : latestOrbit.visible
             ? Math.max(0, 1 - latestOrbit.progress * fadeSpeed)
             : 0;
-        spotlightBackdropRef.current.style.setProperty('--hero-spot-opacity', spotFade.toFixed(3));
+        spotlightBackdropRef.current.style.opacity = spotFade.toFixed(3);
       }
     };
 
@@ -425,7 +468,7 @@ export default function App() {
       const y = window.scrollY;
       evaluateNavVisibility();
       if (y < 140) {
-        setActiveSection((prev) => (prev === '' ? prev : ''));
+        applyActiveNavDom('');
       }
       if (!supportsScrollTimeline && headerRef.current) {
         const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -450,6 +493,7 @@ export default function App() {
       const observedEls = new WeakSet();
       const mapToNavId = {
         experience: 'buildathon',
+        prizes: 'buildathon',
         speakers: 'schedule',
         venue: 'schedule',
         sponsors: 'schedule',
@@ -465,7 +509,7 @@ export default function App() {
           if (visible.length > 0 && window.scrollY >= 140) {
             const rawId = visible[0].target.id;
             const navId = mapToNavId[rawId] || rawId;
-            setActiveSection(navId);
+            applyActiveNavDom(navId);
           }
         },
         { rootMargin: '-28% 0px -54% 0px', threshold: [0, 0.15, 0.35] }
@@ -496,7 +540,7 @@ export default function App() {
       sectionObserver?.disconnect();
       sectionMutationObserver?.disconnect();
     };
-  }, [showRest]);
+  }, [showRest, applyActiveNavDom, applyHeaderVisibilityDom]);
 
   // Fallback for browsers without native <details name> exclusive accordion support
   useEffect(() => {
@@ -567,6 +611,7 @@ export default function App() {
   }, []);
 
   const openMobileDrawer = () => {
+    setDrawerActiveSection(activeSectionRef.current);
     mobileDrawerRef.current?.open();
   };
 
@@ -618,11 +663,11 @@ export default function App() {
         onModelError={handleModelError}
       />
 
-      {/* FLOATING ARCHITECTURAL GLASS CAPSULE NAVBAR (HIDDEN ON HERO UNTIL NEXT PAGE) */}
+      {/* FLOATING ARCHITECTURAL GLASS CAPSULE NAVBAR (HIDDEN ON HERO & FOOTER) */}
       <header
         ref={headerRef}
-        className={`site-header ${shouldShowHeader ? 'is-revealed is-scrolled' : 'is-hero-hidden'}`}
-        inert={!shouldShowHeader}
+        className="site-header is-hero-hidden"
+        inert={true}
       >
         <div className="nav-capsule">
           <div className="nav-inner">
@@ -651,20 +696,16 @@ export default function App() {
 
             <nav className="primary-nav" aria-label="Primary">
               <ul className="nav-list">
-                {NAV_ITEMS.map((item) => {
-                  const isActive = activeSection === item.id;
-                  return (
-                    <li key={item.id}>
-                      <a
-                        href={`#${item.id}`}
-                        className={isActive ? 'is-active' : undefined}
-                        aria-current={isActive ? 'location' : undefined}
-                      >
-                        {item.label}
-                      </a>
-                    </li>
-                  );
-                })}
+                {NAV_ITEMS.map((item) => (
+                  <li key={item.id}>
+                    <a
+                      href={`#${item.id}`}
+                      data-nav-id={item.id}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
               </ul>
             </nav>
 
@@ -774,7 +815,7 @@ export default function App() {
                 Forge what’s <em>next.</em>
               </h2>
               <p className="section-subtitle">
-                The climax of <CuriexLogo variant="inline" ariaLabel="CURIE X" /> is an intensive 24-hour practical Buildathon where alliances of <strong>3 to 4 women</strong> engineer working signal-driven prototypes guided by IEEE SPS mentors.
+                The climax of <strong>CURIE X</strong> is an intensive 24-hour practical Buildathon where alliances of <strong>3 to 4 women</strong> engineer working signal-driven prototypes guided by IEEE SPS mentors.
               </p>
 
               <dl className="buildathon-stats-strip" aria-label="Buildathon format overview">
@@ -910,8 +951,8 @@ export default function App() {
               </div>
             </div>
 
-            {/* Buildathon Eligibility, Submission Requirements & Official Rules Link */}
-            <aside className="aegis-charter-bar reveal-card" aria-label="Buildathon eligibility, submissions, and rules">
+            {/* Buildathon Eligibility, Submission Requirements & Official Rules & Charter */}
+            <aside id="rules" className="aegis-charter-bar reveal-card" aria-label="Buildathon eligibility, submissions, and official rules">
               <div className="aegis-charter-bar__cols">
                 <div className="aegis-charter-item">
                   <span className="aegis-panel__kicker">ELIGIBILITY</span>
@@ -928,19 +969,24 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="aegis-charter-bar__action">
-                <a href="#contact" className="btn btn--secondary">
-                  <span>Official Rules &amp; Charter</span>
-                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                    <path
-                      d="M3.5 8H12.5M9 4.5L12.5 8L9 11.5"
-                      stroke="currentColor"
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </a>
+              <div className="aegis-charter-rules">
+                <div className="rc-rules-head">
+                  <div>
+                    <span className="aegis-panel__kicker">BUILDATHON GOVERNANCE</span>
+                    <h3 className="aegis-charter-rules__title">Official Rules &amp; <em>Charter</em></h3>
+                  </div>
+                  <span className="rc-rules-count">{String(EVENT_RULES.length).padStart(2, '0')} CLAUSES</span>
+                </div>
+                <p className="rc-card__note">{EVENT_RULES_NOTE}</p>
+
+                <ul className="rc-rules-list rc-rules-list--two-col">
+                  {EVENT_RULES.map((rule, idx) => (
+                    <li key={rule}>
+                      <span className="rc-rule-num">{String(idx + 1).padStart(2, '0')}</span>
+                      <span>{rule}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </aside>
           </div>
@@ -1003,7 +1049,7 @@ export default function App() {
                   style={{ '--card-idx': idx }}
                 >
                   <summary>
-                    <span className="faq-question-text"><BrandText text={item.q} /></span>
+                    <span className="faq-question-text">{item.q}</span>
                     <span className="faq-plus-disc" aria-hidden="true">
                       <svg className="faq-chevron" width="16" height="16" viewBox="0 0 18 18" fill="none">
                         <path className="faq-bar-h" d="M3.5 9H14.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
@@ -1012,7 +1058,7 @@ export default function App() {
                     </span>
                   </summary>
                   <div className="faq-answer">
-                    <p><BrandText text={item.a} /></p>
+                    <p>{item.a}</p>
                   </div>
                 </details>
               ))}
@@ -1039,7 +1085,7 @@ export default function App() {
       </main>
 
       {showRest && (
-      <footer className="site-footer page-rest-sections">
+      <footer ref={footerRef} className="site-footer page-rest-sections">
         <div className="footer-sheet">
           <div className="container">
             <div className="footer-editorial-grid reveal-card">
@@ -1097,7 +1143,7 @@ export default function App() {
                 <nav aria-label="The Event" className="footer-nav-col">
                   <p className="footer-col-label">The Event</p>
                   <ul>
-                    <li><a href="#about">About <CuriexLogo variant="inline" ariaLabel="CURIE X" /></a></li>
+                    <li><a href="#about">About CURIE X</a></li>
                     <li><a href="#experience">The Experience</a></li>
                     <li><a href="#prizes">Prizes &amp; Laurels</a></li>
                     <li><a href="#tracks">Five Tracks</a></li>
@@ -1110,7 +1156,8 @@ export default function App() {
                   <p className="footer-col-label">Get Involved</p>
                   <ul>
                     <li><a href="#sponsors">Sponsorships</a></li>
-                    <li><a href="#contact">Prizes &amp; Rules</a></li>
+                    <li><a href="#rules">Official Rules</a></li>
+                    <li><a href="#contact">Organiser Contact</a></li>
                     <li><a href="#labyrinth">Minotaur’s Labyrinth</a></li>
                     <li>
                       <a
@@ -1239,7 +1286,7 @@ export default function App() {
             </div>
 
             <div className="footer-bottom">
-              <span className="footer-tagline">UNDER THE AEGIS OF ATHENA · <CuriexLogo variant="inline" ariaLabel="CURIE X" /> · WISP KERALA</span>
+              <span className="footer-tagline">UNDER THE AEGIS OF ATHENA · CURIE X · WISP KERALA</span>
               <div className="footer-bottom__right">
                 <a
                   className="footer-site-link"
@@ -1312,7 +1359,7 @@ export default function App() {
 
       <MobileNavDrawer
         ref={mobileDrawerRef}
-        activeSection={activeSection}
+        activeSection={drawerActiveSection}
         onOpenRegister={openRegistration}
         onOpenChange={setDrawerOpen}
       />

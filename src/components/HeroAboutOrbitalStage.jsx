@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import CuriexLogo, { BrandText } from './CuriexLogo.jsx';
+import CuriexLogo from './CuriexLogo.jsx';
 import EntityLogo from './EntityLogo.jsx';
 import HeroCountdown from './HeroCountdown.jsx';
 import { ABOUT_ENTITIES, EVENT_DETAILS } from '../data/eventData.js';
@@ -37,12 +37,12 @@ export default function HeroAboutOrbitalStage({
   const spotBeamRef = useRef(null);
   const bottomFadeRef = useRef(null);
   const mobileScrimRef = useRef(null);
+  const dotsWrapRef = useRef(null);
   const railRef = useRef(null);
 
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 900 : true
   );
-  const [mobileSlideIdx, setMobileSlideIdx] = useState(0);
 
   const activeChapterRef = useRef(0);
 
@@ -83,6 +83,10 @@ export default function HeroAboutOrbitalStage({
     const activeChapters = isDesktop ? DESKTOP_CHAPTERS : MOBILE_CHAPTERS;
     const snapPoints = activeChapters.map((c) => c.targetProgress);
     const supportsScrollEnd = typeof window !== 'undefined' && 'onscrollend' in window;
+    // Use native GPU-composited CSS view-timeline for zero-lag rail & overlay scrubbing where supported
+    const supportsGpuOrbit =
+      typeof CSS !== 'undefined' &&
+      CSS.supports('(animation-timeline: view()) and (animation-range: contain 0% contain 100%)');
 
     let rafId = 0;
     let snapTimerId = 0;
@@ -90,18 +94,37 @@ export default function HeroAboutOrbitalStage({
     let lastDirection = 0;
     let ignoreSnapUntil = 0;
     let isTouching = false;
+    let touchStartY = 0;
+    let touchStartTime = 0;
+    let wasFastFlick = false;
     let cachedScrollable = 1;
     let cachedMaxShift = 0;
     let lastMeasuredWidth = window.innerWidth;
     let lastScrollY = window.scrollY;
+    let lastDotIdx = -1;
+
+    if (supportsGpuOrbit) {
+      rail.style.transform = '';
+      if (spotBeamRef.current) spotBeamRef.current.style.opacity = '';
+      if (bottomFadeRef.current) bottomFadeRef.current.style.opacity = '';
+      if (mobileScrimRef.current) mobileScrimRef.current.style.opacity = '';
+    }
+
+    const syncDotsDom = (idx) => {
+      if (isDesktop || idx === lastDotIdx || !dotsWrapRef.current) return;
+      lastDotIdx = idx;
+      const buttons = dotsWrapRef.current.querySelectorAll('.orbital-mob-dot');
+      buttons.forEach((btn, i) => {
+        const active = i === idx;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+    };
 
     const getStablePinHeight = () => {
       if (isDesktop) {
         return stickyRef.current?.offsetHeight || window.innerHeight || 844;
       }
-      // On mobile, `.site-fixed-backdrop` is locked to `100lvh` and `.orbital-stage` is
-      // `calc(280svh + 100lvh)`, so subtracting `100lvh` yields the exact constant travel span
-      // immune to Chrome's dynamic top search bar resizing.
       const lvhEl = document.querySelector('.site-fixed-backdrop');
       return lvhEl?.offsetHeight || stickyRef.current?.offsetHeight || window.innerHeight || 844;
     };
@@ -118,9 +141,8 @@ export default function HeroAboutOrbitalStage({
     const triggerSnap = () => {
       snapTimerId = 0;
       const now = performance.now();
-      if (now < ignoreSnapUntil || isTouching) return;
+      if (now < ignoreSnapUntil || isTouching || (!isDesktop && wasFastFlick)) return;
 
-      // On desktop wait if Lenis momentum is still moving; on mobile wait if native scroll is still moving
       if (isDesktop && Math.abs(getScrollVelocity()) > 1.35) {
         snapTimerId = window.setTimeout(triggerSnap, 110);
         return;
@@ -128,7 +150,7 @@ export default function HeroAboutOrbitalStage({
 
       if (!isDesktop && Math.abs(window.scrollY - lastScrollY) > 0.5) {
         lastScrollY = window.scrollY;
-        snapTimerId = window.setTimeout(triggerSnap, 160);
+        snapTimerId = window.setTimeout(triggerSnap, 180);
         return;
       }
 
@@ -136,12 +158,9 @@ export default function HeroAboutOrbitalStage({
       const scrollable = cachedScrollable;
       const scrolled = -rect.top;
 
-      // Only auto-snap while strictly inside the pinned horizontal orbital range
       if (scrolled <= 4 || scrolled >= scrollable - 4) return;
 
       const progress = Math.min(1, Math.max(0, scrolled / scrollable));
-
-      // Gentle directional bias so a light scroll nudge settles cleanly onto the intended panel
       const biased = Math.min(1, Math.max(0, progress + lastDirection * 0.075));
       let bestTarget = snapPoints[0];
       let bestDist = Infinity;
@@ -153,8 +172,7 @@ export default function HeroAboutOrbitalStage({
         }
       }
 
-      // Already cleanly snapped
-      if (Math.abs(progress - bestTarget) < 0.014) return;
+      if (Math.abs(progress - bestTarget) < 0.018) return;
 
       const stageTop = rect.top + window.scrollY;
       const targetY = stageTop + scrollable * bestTarget;
@@ -182,31 +200,30 @@ export default function HeroAboutOrbitalStage({
         lastProgress = progress;
       }
 
-      rail.style.transform = `translate3d(${(-progress * cachedMaxShift).toFixed(2)}px, 0, 0)`;
+      // Only apply JS transforms/opacities as fallback when native CSS view-timeline isn't available
+      if (!supportsGpuOrbit) {
+        rail.style.transform = `translate3d(${(-progress * cachedMaxShift).toFixed(2)}px, 0, 0)`;
 
-      // Direct leaf opacity updates (compositor-only, zero inherited CSS-variable subtree recalc)
-      const fadeSpeed = isDesktop ? 2.4 : 3.35;
-      const spotFade = visible ? Math.max(0, 1 - progress * fadeSpeed) : 0;
-      const spotStr = spotFade.toFixed(3);
-      if (spotBeamRef.current) spotBeamRef.current.style.opacity = spotStr;
-      if (bottomFadeRef.current) bottomFadeRef.current.style.opacity = spotStr;
-      if (mobileScrimRef.current && !isDesktop) {
-        mobileScrimRef.current.style.opacity = (1 - spotFade).toFixed(3);
+        const fadeSpeed = isDesktop ? 2.4 : 3.35;
+        const spotFade = visible ? Math.max(0, 1 - progress * fadeSpeed) : 0;
+        const spotStr = spotFade.toFixed(3);
+        if (spotBeamRef.current) spotBeamRef.current.style.opacity = spotStr;
+        if (bottomFadeRef.current) bottomFadeRef.current.style.opacity = spotStr;
+        if (mobileScrimRef.current && !isDesktop) {
+          mobileScrimRef.current.style.opacity = (1 - spotFade).toFixed(3);
+        }
       }
 
       emitOrbitState({ progress, visible, mode: isDesktop ? 'desktop' : 'mobile' });
 
       const slideIdx = Math.round(progress * (activeChapters.length - 1));
-      if (!isDesktop) {
-        setMobileSlideIdx((prev) => (prev === slideIdx ? prev : slideIdx));
-      }
+      syncDotsDom(slideIdx);
       updateChapter(slideIdx, progress);
 
-      // When native scrollend is supported on mobile, let scrollend drive snapping so we never fight touch momentum
       if (isDesktop || !supportsScrollEnd) {
         window.clearTimeout(snapTimerId);
         if (!isTouching && rawScrolled > 4 && rawScrolled < scrollable - 4 && performance.now() >= ignoreSnapUntil) {
-          snapTimerId = window.setTimeout(triggerSnap, isDesktop ? 170 : 280);
+          snapTimerId = window.setTimeout(triggerSnap, isDesktop ? 170 : 320);
         }
       }
     };
@@ -218,7 +235,6 @@ export default function HeroAboutOrbitalStage({
     };
 
     const handleResize = () => {
-      // Ignore height-only mobile Chrome address-bar expand/collapse to prevent mid-scroll horizontal jumps
       if (!isDesktop && Math.abs(window.innerWidth - lastMeasuredWidth) < 2) {
         return;
       }
@@ -230,23 +246,31 @@ export default function HeroAboutOrbitalStage({
     ro?.observe(stage);
     ro?.observe(rail);
 
-    const handleTouchStart = () => {
+    const handleTouchStart = (e) => {
       isTouching = true;
+      wasFastFlick = false;
+      touchStartY = e.touches?.[0]?.clientY ?? 0;
+      touchStartTime = performance.now();
       window.clearTimeout(snapTimerId);
     };
 
-    const handleTouchEnd = () => {
+    const handleTouchEnd = (e) => {
       isTouching = false;
-      if (!supportsScrollEnd) {
+      const endY = e.changedTouches?.[0]?.clientY ?? touchStartY;
+      const elapsed = Math.max(1, performance.now() - touchStartTime);
+      const velocity = Math.abs(endY - touchStartY) / elapsed; // px/ms
+      // Do not yank or auto-snap if the user deliberately flicked hard through the orbital stage
+      wasFastFlick = velocity > 0.55;
+      if (!supportsScrollEnd && !wasFastFlick) {
         window.clearTimeout(snapTimerId);
-        snapTimerId = window.setTimeout(triggerSnap, 280);
+        snapTimerId = window.setTimeout(triggerSnap, 320);
       }
     };
 
     const handleScrollEnd = () => {
-      if (!isDesktop && !isTouching && performance.now() >= ignoreSnapUntil) {
+      if (!isDesktop && !isTouching && !wasFastFlick && performance.now() >= ignoreSnapUntil) {
         window.clearTimeout(snapTimerId);
-        snapTimerId = window.setTimeout(triggerSnap, 40);
+        snapTimerId = window.setTimeout(triggerSnap, 60);
       }
     };
 
@@ -482,7 +506,7 @@ export default function HeroAboutOrbitalStage({
                     </h2>
                     <p className="orbital-lead-copy">
                       Inspired by <strong>Athena</strong>—mythology’s goddess of wisdom, strategic craft, and mathematics—and named in tribute to pioneer Marie Curie,{' '}
-                      <CuriexLogo variant="inline" ariaLabel="CURIE X" /> summons women technologists across Kerala to command the signal processing frontier.
+                      <strong>CURIE X</strong> summons women technologists across Kerala to command the signal processing frontier.
                     </p>
                   </div>
 
@@ -524,7 +548,7 @@ export default function HeroAboutOrbitalStage({
 
                 <div className="orbital-panel__content orbital-pillars-layout">
                   <header className="orbital-pillars-head">
-                    <p className="eyebrow eyebrow--gold">THE PILLARS BEHIND <CuriexLogo variant="inline" ariaLabel="CURIE X" /></p>
+                    <p className="eyebrow eyebrow--gold">THE PILLARS BEHIND CURIE X</p>
                     <h3 id="pillars-heading" className="orbital-sub-title">
                       Four entities uniting for <em>women in signals.</em>
                     </h3>
@@ -538,8 +562,8 @@ export default function HeroAboutOrbitalStage({
                           <span className="entity-card__badge">{entity.badge}</span>
                         </div>
                         <div className="entity-card__body">
-                          <h4><BrandText text={entity.title} /></h4>
-                          <p className="entity-card__desc"><BrandText text={entity.description} /></p>
+                          <h4>{entity.title}</h4>
+                          <p className="entity-card__desc">{entity.description}</p>
                         </div>
                         <footer className="entity-card__foot">
                           <a
@@ -572,7 +596,7 @@ export default function HeroAboutOrbitalStage({
             <>
               <section className="orbital-panel orbital-panel--pillars-mob" data-orbital-slide aria-label="CURIE X and IEEE SPS Kerala Pillars">
                 <div className="orbital-mob-pillars-wrap">
-                  <p className="eyebrow eyebrow--gold">THE PILLARS BEHIND <CuriexLogo variant="inline" ariaLabel="CURIE X" /> · I</p>
+                  <p className="eyebrow eyebrow--gold">THE PILLARS BEHIND CURIE X · I</p>
                   <div className="orbital-mob-entity-stack">
                     {ABOUT_ENTITIES.slice(0, 2).map((entity) => (
                       <article key={entity.id} className="entity-card orbital-entity-card">
@@ -581,8 +605,8 @@ export default function HeroAboutOrbitalStage({
                           <span className="entity-card__badge">{entity.badge}</span>
                         </div>
                         <div className="entity-card__body">
-                          <h4><BrandText text={entity.title} /></h4>
-                          <p className="entity-card__desc"><BrandText text={entity.description} /></p>
+                          <h4>{entity.title}</h4>
+                          <p className="entity-card__desc">{entity.description}</p>
                         </div>
                         <footer className="entity-card__foot">
                           <a
@@ -605,7 +629,7 @@ export default function HeroAboutOrbitalStage({
 
               <section className="orbital-panel orbital-panel--pillars-mob" data-orbital-slide aria-label="WISP and RIT Pillars">
                 <div className="orbital-mob-pillars-wrap">
-                  <p className="eyebrow eyebrow--gold">THE PILLARS BEHIND <CuriexLogo variant="inline" ariaLabel="CURIE X" /> · II</p>
+                  <p className="eyebrow eyebrow--gold">THE PILLARS BEHIND CURIE X · II</p>
                   <div className="orbital-mob-entity-stack">
                     {ABOUT_ENTITIES.slice(2, 4).map((entity) => (
                       <article key={entity.id} className="entity-card orbital-entity-card">
@@ -614,8 +638,8 @@ export default function HeroAboutOrbitalStage({
                           <span className="entity-card__badge">{entity.badge}</span>
                         </div>
                         <div className="entity-card__body">
-                          <h4><BrandText text={entity.title} /></h4>
-                          <p className="entity-card__desc"><BrandText text={entity.description} /></p>
+                          <h4>{entity.title}</h4>
+                          <p className="entity-card__desc">{entity.description}</p>
                         </div>
                         <footer className="entity-card__foot">
                           <a
@@ -640,14 +664,14 @@ export default function HeroAboutOrbitalStage({
         </div>
 
         {showRest && !isDesktop && (
-          <div className="orbital-mob-dots" role="tablist" aria-label="Orbital slides">
+          <div ref={dotsWrapRef} className="orbital-mob-dots" role="tablist" aria-label="Orbital slides">
             {MOBILE_CHAPTERS.map((ch, idx) => (
               <button
                 key={ch.id}
                 type="button"
-                className={`orbital-mob-dot ${mobileSlideIdx === idx ? 'is-active' : ''}`}
+                className={`orbital-mob-dot ${idx === 0 ? 'is-active' : ''}`}
                 aria-label={`Go to ${ch.label}`}
-                aria-selected={mobileSlideIdx === idx}
+                aria-selected={idx === 0}
                 onClick={() => jumpToChapter(idx)}
               />
             ))}

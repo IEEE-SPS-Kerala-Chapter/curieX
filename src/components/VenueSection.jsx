@@ -127,7 +127,7 @@ export default function VenueSection() {
                   <circle cx="17" cy="17" r="5.5" fill="#F4D893"/>
                 </svg>
               </span>
-              <span class="venue-live-marker__tag"><img src="/assets/logos/curiex-logo.webp" alt="CURIE X" class="curiex-logo curiex-logo--inline" /> · RIT</span>
+              <span class="venue-live-marker__tag">CURIE X · RIT</span>
             </div>
           `,
         });

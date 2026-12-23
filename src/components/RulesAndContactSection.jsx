@@ -4,13 +4,11 @@ import CuriexLogo from './CuriexLogo.jsx';
 import {
   EVENT_CONTACT,
   EVENT_REGISTRATION,
-  EVENT_RULES,
-  EVENT_RULES_NOTE,
 } from '../data/eventData.js';
 
 /**
- * Governance Guidelines (all 11 clauses visible) & Organiser Contact Desk
- * with accessible 1-click Copy buttons for direct emails & phone.
+ * Organiser Contact Desk with accessible 1-click Copy buttons for direct emails & phone.
+ * (Official Buildathon Rules & Charter now live directly inside #buildathon.)
  */
 export default function RulesAndContactSection() {
   const wispEmailId = useId();
@@ -23,41 +21,18 @@ export default function RulesAndContactSection() {
     <section id="contact" className="section section--sheet section--rules-contact" aria-labelledby="rules-contact-heading">
       <div className="container">
         <header className="section-header section-header--center reveal-header">
-          <p className="eyebrow eyebrow--gold">VIII / GOVERNANCE &amp; ORGANISER DESK</p>
+          <p className="eyebrow eyebrow--gold">VIII / ORGANISER DESK</p>
           <h2 id="rules-contact-heading" className="section-title section-title--editorial">
-            Rules &amp; <em>organisers.</em>
+            Contact &amp; <em>organisers.</em>
           </h2>
           <p className="section-subtitle">
-            Buildathon guidelines and direct organiser contacts for delegate, team, and partnership inquiries.
+            Direct organiser contacts for delegate, team, and partnership inquiries.
           </p>
         </header>
 
-        <div className="rules-contact-grid">
-          {/* Governance & All 11 Rules Card */}
-          <div className="rc-card reveal-left">
-            <div className="rc-card__block">
-              <div className="rc-rules-head">
-                <div>
-                  <p className="rc-card__kicker">BUILDATHON GOVERNANCE</p>
-                  <h3>Guidelines &amp; Charter</h3>
-                </div>
-                <span className="rc-rules-count">{String(EVENT_RULES.length).padStart(2, '0')} CLAUSES</span>
-              </div>
-              <p className="rc-card__note">{EVENT_RULES_NOTE}</p>
-
-              <ul className="rc-rules-list">
-                {EVENT_RULES.map((rule, idx) => (
-                  <li key={rule}>
-                    <span className="rc-rule-num">{String(idx + 1).padStart(2, '0')}</span>
-                    <span>{rule}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
+        <div className="rules-contact-grid rules-contact-grid--single">
           {/* Organiser Contact & Registration Desk Card */}
-          <div className="rc-card rc-card--contact reveal-right">
+          <div className="rc-card rc-card--contact reveal-card">
             <p className="rc-card__kicker">EVENT CONTACT &amp; QUERIES</p>
             <h3>Reach the <CuriexLogo variant="inline" ariaLabel="CURIE X" /> Organising Desk</h3>
             <p className="body-copy">
@@ -81,7 +56,7 @@ export default function RulesAndContactSection() {
                 </div>
               )}
               <div>
-                <dt><CuriexLogo variant="inline" ariaLabel="CURIE X" /> WISP Desk</dt>
+                <dt>CURIE X WISP Desk</dt>
                 <dd className="rc-copy-dd">
                   <a id={wispEmailId} href={`mailto:${EVENT_CONTACT.email}`} className="inline-link">
                     {EVENT_CONTACT.email}

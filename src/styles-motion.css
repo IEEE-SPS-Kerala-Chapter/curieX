@@ -327,9 +327,11 @@ body:has(.site-preloader:not(.is-fading)) {
 
 /* ==========================================================================
    4. Native CSS Scroll-Driven Animations (`scroll()` & `view()`)
-   Direct real-time scroll scrubbing (forward & reverse) on the GPU compositor
+   Direct real-time scroll scrubbing (forward & reverse) on the GPU compositor.
+   Gated to desktop (>= 900px) so mobile avoids 40+ concurrent view() layers
+   and GPU tile checkerboarding during harsh fast touch flicks.
    ========================================================================== */
-@media (prefers-reduced-motion: no-preference) {
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     /* Let native scroll-scrubbed animations take clean ownership of headers, cards & sheets */
     .reveal-card,
@@ -571,22 +573,17 @@ body:has(.site-preloader:not(.is-fading)) {
   }
 }
 
-/* Mobile-tuned softer scroll travel distances so rapid touch flicks stay serene */
-@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes curiex-card-unfold {
-      from {
-        opacity: 0.28;
-        transform: translate3d(0, 18px, 0) scale(0.98);
-      }
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
-      }
-    }
-
-    .section--sheet {
-      animation: none;
-    }
+/* Keep mobile sections & cards immediately visible with zero reveal lag or GPU layer thrashing */
+@media (max-width: 899px) {
+  .reveal-card,
+  .reveal-left,
+  .reveal-right,
+  .reveal-header > * {
+    opacity: 1;
+    transform: none;
+    transition:
+      border-color 0.26s ease,
+      background-color 0.26s ease,
+      box-shadow 0.28s ease;
   }
 }

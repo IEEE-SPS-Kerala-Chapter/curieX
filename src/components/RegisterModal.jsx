@@ -582,7 +582,7 @@ export default function RegisterModal({ ref }) {
               </div>
 
               <p className="pass-card__lead">
-                Your provisional delegate pass is recorded for the <CuriexLogo variant="inline" ariaLabel="CURIE X" /> two-day program &amp; Buildathon.
+                Your provisional delegate pass is recorded for the <strong>CURIE X</strong> two-day program &amp; Buildathon.
               </p>
 
               <dl className="pass-meta-grid">

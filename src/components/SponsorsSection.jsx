@@ -1,4 +1,3 @@
-import CuriexLogo, { BrandText } from './CuriexLogo.jsx';
 import EntityLogo from './EntityLogo.jsx';
 import { SPONSOR_TIERS } from '../data/eventData.js';
 
@@ -26,7 +25,7 @@ export default function SponsorsSection() {
               <div className="sponsor-ledger-row__aside">
                 <span className="sponsor-ledger-row__index">{String(tierIdx + 1).padStart(2, '0')}</span>
                 <h3 className="sponsor-tier-title">{tier.tierLabel}</h3>
-                <p className="sponsor-tier-desc"><BrandText text={tier.description} /></p>
+                <p className="sponsor-tier-desc">{tier.description}</p>
               </div>
 
               <div className={`sponsor-grid sponsor-grid--${tier.id}`}>
@@ -64,7 +63,7 @@ export default function SponsorsSection() {
 
         <aside className="sponsor-cta-banner sponsor-cta-banner--marble reveal-card" aria-label="Sponsorship inquiry">
           <div className="sponsor-cta-banner__copy">
-            <p className="eyebrow eyebrow--gold">PARTNER WITH <CuriexLogo variant="inline" ariaLabel="CURIE X" /></p>
+            <p className="eyebrow eyebrow--gold">PARTNER WITH CURIE X</p>
             <h3>Put your emblem under the <em>Aegis.</em></h3>
             <p className="body-copy">
               Partner with IEEE SPS Kerala Chapter, WISP, and IEEE SPS SBC RIT through Buildathon track sponsorships, hardware kits, cloud credits, mentorship, or community outreach.

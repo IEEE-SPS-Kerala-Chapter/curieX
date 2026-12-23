@@ -258,6 +258,9 @@ export default function TrackHologramCanvas({ trackId, theme = 'crimson' }) {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile =
+      typeof window !== 'undefined' &&
+      (window.innerWidth < 900 || window.matchMedia('(pointer: coarse)').matches);
 
     let width = 0;
     let height = 0;
@@ -270,7 +273,7 @@ export default function TrackHologramCanvas({ trackId, theme = 'crimson' }) {
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.75);
       width = Math.max(1, Math.floor(rect.width));
       height = Math.max(1, Math.floor(rect.height));
       canvas.width = Math.floor(width * dpr);
@@ -366,6 +369,7 @@ export default function TrackHologramCanvas({ trackId, theme = 'crimson' }) {
     }
 
     let last = performance.now();
+    const minFrameMs = isMobile ? 48 : 0;
     const tick = (now) => {
       if (!isInView) {
         rafId = 0;
@@ -376,7 +380,10 @@ export default function TrackHologramCanvas({ trackId, theme = 'crimson' }) {
         last = now;
         return;
       }
-      const dt = Math.min((now - last) / 1000, 0.05);
+      if (minFrameMs && now - last < minFrameMs) {
+        return;
+      }
+      const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
       elapsed += dt;
       // Slow, stately holographic revolution (~35s per full turn)

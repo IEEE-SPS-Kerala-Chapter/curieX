@@ -265,13 +265,20 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
     let smoothOrbit = 0;
     let targetOrbit = 0;
     let stageVisible = true;
+    let lastFrameTime = 0;
+    const mobileFrameIntervalMs = isMobileView ? 32 : 0;
 
-    const animate = () => {
+    const animate = (now) => {
       if (disposed || document.hidden || !modelPivot || !stageVisible) {
         rafId = 0;
         return;
       }
       rafId = window.requestAnimationFrame(animate);
+
+      if (mobileFrameIntervalMs && now - lastFrameTime < mobileFrameIntervalMs) {
+        return;
+      }
+      lastFrameTime = now;
 
       const t = clock.getElapsedTime();
 
