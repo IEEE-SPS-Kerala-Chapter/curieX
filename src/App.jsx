@@ -313,18 +313,18 @@ export default function App() {
     if (prefersReduced) return undefined;
 
     const MAX_WHEEL_STEP = 110;
-    const MAX_TOUCH_STEP = 44;
-    const MAX_PC_LEAD = 480;
-    const MAX_MOBILE_LEAD = 380;
+    const MAX_TOUCH_STEP = 115;
+    const MAX_PC_LEAD = 520;
+    const MAX_MOBILE_LEAD = 950;
 
     const lenis = new Lenis({
-      lerp: 0.072,
+      lerp: 0.078,
       smoothWheel: true,
-      wheelMultiplier: 0.78,
+      wheelMultiplier: 0.82,
       syncTouch: true,
-      syncTouchLerp: 0.085,
-      touchMultiplier: 0.88,
-      touchInertiaExponent: 1.2,
+      syncTouchLerp: 0.11,
+      touchMultiplier: 1.08,
+      touchInertiaExponent: 1.52,
       allowNestedScroll: true,
       autoRaf: true,
       anchors: false,
