@@ -368,7 +368,7 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
         return;
       }
       const expBottom = expEl.getBoundingClientRect().bottom;
-      applyQualityMode(expBottom <= 0);
+      applyQualityMode(expBottom <= 64);
     };
 
     const scheduleQualityCheck = () => {

@@ -146,11 +146,14 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
   const stageRef = useRef(null);
   const viewportRef = useRef(null);
   const railRef = useRef(null);
+  const wireRef = useRef(null);
+  const wireFillRef = useRef(null);
 
   const [isDesktop, setIsDesktop] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 900 : true
   );
   const [activeIdx, setActiveIdx] = useState(0);
+  const [mobileDayOrder, setMobileDayOrder] = useState(0);
   const [stageHeight, setStageHeight] = useState(4200);
 
   useEffect(() => {
@@ -190,7 +193,7 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
   }, [allItems]);
 
   const activeItem = allItems[activeIdx] || allItems[0];
-  const activeDayOrder = activeItem?.dayOrder ?? 0;
+  const activeDayOrder = isDesktop ? (activeItem?.dayOrder ?? 0) : mobileDayOrder;
 
   // Desktop (>= 900px): map horizontal rail overflow to pinned vertical scroll height.
   // Mobile (< 900px) & reduced-motion: natural vertical timeline scroll with lightweight day tracking.
@@ -204,36 +207,175 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    const getOffsetTopInRail = (el) => {
+      let y = 0;
+      let cur = el;
+      while (cur && cur !== rail) {
+        y += cur.offsetTop;
+        cur = cur.offsetParent;
+      }
+      return y;
+    };
+
     if (!isDesktop || prefersReduced) {
       rail.style.transform = '';
+      if (wireRef.current) {
+        wireRef.current.style.left = '';
+        wireRef.current.style.width = '';
+      }
       setStageHeight(0);
 
-      // Avoid 18 per-card React re-renders during mobile vertical scroll:
-      // only observe the Day II boundary to toggle the Day I / Day II pill once.
-      if (typeof IntersectionObserver === 'undefined') return undefined;
-      const day2Node = rail.querySelector(`[data-tl-idx="${day2StartIdx}"]`);
-      if (!day2Node) return undefined;
-      const io = new IntersectionObserver(
-        (entries) => {
-          const entry = entries[0];
-          if (!entry) return;
-          const pastDay2 = entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.5;
-          const nextIdx = pastDay2 ? day2StartIdx : 0;
-          setActiveIdx((prev) => (prev === nextIdx ? prev : nextIdx));
-        },
-        { rootMargin: '-25% 0px -55% 0px', threshold: 0 }
-      );
-      io.observe(day2Node);
-      return () => io.disconnect();
+      const wire = wireRef.current;
+      const wireFill = wireFillRef.current;
+      const nodes = Array.from(rail.querySelectorAll('[data-tl-idx]'));
+      const dots = Array.from(rail.querySelectorAll('.tl-axis-dot'));
+
+      let dotCentersY = [];
+      let wireTopPx = 0;
+      let wireSpanY = 1;
+      let lastCurrentIdx = -1;
+      let lastDayIdx = -1;
+      let mobileRafId = 0;
+      let isScheduleInView = true;
+
+      const applyNodeHighlightDom = (curIdx) => {
+        if (curIdx === lastCurrentIdx) return;
+        lastCurrentIdx = curIdx;
+        for (let i = 0; i < nodes.length; i++) {
+          nodes[i].classList.toggle('is-current', i === curIdx);
+          nodes[i].classList.toggle('is-passed', i < curIdx);
+        }
+        const nextDayOrder = curIdx >= day2StartIdx ? 1 : 0;
+        if (nextDayOrder !== lastDayIdx) {
+          lastDayIdx = nextDayOrder;
+          setMobileDayOrder(nextDayOrder);
+        }
+      };
+
+      const measureMobileWire = () => {
+        if (dots.length < 2) return;
+        // .tl-axis-dot uses top: 50% + translateY(-50%), so offsetTop already equals its visual vertical center
+        dotCentersY = dots.map((dot) => getOffsetTopInRail(dot));
+        wireTopPx = dotCentersY[0];
+        wireSpanY = Math.max(1, dotCentersY[dotCentersY.length - 1] - wireTopPx);
+        if (wire) {
+          wire.style.top = `${wireTopPx.toFixed(1)}px`;
+          wire.style.bottom = 'auto';
+          wire.style.height = `${wireSpanY.toFixed(1)}px`;
+        }
+      };
+
+      const syncMobileTimeline = () => {
+        mobileRafId = 0;
+        if (!isScheduleInView || dotCentersY.length < 2) return;
+        const railTop = rail.getBoundingClientRect().top;
+        const focusY = (window.innerHeight || 844) * 0.48;
+        const localY = focusY - railTop;
+
+        const progress = prefersReduced
+          ? 1
+          : Math.min(1, Math.max(0, (localY - wireTopPx) / wireSpanY));
+
+        if (wireFill) {
+          wireFill.style.transform = `scaleY(${progress.toFixed(4)})`;
+        }
+
+        // Light up every dot, pill & card identically to desktop with zero React re-renders
+        let curIdx = 0;
+        for (let i = 0; i < dotCentersY.length; i++) {
+          if (localY >= dotCentersY[i] - 18) {
+            curIdx = i;
+          } else {
+            break;
+          }
+        }
+        applyNodeHighlightDom(curIdx);
+      };
+
+      const scheduleMobileSync = () => {
+        if (isScheduleInView && !mobileRafId) {
+          mobileRafId = window.requestAnimationFrame(syncMobileTimeline);
+        }
+      };
+
+      measureMobileWire();
+      syncMobileTimeline();
+
+      let stageIo = null;
+      if (typeof IntersectionObserver !== 'undefined') {
+        stageIo = new IntersectionObserver(
+          (entries) => {
+            isScheduleInView = Boolean(entries[0]?.isIntersecting);
+            if (isScheduleInView) {
+              measureMobileWire();
+              scheduleMobileSync();
+            }
+          },
+          { rootMargin: '250px 0px' }
+        );
+        stageIo.observe(stage);
+      }
+
+      const ro = typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            measureMobileWire();
+            scheduleMobileSync();
+          })
+        : null;
+      ro?.observe(rail);
+
+      window.addEventListener('scroll', scheduleMobileSync, { passive: true });
+      window.addEventListener('resize', measureMobileWire, { passive: true });
+
+      return () => {
+        if (mobileRafId) window.cancelAnimationFrame(mobileRafId);
+        stageIo?.disconnect();
+        ro?.disconnect();
+        window.removeEventListener('scroll', scheduleMobileSync);
+        window.removeEventListener('resize', measureMobileWire);
+      };
+    }
+
+    if (wireRef.current) {
+      wireRef.current.style.top = '';
+      wireRef.current.style.bottom = '';
+      wireRef.current.style.height = '';
     }
 
     let maxShift = 0;
+    let dotOffsets = [];
+    let wireStartPx = 0;
+    let wireSpanPx = 1;
     let rafId = 0;
+
+    // Pure layout-space offsetLeft relative to rail (100% immune to ancestor CSS transforms/scales)
+    const getOffsetLeftInRail = (el) => {
+      let x = 0;
+      let cur = el;
+      while (cur && cur !== rail) {
+        x += cur.offsetLeft;
+        cur = cur.offsetParent;
+      }
+      return x;
+    };
 
     const measure = () => {
       const vw = viewport.clientWidth || window.innerWidth;
       const vh = window.innerHeight || 844;
-      maxShift = Math.max(0, rail.scrollWidth - vw);
+      const railW = Math.max(1, rail.scrollWidth);
+      maxShift = Math.max(0, railW - vw);
+
+      const dots = rail.querySelectorAll('.tl-axis-dot');
+      if (dots.length >= 2) {
+        dotOffsets = Array.from(dots, (dot) => getOffsetLeftInRail(dot) + dot.offsetWidth * 0.5);
+        wireStartPx = dotOffsets[0];
+        wireSpanPx = Math.max(1, dotOffsets[dotOffsets.length - 1] - wireStartPx);
+        if (wireRef.current) {
+          wireRef.current.style.left = `${wireStartPx.toFixed(1)}px`;
+          wireRef.current.style.width = `${wireSpanPx.toFixed(1)}px`;
+        }
+      }
+
       // Scale vertical scroll distance (~0.64x of horizontal pixel span) so gliding all 18 sessions feels crisp & effortless
       const verticalTravel = Math.round(maxShift * 0.64) + 220;
       setStageHeight(Math.max(vh + 460, vh + verticalTravel));
@@ -250,6 +392,19 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
       const progress = scrolled / activeSpan;
 
       rail.style.transform = `translate3d(${(-progress * maxShift).toFixed(2)}px, 0, 0)`;
+
+      if (wireFillRef.current) {
+        let wireProgress = progress;
+        if (dotOffsets.length >= 2) {
+          const exactIdx = progress * (dotOffsets.length - 1);
+          const lo = Math.floor(exactIdx);
+          const hi = Math.min(dotOffsets.length - 1, lo + 1);
+          const frac = exactIdx - lo;
+          const curPx = dotOffsets[lo] + (dotOffsets[hi] - dotOffsets[lo]) * frac;
+          wireProgress = Math.min(1, Math.max(0, (curPx - wireStartPx) / wireSpanPx));
+        }
+        wireFillRef.current.style.transform = `scaleX(${wireProgress.toFixed(4)})`;
+      }
 
       const idx = Math.min(total - 1, Math.max(0, Math.round(progress * (total - 1))));
       setActiveIdx((prev) => (prev === idx ? prev : idx));
@@ -398,12 +553,14 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
         {/* Horizontal Gliding Milestone Carousel */}
         <div ref={viewportRef} className="tl-viewport">
           <div ref={railRef} className="tl-rail" role="list" aria-label="Full two-day CURIE X schedule">
-            {/* Continuous chronological wire running across all 18 nodes */}
-            <div className="tl-wire" aria-hidden="true"></div>
+            {/* Continuous chronological wire + scroll-filled golden beam running across all 18 nodes */}
+            <div ref={wireRef} className="tl-wire" aria-hidden="true">
+              <span ref={wireFillRef} className="tl-wire__fill"></span>
+            </div>
 
             {allItems.map((item) => {
-              const isCurrent = item.globalIdx === activeIdx;
-              const isPassed = item.globalIdx < activeIdx;
+              const isCurrent = isDesktop && item.globalIdx === activeIdx;
+              const isPassed = isDesktop && item.globalIdx < activeIdx;
               return (
                 <div
                   key={`${item.dayKey}-${item.step}`}

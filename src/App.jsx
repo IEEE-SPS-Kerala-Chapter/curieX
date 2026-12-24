@@ -170,6 +170,7 @@ export default function App() {
   const spotlightBackdropRef = useRef(null);
   const orbitalStageRef = useRef(null);
   const lenisRef = useRef(null);
+  const mobileScrollRafRef = useRef(0);
   const introTimersRef = useRef([]);
   const modelSettledRef = useRef(false);
   const assetsSettledRef = useRef(false);
@@ -368,9 +369,58 @@ export default function App() {
   const scrollPageTo = useCallback((targetY, opts = {}) => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(targetY, { duration: opts.duration ?? 1.05 });
-    } else {
-      window.scrollTo({ top: targetY, behavior: 'smooth' });
+      return;
     }
+
+    if (mobileScrollRafRef.current) {
+      window.cancelAnimationFrame(mobileScrollRafRef.current);
+      mobileScrollRafRef.current = 0;
+    }
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clampedTarget = Math.max(
+      0,
+      Math.min(targetY, Math.max(0, document.documentElement.scrollHeight - window.innerHeight))
+    );
+    const startY = window.scrollY;
+    const distance = clampedTarget - startY;
+
+    if (prefersReduced || Math.abs(distance) < 2) {
+      window.scrollTo(0, clampedTarget);
+      return;
+    }
+
+    const durationMs = Math.min(700, Math.max(240, (opts.duration ?? 0.45) * 1000));
+    const startTime = performance.now();
+
+    const cancelOnUserInput = () => {
+      if (mobileScrollRafRef.current) {
+        window.cancelAnimationFrame(mobileScrollRafRef.current);
+        mobileScrollRafRef.current = 0;
+      }
+      window.removeEventListener('touchstart', cancelOnUserInput);
+      window.removeEventListener('wheel', cancelOnUserInput);
+    };
+
+    window.addEventListener('touchstart', cancelOnUserInput, { passive: true, once: true });
+    window.addEventListener('wheel', cancelOnUserInput, { passive: true, once: true });
+
+    const step = (now) => {
+      const t = Math.min(1, (now - startTime) / durationMs);
+      const eased = 1 - Math.pow(1 - t, 3);
+      window.scrollTo(0, startY + distance * eased);
+      if (t < 1) {
+        mobileScrollRafRef.current = window.requestAnimationFrame(step);
+      } else {
+        mobileScrollRafRef.current = 0;
+        window.removeEventListener('touchstart', cancelOnUserInput);
+        window.removeEventListener('wheel', cancelOnUserInput);
+      }
+    };
+
+    mobileScrollRafRef.current = window.requestAnimationFrame(step);
   }, []);
 
   // Intercept all in-page #anchor clicks globally so Hero/About orbit cleanly and every

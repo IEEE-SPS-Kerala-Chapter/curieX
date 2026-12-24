@@ -538,17 +538,30 @@ picture {
 /* Continuous chronological gold hairline across all 18 nodes */
 .tl-wire {
   position: absolute;
-  inset-block-start: 39px;
+  inset-block-start: 38.5px;
   inset-inline: 0;
-  block-size: 1px;
+  block-size: 2px;
+  background: rgba(244, 216, 147, 0.16);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.tl-wire__fill {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: 999px;
   background: linear-gradient(
     90deg,
-    rgba(244, 216, 147, 0.1) 0%,
-    rgba(244, 216, 147, 0.42) 6%,
-    rgba(244, 216, 147, 0.42) 94%,
-    rgba(244, 216, 147, 0.1) 100%
+    rgba(184, 138, 59, 0.72) 0%,
+    #DFB664 45%,
+    #F4D893 85%,
+    #FFF4D2 100%
   );
-  pointer-events: none;
+  box-shadow: 0 0 10px rgba(244, 216, 147, 0.5);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
 }
 
 .tl-node-col {
@@ -2221,16 +2234,26 @@ picture {
   }
 
   .tl-wire {
-    inset-block: 0.65rem 0.65rem;
+    inset-block-start: 0.65rem;
+    inset-block-end: auto;
     inset-inline-start: 0.42rem;
     inset-inline-end: auto;
-    inline-size: 1.5px;
-    block-size: auto;
+    inline-size: 2px;
+    block-size: calc(100% - 1.3rem);
+    background: rgba(244, 216, 147, 0.16);
+  }
+
+  .tl-wire__fill {
     background: linear-gradient(
       180deg,
-      rgba(244, 216, 147, 0.58) 0%,
-      rgba(244, 216, 147, 0.22) 100%
+      rgba(184, 138, 59, 0.75) 0%,
+      #DFB664 45%,
+      #F4D893 85%,
+      #FFF4D2 100%
     );
+    box-shadow: 0 0 8px rgba(244, 216, 147, 0.48);
+    transform-origin: top center;
+    transform: scaleY(0);
   }
 
   .tl-node-col {
@@ -2269,6 +2292,10 @@ picture {
     margin: 0;
   }
 
+  .tl-node-col.is-current .tl-axis-dot {
+    transform: translateY(-50%) scale(1.25);
+  }
+
   .tl-time-row {
     padding-inline-start: 0;
   }
@@ -2292,6 +2319,10 @@ picture {
     position: relative;
     block-size: auto;
     min-block-size: 0;
+  }
+  .tl-wire__fill {
+    animation: none;
+    transform: none;
   }
   .tl-viewport {
     overflow-x: auto;
