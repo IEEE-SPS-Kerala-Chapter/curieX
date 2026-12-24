@@ -21,6 +21,9 @@ export default function ClosingSignalStage({ onRegister }) {
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isMobile =
+      typeof window !== 'undefined' &&
+      (window.innerWidth < 900 || window.matchMedia('(pointer: coarse)').matches);
 
     let width = 0;
     let height = 0;
@@ -41,7 +44,7 @@ export default function ClosingSignalStage({ onRegister }) {
 
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 1.75);
       width = Math.max(1, Math.floor(rect.width));
       height = Math.max(1, Math.floor(rect.height));
       canvas.width = Math.floor(width * dpr);
@@ -88,8 +91,8 @@ export default function ClosingSignalStage({ onRegister }) {
       ctx.stroke();
 
       // True 3D perspective dot-matrix Fourier wave field
-      const rows = width < 640 ? 26 : 34;
-      const cols = width < 640 ? 54 : 92;
+      const rows = isMobile ? 18 : width < 640 ? 22 : 34;
+      const cols = isMobile ? 36 : width < 640 ? 48 : 92;
       const fov = width * 0.64;
       const camHeight = 122;
       const ampBoost = 1 + scrollEnergy * 0.45;
@@ -123,9 +126,15 @@ export default function ClosingSignalStage({ onRegister }) {
             ? `rgba(244, 216, 147, ${(rowAlpha * 0.98).toFixed(3)})`
             : `rgba(244, 234, 228, ${(rowAlpha * 0.78).toFixed(3)})`;
 
-          ctx.beginPath();
-          ctx.arc(screenX, screenY, isCrest ? dotRadius * 1.2 : dotRadius, 0, Math.PI * 2);
-          ctx.fill();
+          const rad = isCrest ? dotRadius * 1.2 : dotRadius;
+          if (isMobile) {
+            const d = rad * 2;
+            ctx.fillRect(screenX - rad, screenY - rad, d, d);
+          } else {
+            ctx.beginPath();
+            ctx.arc(screenX, screenY, rad, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       }
     };
@@ -142,6 +151,7 @@ export default function ClosingSignalStage({ onRegister }) {
     }
 
     let lastTime = performance.now();
+    const minFrameMs = isMobile ? 50 : 0;
     const tick = (now) => {
       if (!isInView || isSkippedByContentVis) {
         rafId = 0;
@@ -152,7 +162,10 @@ export default function ClosingSignalStage({ onRegister }) {
         lastTime = now;
         return;
       }
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      if (minFrameMs && now - lastTime < minFrameMs) {
+        return;
+      }
+      const dt = Math.min((now - lastTime) / 1000, 0.08);
       lastTime = now;
       targetEnergy *= Math.pow(0.06, dt);
       scrollEnergy += (targetEnergy - scrollEnergy) * Math.min(1, dt * 9);

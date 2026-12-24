@@ -285,7 +285,9 @@ export default function TrackHologramCanvas({ trackId, theme = 'crimson' }) {
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null;
     ro?.observe(canvas);
 
-    const projected = new Array(points.length);
+    const pointStride = isMobile ? 2 : 1;
+    const activePoints = pointStride === 1 ? points : points.filter((_, idx) => idx % 2 === 0);
+    const projected = new Array(activePoints.length);
 
     const draw = (t) => {
       ctx.clearRect(0, 0, width, height);
@@ -318,8 +320,8 @@ export default function TrackHologramCanvas({ trackId, theme = 'crimson' }) {
       const sinX = Math.sin(rotX);
       const breath = trackId === 'mental-wellbeing' ? 1 + Math.sin(t * 0.9) * 0.035 : 1;
 
-      for (let i = 0; i < points.length; i++) {
-        const p = points[i];
+      for (let i = 0; i < activePoints.length; i++) {
+        const p = activePoints[i];
         const px = p.x * breath;
         const py = p.y * breath;
         const pz = p.z * breath;
@@ -349,14 +351,18 @@ export default function TrackHologramCanvas({ trackId, theme = 'crimson' }) {
         const depthAlpha = Math.max(0.2, Math.min(0.96, 0.68 - d.z * 0.34));
         const scanBoost = Math.max(0, 1 - Math.abs(d.sy - scanY) / 22) * 0.3;
         const alpha = Math.min(1, depthAlpha + scanBoost);
-        // Finer pinpoint dots (0.65px – 1.5px)
         const radius = Math.max(0.65, d.size * d.persp * 1.22 + scanBoost * 0.35);
 
         const rgb = d.accent > 0.65 || scanBoost > 0.18 ? palette.accent : palette.base;
         ctx.fillStyle = `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(d.sx, d.sy, radius, 0, Math.PI * 2);
-        ctx.fill();
+        if (isMobile) {
+          const diam = radius * 2;
+          ctx.fillRect(d.sx - radius, d.sy - radius, diam, diam);
+        } else {
+          ctx.beginPath();
+          ctx.arc(d.sx, d.sy, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
     };
 
@@ -369,7 +375,15 @@ export default function TrackHologramCanvas({ trackId, theme = 'crimson' }) {
     }
 
     let last = performance.now();
-    const minFrameMs = isMobile ? 48 : 0;
+    let lastScrollTime = 0;
+    const minFrameMs = isMobile ? 66 : 0;
+    const handleMobileScroll = () => {
+      lastScrollTime = performance.now();
+    };
+    if (isMobile) {
+      window.addEventListener('scroll', handleMobileScroll, { passive: true });
+    }
+
     const tick = (now) => {
       if (!isInView) {
         rafId = 0;
@@ -377,6 +391,10 @@ export default function TrackHologramCanvas({ trackId, theme = 'crimson' }) {
       }
       rafId = window.requestAnimationFrame(tick);
       if (document.hidden) {
+        last = now;
+        return;
+      }
+      if (isMobile && now - lastScrollTime < 160) {
         last = now;
         return;
       }
@@ -414,6 +432,7 @@ export default function TrackHologramCanvas({ trackId, theme = 'crimson' }) {
 
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (isMobile) window.removeEventListener('scroll', handleMobileScroll);
       observer?.disconnect();
       ro?.disconnect();
     };

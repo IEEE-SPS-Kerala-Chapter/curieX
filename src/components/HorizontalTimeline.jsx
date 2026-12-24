@@ -208,23 +208,22 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
       rail.style.transform = '';
       setStageHeight(0);
 
+      // Avoid 18 per-card React re-renders during mobile vertical scroll:
+      // only observe the Day II boundary to toggle the Day I / Day II pill once.
       if (typeof IntersectionObserver === 'undefined') return undefined;
-      const nodes = Array.from(rail.querySelectorAll('[data-tl-idx]'));
+      const day2Node = rail.querySelector(`[data-tl-idx="${day2StartIdx}"]`);
+      if (!day2Node) return undefined;
       const io = new IntersectionObserver(
         (entries) => {
-          const visible = entries
-            .filter((e) => e.isIntersecting)
-            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-          if (visible.length > 0) {
-            const idx = Number(visible[0].target.getAttribute('data-tl-idx'));
-            if (Number.isFinite(idx)) {
-              setActiveIdx((prev) => (prev === idx ? prev : idx));
-            }
-          }
+          const entry = entries[0];
+          if (!entry) return;
+          const pastDay2 = entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.5;
+          const nextIdx = pastDay2 ? day2StartIdx : 0;
+          setActiveIdx((prev) => (prev === nextIdx ? prev : nextIdx));
         },
-        { rootMargin: '-22% 0px -62% 0px', threshold: 0.05 }
+        { rootMargin: '-25% 0px -55% 0px', threshold: 0 }
       );
-      nodes.forEach((n) => io.observe(n));
+      io.observe(day2Node);
       return () => io.disconnect();
     }
 
@@ -279,7 +278,7 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
       window.removeEventListener('scroll', scheduleSync);
       window.removeEventListener('resize', measure);
     };
-  }, [isDesktop, total]);
+  }, [isDesktop, total, day2StartIdx]);
 
   const jumpToIndex = useCallback(
     (targetIdx) => {

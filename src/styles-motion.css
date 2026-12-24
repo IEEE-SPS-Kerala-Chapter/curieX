@@ -573,7 +573,7 @@ body:has(.site-preloader:not(.is-fading)) {
   }
 }
 
-/* Keep mobile sections & cards immediately visible with zero reveal lag or GPU layer thrashing */
+/* Keep mobile sections & cards immediately visible and pause decorative infinite SVG loops */
 @media (max-width: 899px) {
   .reveal-card,
   .reveal-left,
@@ -585,5 +585,21 @@ body:has(.site-preloader:not(.is-fading)) {
       border-color 0.26s ease,
       background-color 0.26s ease,
       box-shadow 0.28s ease;
+  }
+
+  .pack-art--wide,
+  .pack-art--spectrum rect,
+  .pack-spin-slow,
+  .pack-pulse-dot,
+  .crest-float,
+  .orbit-breathe,
+  .crown-float,
+  .crown-orbit-cw,
+  .crown-orbit-ccw,
+  .wave-drift,
+  .labyrinth-float,
+  .badge-breathe,
+  .venue-live-marker__pulse {
+    animation: none;
   }
 }

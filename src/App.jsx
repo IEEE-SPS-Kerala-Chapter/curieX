@@ -303,28 +303,27 @@ export default function App() {
     triggerRevealIfReady(false);
   }, [triggerRevealIfReady]);
 
-  // Silky smooth scrolling with capped maximum scroll speed on BOTH PC & mobile
-  // so rapid mouse spins or harsh touch flicks never outrun GPU/lazy-section loading
+  // Silky smooth wheel scrolling with capped max scroll speed on desktop PC;
+  // skips Lenis on mobile/touch devices so Chrome uses 100% native 60/120Hz
+  // compositor-thread touch scrolling with zero main-thread touchmove hijacking.
   useEffect(() => {
     if (!showRest) return undefined;
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return undefined;
+    const isTouchDevice =
+      typeof window !== 'undefined' &&
+      (window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 900);
+    if (prefersReduced || isTouchDevice) return undefined;
 
     const MAX_WHEEL_STEP = 110;
-    const MAX_TOUCH_STEP = 115;
     const MAX_PC_LEAD = 520;
-    const MAX_MOBILE_LEAD = 950;
 
     const lenis = new Lenis({
       lerp: 0.078,
       smoothWheel: true,
       wheelMultiplier: 0.82,
-      syncTouch: true,
-      syncTouchLerp: 0.11,
-      touchMultiplier: 1.08,
-      touchInertiaExponent: 1.52,
+      syncTouch: false,
       allowNestedScroll: true,
       autoRaf: true,
       anchors: false,
@@ -335,27 +334,16 @@ export default function App() {
         if (!inst) return true;
 
         const type = data.event?.type || '';
-        const isTouch = type.includes('touch');
-        const isWheel = type.includes('wheel');
-        if (!isTouch && !isWheel) return true;
+        if (!type.includes('wheel')) return true;
 
-        // Preserve native pull-to-refresh at the very top of the page on mobile
-        if (isTouch && inst.actualScroll <= 0 && data.deltaY < 0) {
-          return false;
+        if (Math.abs(data.deltaY) > MAX_WHEEL_STEP) {
+          data.deltaY = Math.sign(data.deltaY) * MAX_WHEEL_STEP;
         }
 
-        // Clamp per-event scroll delta so harsh flicks / rapid spins pace smoothly
-        const maxStep = isTouch ? MAX_TOUCH_STEP : MAX_WHEEL_STEP;
-        if (Math.abs(data.deltaY) > maxStep) {
-          data.deltaY = Math.sign(data.deltaY) * maxStep;
-        }
-
-        // Cap targetScroll look-ahead buffer to enforce a hard maximum scroll velocity
-        const maxLead = isTouch ? MAX_MOBILE_LEAD : MAX_PC_LEAD;
         const currentLead = inst.targetScroll - inst.animatedScroll;
         const nextLead = currentLead + data.deltaY;
-        if (Math.abs(nextLead) > maxLead) {
-          const clampedLead = Math.sign(nextLead) * maxLead;
+        if (Math.abs(nextLead) > MAX_PC_LEAD) {
+          const clampedLead = Math.sign(nextLead) * MAX_PC_LEAD;
           data.deltaY = clampedLead - currentLead;
         }
 

@@ -61,6 +61,23 @@ html.lenis {
   contain: layout style;
 }
 
+/* Skip off-screen layout, paint & tile memory on mobile (excludes #tracks sticky deck & 100dvh footer) */
+@media (max-width: 899px) {
+  #experience,
+  #buildathon,
+  #prizes,
+  #schedule,
+  #speakers,
+  #venue,
+  #sponsors,
+  #faq,
+  #contact,
+  #labyrinth {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 720px;
+  }
+}
+
 ::selection {
   background: var(--wine-burgundy);
   color: var(--pearl-ivory);

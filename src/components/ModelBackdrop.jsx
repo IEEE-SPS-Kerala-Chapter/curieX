@@ -41,7 +41,8 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
       typeof window !== 'undefined' && (window.innerWidth < 900 || isCoarsePointer);
     // High-resolution render during initial load, Hero, About & Experience;
     // drops automatically to ultra-light low-res background once scrolled past #experience.
-    const getHighResDpr = () => Math.min(window.devicePixelRatio || 1, isMobileView ? 1.75 : 2);
+    // Mobile skips 4x MSAA tile-resolve overhead and uses crisp 1.35x DPR for smooth 60fps compositing.
+    const getHighResDpr = () => Math.min(window.devicePixelRatio || 1, isMobileView ? 1.35 : 2);
     const lowResDpr = isMobileView ? 0.45 : 0.5;
     let isLowResMode = false;
     const primaryModelUrl = '/assets/model-mobile.glb';
@@ -58,9 +59,9 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
 
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: !isMobileView,
         alpha: true,
-        powerPreference: 'high-performance',
+        powerPreference: isMobileView ? 'default' : 'high-performance',
       });
     } catch (err) {
       onModelError?.(err);
@@ -113,11 +114,14 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
     crimsonRim.position.set(-3.2, 1.6, -2.6);
     scene.add(crimsonRim);
 
-    const goldRim = new THREE.DirectionalLight(0xecc273, 1.45);
-    goldRim.position.set(3.1, 2.2, -2.4);
-    scene.add(goldRim);
+    let goldRim = null;
+    if (!isMobileView) {
+      goldRim = new THREE.DirectionalLight(0xecc273, 1.45);
+      goldRim.position.set(3.1, 2.2, -2.4);
+      scene.add(goldRim);
+    }
 
-    const frontFill = new THREE.DirectionalLight(0xd9c6bc, isMobileView ? 0.72 : 0.55);
+    const frontFill = new THREE.DirectionalLight(0xd9c6bc, isMobileView ? 0.78 : 0.55);
     frontFill.position.set(-1.2, -0.4, 3.4);
     scene.add(frontFill);
 
@@ -272,7 +276,7 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
     let targetOrbit = 0;
     let stageVisible = true;
     let lastFrameTime = 0;
-    const mobileFrameIntervalMs = isMobileView ? 32 : 0;
+    const mobileFrameIntervalMs = isMobileView ? 42 : 0;
 
     const animate = (now) => {
       if (disposed || document.hidden || !modelPivot || !stageVisible) {
@@ -345,7 +349,7 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
       renderer.setSize(lastWidth, lastHeight, false);
 
       overheadSpot.visible = !nextLowRes;
-      goldRim.visible = !nextLowRes;
+      if (goldRim) goldRim.visible = !nextLowRes;
       crimsonRim.intensity = nextLowRes ? 1.55 : 2.45;
       keyLight.intensity = nextLowRes ? 1.4 : 1.85;
 
