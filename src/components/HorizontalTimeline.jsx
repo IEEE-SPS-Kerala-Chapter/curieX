@@ -328,7 +328,6 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
       <div className="schedule-pin-sticky">
         <div className="container schedule-pin-header">
           <div className="schedule-pin-header__left">
-            <p className="eyebrow eyebrow--gold">IV / CHRONICLES OF THE AGORA · TWO-DAY TIMELINE</p>
             <h2 id="schedule-heading" className="section-title section-title--editorial schedule-pin-title">
               Two days in the <em>Agora.</em>
             </h2>

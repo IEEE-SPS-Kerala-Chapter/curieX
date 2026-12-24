@@ -65,7 +65,6 @@ export default function TracksFolderDeck({ onRegisterTrack }) {
     <section id="tracks" className="section section--sheet section--tracks-deck" aria-labelledby="tracks-heading">
       <div className="container">
         <header className="section-header section-header--center reveal-header">
-          <p className="eyebrow eyebrow--gold">III / THE FIVE WOMEN’S IMPACT TRACKS</p>
           <h2 id="tracks-heading" className="section-title section-title--editorial">
             Five tracks for <em>women.</em>
           </h2>

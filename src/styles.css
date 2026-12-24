@@ -154,6 +154,11 @@ main,
   opacity: 1;
 }
 
+.site-model-layer.is-low-res .site-model-canvas {
+  opacity: 0.72;
+  transition: opacity 0.45s ease;
+}
+
 .model-loader-indicator {
   position: absolute;
   inset-block-start: 50%;

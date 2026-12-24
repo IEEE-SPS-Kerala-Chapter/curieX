@@ -64,7 +64,6 @@ export default function SpeakersSection() {
     <section id="speakers" className="section section--sheet section--speakers" aria-labelledby="speakers-heading">
       <div className="container">
         <header className="section-header section-header--center reveal-header">
-          <p className="eyebrow eyebrow--gold">V / ORACLES, PANELISTS &amp; MENTORS</p>
           <h2 id="speakers-heading" className="section-title section-title--editorial">
             Oracles, panelists &amp; <em>mentors.</em>
           </h2>

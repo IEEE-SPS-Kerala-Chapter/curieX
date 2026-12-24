@@ -4,17 +4,12 @@ import { closeTopLayer } from '../utils/topLayerAnimation.js';
 import { EVENT_DETAILS } from '../data/eventData.js';
 
 const SECTION_LINKS = [
-  { id: 'about', href: '#about', label: 'About CURIE X' },
-  { id: 'experience', href: '#experience', label: 'The Experience' },
-  { id: 'prizes', href: '#prizes', label: 'Prizes & Laurels' },
-  { id: 'tracks', href: '#tracks', label: 'Five Tracks' },
-  { id: 'schedule', href: '#schedule', label: 'Timeline' },
-  { id: 'speakers', href: '#speakers', label: 'Speakers & Mentors' },
-  { id: 'venue', href: '#venue', label: 'Venue & Travel' },
-  { id: 'sponsors', href: '#sponsors', label: 'Sponsors' },
-  { id: 'faq', href: '#faq', label: 'Good Questions' },
-  { id: 'contact', href: '#contact', label: 'Contact & Organisers' },
-  { id: 'labyrinth', href: '#labyrinth', label: 'Minotaur’s Labyrinth' },
+  { id: 'hero', href: '#hero', label: 'Hero' },
+  { id: 'about', href: '#about', label: 'About' },
+  { id: 'buildathon', href: '#buildathon', label: 'Buildathon' },
+  { id: 'tracks', href: '#tracks', label: 'Tracks' },
+  { id: 'schedule', href: '#schedule', label: 'Schedule' },
+  { id: 'faq', href: '#faq', label: 'FAQ' },
 ];
 
 const SPS_LOGO_LOCAL = '/assets/logos/ieee-sps-kerala.webp';

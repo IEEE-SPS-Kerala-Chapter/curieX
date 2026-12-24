@@ -183,7 +183,6 @@ export default function VenueSection() {
     <section id="venue" className="section section--sheet section--marble section--venue" aria-labelledby="venue-heading">
       <div className="container">
         <header className="section-header section-header--center reveal-header">
-          <p className="eyebrow eyebrow--wine">THE AGORA · HOST CAMPUS</p>
           <h2 id="venue-heading" className="section-title section-title--editorial section-title--marble">
             Find the <em>Agora.</em>
           </h2>

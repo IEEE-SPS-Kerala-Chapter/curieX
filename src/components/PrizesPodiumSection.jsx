@@ -30,7 +30,6 @@ export default function PrizesPodiumSection() {
     <section id="prizes" className="section section--sheet section--marble section--prizes" aria-labelledby="prizes-heading">
       <div className="container">
         <header className="section-header section-header--center reveal-header">
-          <p className="eyebrow eyebrow--wine">THE LAURELS OF ATHENA · AWARDS</p>
           <h2 id="prizes-heading" className="section-title section-title--editorial section-title--marble">
             Prizes &amp; <em>Laurels.</em>
           </h2>

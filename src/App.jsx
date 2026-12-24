@@ -303,8 +303,8 @@ export default function App() {
     triggerRevealIfReady(false);
   }, [triggerRevealIfReady]);
 
-  // Silky smooth wheel scrolling across the entire page via Lenis
-  // (keeps native momentum touch scrolling on mobile & disables for reduced-motion)
+  // Silky smooth scrolling with capped maximum scroll speed on BOTH PC & mobile
+  // so rapid mouse spins or harsh touch flicks never outrun GPU/lazy-section loading
   useEffect(() => {
     if (!showRest) return undefined;
     const prefersReduced =
@@ -312,13 +312,55 @@ export default function App() {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return undefined;
 
+    const MAX_WHEEL_STEP = 110;
+    const MAX_TOUCH_STEP = 44;
+    const MAX_PC_LEAD = 480;
+    const MAX_MOBILE_LEAD = 380;
+
     const lenis = new Lenis({
-      lerp: 0.076,
+      lerp: 0.072,
       smoothWheel: true,
-      wheelMultiplier: 0.92,
-      syncTouch: false,
+      wheelMultiplier: 0.78,
+      syncTouch: true,
+      syncTouchLerp: 0.085,
+      touchMultiplier: 0.88,
+      touchInertiaExponent: 1.2,
+      allowNestedScroll: true,
       autoRaf: true,
       anchors: false,
+      prevent: (node) =>
+        Boolean(node?.closest?.('dialog, .leaflet-container, [data-lenis-prevent]')),
+      virtualScroll: (data) => {
+        const inst = lenisRef.current;
+        if (!inst) return true;
+
+        const type = data.event?.type || '';
+        const isTouch = type.includes('touch');
+        const isWheel = type.includes('wheel');
+        if (!isTouch && !isWheel) return true;
+
+        // Preserve native pull-to-refresh at the very top of the page on mobile
+        if (isTouch && inst.actualScroll <= 0 && data.deltaY < 0) {
+          return false;
+        }
+
+        // Clamp per-event scroll delta so harsh flicks / rapid spins pace smoothly
+        const maxStep = isTouch ? MAX_TOUCH_STEP : MAX_WHEEL_STEP;
+        if (Math.abs(data.deltaY) > maxStep) {
+          data.deltaY = Math.sign(data.deltaY) * maxStep;
+        }
+
+        // Cap targetScroll look-ahead buffer to enforce a hard maximum scroll velocity
+        const maxLead = isTouch ? MAX_MOBILE_LEAD : MAX_PC_LEAD;
+        const currentLead = inst.targetScroll - inst.animatedScroll;
+        const nextLead = currentLead + data.deltaY;
+        if (Math.abs(nextLead) > maxLead) {
+          const clampedLead = Math.sign(nextLead) * maxLead;
+          data.deltaY = clampedLead - currentLead;
+        }
+
+        return true;
+      },
     });
     lenisRef.current = lenis;
 
@@ -808,7 +850,6 @@ export default function App() {
         <section id="buildathon" className="section section--sheet section--buildathon" aria-labelledby="buildathon-heading">
           <div className="container">
             <header className="section-header section-header--center reveal-header">
-              <p className="eyebrow eyebrow--gold">II / THE AEGIS TRIAL · CULMINATING BUILDATHON</p>
               <h2 id="buildathon-heading" className="section-title section-title--editorial">
                 Unite under the Aegis.
                 <br />
@@ -1030,7 +1071,6 @@ export default function App() {
         <section id="faq" className="section section--sheet section--faq" aria-labelledby="faq-heading">
           <div className="container faq-container">
             <header className="section-header section-header--center reveal-header">
-              <p className="eyebrow eyebrow--gold">VII / SCROLLS OF INQUIRY</p>
               <h2 id="faq-heading" className="section-title section-title--editorial">
                 Good <em>questions.</em>
               </h2>

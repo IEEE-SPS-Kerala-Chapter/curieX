@@ -239,7 +239,6 @@ export default function ExperiencePackSection({ onRegister }) {
     <section id="experience" className="section section--sheet section--pack" aria-labelledby="pack-heading">
       <div className="container">
         <header className="section-header section-header--center reveal-header">
-          <p className="eyebrow eyebrow--gold">THE DELEGATE SANCTUARY</p>
           <h2 id="pack-heading" className="section-title section-title--editorial">
             The <CuriexLogo variant="inline" ariaLabel="CURIE X" /> <em>experience.</em>
           </h2>

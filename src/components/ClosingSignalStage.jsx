@@ -209,10 +209,6 @@ export default function ClosingSignalStage({ onRegister }) {
       <div className="closing-stage__glow" aria-hidden="true"></div>
 
       <div className="container closing-stage__inner">
-        <p className="eyebrow eyebrow--gold closing-stage__kicker">
-          IEEE SPS KERALA CHAPTER · WISP · RIT KOTTAYAM
-        </p>
-
         <h2 id="closing-stage-heading" className="closing-stage__title">
           See you under
           <br />

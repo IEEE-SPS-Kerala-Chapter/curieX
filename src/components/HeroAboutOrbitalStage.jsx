@@ -94,9 +94,6 @@ export default function HeroAboutOrbitalStage({
     let lastDirection = 0;
     let ignoreSnapUntil = 0;
     let isTouching = false;
-    let touchStartY = 0;
-    let touchStartTime = 0;
-    let wasFastFlick = false;
     let cachedScrollable = 1;
     let cachedMaxShift = 0;
     let lastMeasuredWidth = window.innerWidth;
@@ -125,8 +122,7 @@ export default function HeroAboutOrbitalStage({
       if (isDesktop) {
         return stickyRef.current?.offsetHeight || window.innerHeight || 844;
       }
-      const lvhEl = document.querySelector('.site-fixed-backdrop');
-      return lvhEl?.offsetHeight || stickyRef.current?.offsetHeight || window.innerHeight || 844;
+      return stickyRef.current?.offsetHeight || window.innerHeight || 844;
     };
 
     const measure = () => {
@@ -141,27 +137,28 @@ export default function HeroAboutOrbitalStage({
     const triggerSnap = () => {
       snapTimerId = 0;
       const now = performance.now();
-      if (now < ignoreSnapUntil || isTouching || (!isDesktop && wasFastFlick)) return;
+      if (now < ignoreSnapUntil || isTouching) return;
 
-      if (isDesktop && Math.abs(getScrollVelocity()) > 1.35) {
+      // Wait until Lenis / touch inertia slows down so auto-snap never fights active scrolling
+      if (Math.abs(getScrollVelocity()) > 0.95) {
+        snapTimerId = window.setTimeout(triggerSnap, 95);
+        return;
+      }
+
+      if (!isDesktop && Math.abs(window.scrollY - lastScrollY) > 1.2) {
+        lastScrollY = window.scrollY;
         snapTimerId = window.setTimeout(triggerSnap, 110);
         return;
       }
 
-      if (!isDesktop && Math.abs(window.scrollY - lastScrollY) > 0.5) {
-        lastScrollY = window.scrollY;
-        snapTimerId = window.setTimeout(triggerSnap, 180);
-        return;
-      }
-
       const rect = stage.getBoundingClientRect();
-      const scrollable = cachedScrollable;
+      const scrollable = Math.max(1, stage.offsetHeight - getStablePinHeight());
       const scrolled = -rect.top;
 
       if (scrolled <= 4 || scrolled >= scrollable - 4) return;
 
       const progress = Math.min(1, Math.max(0, scrolled / scrollable));
-      const biased = Math.min(1, Math.max(0, progress + lastDirection * 0.075));
+      const biased = Math.min(1, Math.max(0, progress + lastDirection * (isDesktop ? 0.075 : 0.085)));
       let bestTarget = snapPoints[0];
       let bestDist = Infinity;
       for (const pt of snapPoints) {
@@ -172,13 +169,13 @@ export default function HeroAboutOrbitalStage({
         }
       }
 
-      if (Math.abs(progress - bestTarget) < 0.018) return;
+      if (Math.abs(progress - bestTarget) < 0.012) return;
 
       const stageTop = rect.top + window.scrollY;
       const targetY = stageTop + scrollable * bestTarget;
-      ignoreSnapUntil = performance.now() + 700;
+      ignoreSnapUntil = performance.now() + 650;
       if (scrollPageTo) {
-        scrollPageTo(targetY, { duration: 0.56 });
+        scrollPageTo(targetY, { duration: isDesktop ? 0.56 : 0.46 });
       } else {
         window.scrollTo({ top: targetY, behavior: 'smooth' });
       }
@@ -188,7 +185,8 @@ export default function HeroAboutOrbitalStage({
       rafId = 0;
       lastScrollY = window.scrollY;
       const rect = stage.getBoundingClientRect();
-      const scrollable = cachedScrollable;
+      const scrollable = Math.max(1, stage.offsetHeight - getStablePinHeight());
+      cachedScrollable = scrollable;
       const rawScrolled = -rect.top;
       const scrolled = Math.min(scrollable, Math.max(0, rawScrolled));
       const progress = scrolled / scrollable;
@@ -220,11 +218,9 @@ export default function HeroAboutOrbitalStage({
       syncDotsDom(slideIdx);
       updateChapter(slideIdx, progress);
 
-      if (isDesktop || !supportsScrollEnd) {
-        window.clearTimeout(snapTimerId);
-        if (!isTouching && rawScrolled > 4 && rawScrolled < scrollable - 4 && performance.now() >= ignoreSnapUntil) {
-          snapTimerId = window.setTimeout(triggerSnap, isDesktop ? 170 : 320);
-        }
+      window.clearTimeout(snapTimerId);
+      if (!isTouching && rawScrolled > 4 && rawScrolled < scrollable - 4 && performance.now() >= ignoreSnapUntil) {
+        snapTimerId = window.setTimeout(triggerSnap, isDesktop ? 160 : 180);
       }
     };
 
@@ -246,29 +242,19 @@ export default function HeroAboutOrbitalStage({
     ro?.observe(stage);
     ro?.observe(rail);
 
-    const handleTouchStart = (e) => {
+    const handleTouchStart = () => {
       isTouching = true;
-      wasFastFlick = false;
-      touchStartY = e.touches?.[0]?.clientY ?? 0;
-      touchStartTime = performance.now();
       window.clearTimeout(snapTimerId);
     };
 
-    const handleTouchEnd = (e) => {
+    const handleTouchEnd = () => {
       isTouching = false;
-      const endY = e.changedTouches?.[0]?.clientY ?? touchStartY;
-      const elapsed = Math.max(1, performance.now() - touchStartTime);
-      const velocity = Math.abs(endY - touchStartY) / elapsed; // px/ms
-      // Do not yank or auto-snap if the user deliberately flicked hard through the orbital stage
-      wasFastFlick = velocity > 0.55;
-      if (!supportsScrollEnd && !wasFastFlick) {
-        window.clearTimeout(snapTimerId);
-        snapTimerId = window.setTimeout(triggerSnap, 320);
-      }
+      window.clearTimeout(snapTimerId);
+      snapTimerId = window.setTimeout(triggerSnap, 180);
     };
 
     const handleScrollEnd = () => {
-      if (!isDesktop && !isTouching && !wasFastFlick && performance.now() >= ignoreSnapUntil) {
+      if (!isDesktop && !isTouching && performance.now() >= ignoreSnapUntil) {
         window.clearTimeout(snapTimerId);
         snapTimerId = window.setTimeout(triggerSnap, 60);
       }
@@ -332,8 +318,7 @@ export default function HeroAboutOrbitalStage({
       const chaptersList = isDesktop ? DESKTOP_CHAPTERS : MOBILE_CHAPTERS;
       const chapter = chaptersList[Math.max(0, Math.min(chaptersList.length - 1, index))];
       const stageTop = stage.getBoundingClientRect().top + window.scrollY;
-      const lvhEl = !isDesktop ? document.querySelector('.site-fixed-backdrop') : null;
-      const pinHeight = lvhEl?.offsetHeight || stickyRef.current?.offsetHeight || window.innerHeight || 844;
+      const pinHeight = stickyRef.current?.offsetHeight || window.innerHeight || 844;
       const scrollable = Math.max(0, stage.offsetHeight - pinHeight);
       const targetY = stageTop + scrollable * chapter.targetProgress;
       if (scrollPageTo) {
@@ -498,7 +483,6 @@ export default function HeroAboutOrbitalStage({
 
                 <div className="orbital-panel__content orbital-manifesto-layout">
                   <div className="orbital-manifesto-lead">
-                    <p className="eyebrow eyebrow--gold">I / THE PANTHEON OF WISDOM</p>
                     <h2 id="about-heading" className="orbital-title">
                       The Wisdom of Athena.
                       <br />
@@ -548,7 +532,6 @@ export default function HeroAboutOrbitalStage({
 
                 <div className="orbital-panel__content orbital-pillars-layout">
                   <header className="orbital-pillars-head">
-                    <p className="eyebrow eyebrow--gold">THE PILLARS BEHIND CURIE X</p>
                     <h3 id="pillars-heading" className="orbital-sub-title">
                       Four entities uniting for <em>women in signals.</em>
                     </h3>
@@ -596,7 +579,6 @@ export default function HeroAboutOrbitalStage({
             <>
               <section className="orbital-panel orbital-panel--pillars-mob" data-orbital-slide aria-label="CURIE X and IEEE SPS Kerala Pillars">
                 <div className="orbital-mob-pillars-wrap">
-                  <p className="eyebrow eyebrow--gold">THE PILLARS BEHIND CURIE X · I</p>
                   <div className="orbital-mob-entity-stack">
                     {ABOUT_ENTITIES.slice(0, 2).map((entity) => (
                       <article key={entity.id} className="entity-card orbital-entity-card">
@@ -629,7 +611,6 @@ export default function HeroAboutOrbitalStage({
 
               <section className="orbital-panel orbital-panel--pillars-mob" data-orbital-slide aria-label="WISP and RIT Pillars">
                 <div className="orbital-mob-pillars-wrap">
-                  <p className="eyebrow eyebrow--gold">THE PILLARS BEHIND CURIE X · II</p>
                   <div className="orbital-mob-entity-stack">
                     {ABOUT_ENTITIES.slice(2, 4).map((entity) => (
                       <article key={entity.id} className="entity-card orbital-entity-card">

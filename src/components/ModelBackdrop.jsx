@@ -39,9 +39,11 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
       typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
     const isMobileView =
       typeof window !== 'undefined' && (window.innerWidth < 900 || isCoarsePointer);
-    const maxPixelRatio = isMobileView ? 1.1 : 1.5;
-    // Always load the Meshopt + WebP optimized 974 KB statue (98.7K tris vs 47.7 MB / 4.94M tris raw)
-    // to eliminate initial load lag and 60fps scroll jitter across both desktop and mobile.
+    // High-resolution render during initial load, Hero, About & Experience;
+    // drops automatically to ultra-light low-res background once scrolled past #experience.
+    const getHighResDpr = () => Math.min(window.devicePixelRatio || 1, isMobileView ? 1.75 : 2);
+    const lowResDpr = isMobileView ? 0.45 : 0.5;
+    let isLowResMode = false;
     const primaryModelUrl = '/assets/model-mobile.glb';
 
     const prefersReducedMotion =
@@ -56,16 +58,17 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
 
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: !isMobileView,
+        antialias: true,
         alpha: true,
-        powerPreference: isMobileView ? 'default' : 'high-performance',
+        powerPreference: 'high-performance',
       });
     } catch (err) {
       onModelError?.(err);
       return undefined;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
+    container.dataset.quality = 'high';
+    renderer.setPixelRatio(getHighResDpr());
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -110,11 +113,9 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
     crimsonRim.position.set(-3.2, 1.6, -2.6);
     scene.add(crimsonRim);
 
-    if (!isMobileView) {
-      const goldRim = new THREE.DirectionalLight(0xecc273, 1.45);
-      goldRim.position.set(3.1, 2.2, -2.4);
-      scene.add(goldRim);
-    }
+    const goldRim = new THREE.DirectionalLight(0xecc273, 1.45);
+    goldRim.position.set(3.1, 2.2, -2.4);
+    scene.add(goldRim);
 
     const frontFill = new THREE.DirectionalLight(0xd9c6bc, isMobileView ? 0.72 : 0.55);
     frontFill.position.set(-1.2, -0.4, 3.4);
@@ -186,9 +187,12 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
       lastHeight = h;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
+      renderer.setPixelRatio(isLowResMode ? lowResDpr : getHighResDpr());
       renderer.setSize(w, h, false);
       updateModelPlacement(w, h);
+      if (isLowResMode && modelPivot) {
+        renderer.render(scene, camera);
+      }
     };
 
     const handlePointerMove = (e) => {
@@ -227,11 +231,13 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
       // Rotate model 90deg around Y so its front faces forward
       root.rotation.y = -Math.PI / 2;
 
+      const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy?.() || 1, 4);
       root.traverse((obj) => {
         if (obj.isMesh && obj.material) {
           const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
           mats.forEach((mat) => {
             if ('envMapIntensity' in mat) mat.envMapIntensity = 1.1;
+            if (mat.map && maxAniso > 1) mat.map.anisotropy = maxAniso;
             mat.needsUpdate = true;
           });
         }
@@ -327,9 +333,51 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
       renderer.render(scene, camera);
     };
 
-    // Fully suspend WebGL requestAnimationFrame when scrolled past Hero+About or tab hidden
+    // Dynamically switch between crisp High-Res (initial load, Hero, About, Experience)
+    // and ultra-light Low-Res Background mode once scrolled past #experience.
+    const applyQualityMode = (nextLowRes) => {
+      if (disposed || nextLowRes === isLowResMode) return;
+      isLowResMode = nextLowRes;
+      container.dataset.quality = nextLowRes ? 'low' : 'high';
+      container.classList.toggle('is-low-res', nextLowRes);
+
+      renderer.setPixelRatio(nextLowRes ? lowResDpr : getHighResDpr());
+      renderer.setSize(lastWidth, lastHeight, false);
+
+      overheadSpot.visible = !nextLowRes;
+      goldRim.visible = !nextLowRes;
+      crimsonRim.intensity = nextLowRes ? 1.55 : 2.45;
+      keyLight.intensity = nextLowRes ? 1.4 : 1.85;
+
+      if (modelPivot) {
+        renderer.render(scene, camera);
+      }
+      syncLoop();
+    };
+
+    let qualityRafId = 0;
+    const evaluateQualityFromScroll = () => {
+      qualityRafId = 0;
+      const expEl = document.getElementById('experience');
+      if (!expEl) {
+        applyQualityMode(false);
+        return;
+      }
+      const expBottom = expEl.getBoundingClientRect().bottom;
+      applyQualityMode(expBottom <= 0);
+    };
+
+    const scheduleQualityCheck = () => {
+      if (!qualityRafId) {
+        qualityRafId = window.requestAnimationFrame(evaluateQualityFromScroll);
+      }
+    };
+
+    // Fully suspend WebGL requestAnimationFrame when in low-res background mode,
+    // scrolled past Hero+About, or tab hidden
     const syncLoop = () => {
-      const shouldRun = !disposed && !document.hidden && Boolean(modelPivot) && stageVisible;
+      const shouldRun =
+        !disposed && !document.hidden && Boolean(modelPivot) && stageVisible && !isLowResMode;
       if (shouldRun && !rafId) {
         rafId = window.requestAnimationFrame(animate);
       } else if (!shouldRun && rafId) {
@@ -349,14 +397,18 @@ export default function ModelBackdrop({ isVisible, onModelReady, onModelError })
 
     const handleVisibility = () => syncLoop();
     document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('scroll', scheduleQualityCheck, { passive: true });
+    evaluateQualityFromScroll();
 
     loadModel(primaryModelUrl);
 
     return () => {
       disposed = true;
       if (rafId) window.cancelAnimationFrame(rafId);
+      if (qualityRafId) window.cancelAnimationFrame(qualityRafId);
       unsubOrbit();
       document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('scroll', scheduleQualityCheck);
       window.removeEventListener('resize', handleResize);
       if (!isCoarsePointer) {
         window.removeEventListener('pointermove', handlePointerMove);

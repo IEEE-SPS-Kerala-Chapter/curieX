@@ -1441,8 +1441,9 @@ html.lenis {
   }
 
   .orbital-title {
-    font-size: clamp(1.68rem, 7vw, 2.2rem);
-    margin-block-end: 0.45rem;
+    font-size: clamp(2.15rem, 8.6vw, 2.75rem);
+    line-height: 0.98;
+    margin-block-end: 0.55rem;
     text-shadow: 0 2px 16px rgba(0, 0, 0, 0.92);
   }
 
@@ -2857,7 +2858,12 @@ html.lenis {
 dialog.mobile-drawer {
   inline-size: min(92vw, 370px);
   max-inline-size: 92vw;
+  inset-block-start: 0.75rem;
+  inset-block-end: auto;
+  block-size: auto;
+  max-block-size: calc(100dvh - 1.5rem);
   border-radius: 1.5rem 0 0 1.5rem;
+  border-block: 1px solid rgba(223, 182, 100, 0.24);
   border-inline-start: 1px solid rgba(223, 182, 100, 0.28);
   background:
     radial-gradient(circle at 90% 4%, rgba(127, 18, 45, 0.34), transparent 46%),
@@ -2866,6 +2872,8 @@ dialog.mobile-drawer {
 }
 
 .mobile-drawer__panel {
+  block-size: auto;
+  max-block-size: calc(100dvh - 1.5rem);
   padding: 1.1rem 1.25rem 1.15rem;
 }
 
@@ -2911,11 +2919,12 @@ dialog.mobile-drawer {
 }
 
 .mobile-drawer__nav {
-  padding-block: 0.45rem 0.75rem;
+  flex: 0 1 auto;
+  padding-block: 0.35rem 0.45rem;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  mask-image: linear-gradient(180deg, transparent 0%, #000 3%, #000 94%, transparent 100%);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 3%, #000 94%, transparent 100%);
+  mask-image: none;
+  -webkit-mask-image: none;
 }
 
 .mobile-drawer__nav::-webkit-scrollbar {
@@ -3551,9 +3560,9 @@ dialog.modal-dialog::backdrop {
 
   .section-title,
   .section-title--editorial {
-    font-size: clamp(1.75rem, 7.4vw, 2.25rem);
-    line-height: 0.98;
-    margin-block-end: 0.55rem;
+    font-size: clamp(2.45rem, 10.2vw, 3.15rem);
+    line-height: 0.96;
+    margin-block-end: 0.7rem;
   }
 
   .section-subtitle,
@@ -4122,7 +4131,7 @@ dialog.modal-dialog::backdrop {
   }
 
   .closing-stage__title {
-    font-size: clamp(2.15rem, 9.8vw, 3.1rem);
+    font-size: clamp(2.75rem, 11.5vw, 3.65rem);
   }
 
   .closing-stage__meta {
