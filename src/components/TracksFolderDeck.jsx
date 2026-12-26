@@ -68,9 +68,6 @@ export default function TracksFolderDeck({ onRegisterTrack }) {
           <h2 id="tracks-heading" className="section-title section-title--editorial">
             Five tracks for <em>women.</em>
           </h2>
-          <p className="section-subtitle">
-            Scroll through the five Athena dossiers. Every Buildathon squad chooses one critical women-focused domain — final briefs unveil at kickoff.
-          </p>
         </header>
 
         <div className="dossier-deck" role="list" aria-label="Five Women's Impact Tracks">

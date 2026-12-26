@@ -67,9 +67,6 @@ export default function SpeakersSection() {
           <h2 id="speakers-heading" className="section-title section-title--editorial">
             Oracles, panelists &amp; <em>mentors.</em>
           </h2>
-          <p className="section-subtitle">
-            Confirmed guest voices, community energizers, and WeSat mentoring circles — with LOUD panelists and Agentic AI workshop leads unveiling soon.
-          </p>
         </header>
 
         <div className="speakers-filter-bar reveal-card" role="group" aria-label="Filter speakers by session type">
