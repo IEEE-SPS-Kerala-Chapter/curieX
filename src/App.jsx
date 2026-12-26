@@ -1393,7 +1393,7 @@ export default function App() {
             <CuriexLogo variant="watermark" ariaLabel="" />
           </div>
 
-          {/* Architectural Fine-Line Colonnade & Fourier Signal Skyline (inspired by beachhack.in footer horizon art) */}
+          {/* Architectural Fine-Line Colonnade & Fourier Signal Skyline */}
           <svg
             viewBox="0 10 1440 110"
             className="footer-skyline-svg"

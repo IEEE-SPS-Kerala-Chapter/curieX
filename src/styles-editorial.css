@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CURIΣX — Editorial Improvisation Layer (BeachHack-Inspired Architecture)
+   CURIΣX — Editorial Layout & Surface Architecture
    Preserves 100% of CURIE X's Minerva / Marie Curie obsidian, burgundy,
    warm pearl & antique gold DNA while elevating typography, rhythm,
    bento showcase, full-bleed crimson timeline, editorial ledger, FAQ,
@@ -133,18 +133,22 @@ html.lenis {
 
 .footer-watermark--logo {
   display: flex;
+  align-items: center;
   justify-content: center;
   padding-inline: clamp(1rem, 4vw, 3rem);
   margin-block: clamp(0.4rem, 1.4dvh, 1rem) 0;
   font-size: 1rem;
   line-height: 1;
+  overflow: visible;
 }
 
 .curiex-logo--watermark {
   inline-size: auto;
   block-size: clamp(58px, 13.5dvh, 138px);
-  max-inline-size: min(86vw, 560px);
-  opacity: 0.9;
+  max-inline-size: min(92vw, 960px);
+  opacity: 0.72;
+  transform: scale(1.65);
+  transform-origin: center;
   pointer-events: none;
   user-select: none;
 }
@@ -1158,7 +1162,14 @@ html.lenis {
 }
 
 .orbital-entity-card .entity-card__logo-row {
+  flex-wrap: nowrap;
+  gap: 0.65rem;
   padding-block-end: 0.55rem;
+}
+
+.orbital-entity-card .entity-logo-frame--rit .entity-logo-img {
+  max-inline-size: 118px;
+  max-block-size: 28px;
 }
 
 .orbital-entity-card h4 {
@@ -2469,7 +2480,7 @@ html.lenis {
 }
 
 /* ==========================================================================
-   8. Editorial Sponsorships Ledger (BeachHack Hairline Row Architecture)
+   8. Editorial Sponsorships Ledger (Hairline Row Architecture)
    ========================================================================== */
 .sponsor-ledger {
   list-style: none;

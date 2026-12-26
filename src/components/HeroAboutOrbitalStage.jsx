@@ -14,8 +14,8 @@ const DESKTOP_CHAPTERS = [
 const MOBILE_CHAPTERS = [
   { id: 'hero', num: '01', label: 'Hero', targetProgress: 0 },
   { id: 'about', num: '02', label: 'Manifesto', targetProgress: 1 / 3 },
-  { id: 'pillars-a', num: '03', label: 'Pillars I', targetProgress: 2 / 3 },
-  { id: 'pillars-b', num: '04', label: 'Pillars II', targetProgress: 1 },
+  { id: 'pillars-a', num: '03', label: 'Pillars 1', targetProgress: 2 / 3 },
+  { id: 'pillars-b', num: '04', label: 'Pillars 2', targetProgress: 1 },
 ];
 
 /**
@@ -503,7 +503,7 @@ export default function HeroAboutOrbitalStage({
                     <dl className="orbital-metrics-grid">
                       <div className="metric-item">
                         <dt>Duration</dt>
-                        <dd>II Days</dd>
+                        <dd>2 Days</dd>
                       </div>
                       <div className="metric-item">
                         <dt>Cohort</dt>
@@ -511,7 +511,7 @@ export default function HeroAboutOrbitalStage({
                       </div>
                       <div className="metric-item">
                         <dt>Tracks</dt>
-                        <dd>V Impact Tracks</dd>
+                        <dd>5 Impact Tracks</dd>
                       </div>
                       <div className="metric-item">
                         <dt>The Trial</dt>

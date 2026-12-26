@@ -3,7 +3,7 @@ import { SPONSOR_TIERS } from '../data/eventData.js';
 
 /**
  * Editorial Sponsorships & Collaborations ledger continuing seamlessly on CURIE X's
- * Warm Marble Alabaster light editorial band (matching BeachHack's Venue -> Sponsors rhythm).
+ * Warm Marble Alabaster light editorial band for CURIE X sponsorships.
  */
 export default function SponsorsSection() {
   return (

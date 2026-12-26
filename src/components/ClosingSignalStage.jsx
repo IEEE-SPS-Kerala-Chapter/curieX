@@ -3,7 +3,7 @@ import { EVENT_DETAILS } from '../data/eventData.js';
 import { subscribeScrollVelocity } from '../utils/scrollReactive.js';
 
 /**
- * Monumental Closing CTA Stage inspired by beachhack.in's 3D perspective dot-wave horizon,
+ * Monumental Closing CTA Stage featuring a 3D perspective dot-wave horizon,
  * translated into CURIE X's imperial burgundy-to-warm-gold dusk with a true perspective
  * field of shimmering Fourier signal nodes (pauses automatically when off-screen).
  */

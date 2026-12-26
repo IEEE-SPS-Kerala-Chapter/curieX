@@ -159,7 +159,7 @@ const MID_TILES = [
     caption: 'Guidance from kickoff to final demo',
     visual: (
       <svg viewBox="0 0 220 116" className="pack-art pack-iso" aria-hidden="true">
-        {/* Isometric mentoring round table (echoing BeachHack table blueprint) */}
+        {/* Isometric mentoring round table blueprint */}
         <g className="iso-base" stroke="#F2E7E1" strokeWidth="1.25" fill="none">
           <ellipse cx="110" cy="64" rx="48" ry="20" fill="rgba(16,6,10,0.48)" />
           <path d="M62 64 V71 A48 20 0 0 0 158 71 V64" />

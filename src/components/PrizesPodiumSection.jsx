@@ -19,7 +19,7 @@ const DELEGATE_PERKS = [
 ];
 
 /**
- * Stepped Architectural Prize Podiums inspired by beachhack.in/#prizes,
+ * Stepped Architectural Prize Podiums for CURIE X,
  * rendered on CURIE X's Warm Marble Alabaster editorial surface with
  * Imperial Burgundy & Obsidian podium blocks and diagonal Minerva track ribbons.
  */
@@ -56,7 +56,7 @@ export default function PrizesPodiumSection() {
               <div className="podium-col podium-col--second" role="listitem">
                 <span className="podium-col__tag">SILVER LAUREL</span>
                 <div className="podium-col__block">
-                  <span className="podium-col__rank">II</span>
+                  <span className="podium-col__rank">2</span>
                 </div>
                 <span className="podium-col__label">1ST RUNNER-UP</span>
               </div>
@@ -64,7 +64,7 @@ export default function PrizesPodiumSection() {
               <div className="podium-col podium-col--first" role="listitem">
                 <span className="podium-col__tag">GRAND AEGIS</span>
                 <div className="podium-col__block">
-                  <span className="podium-col__rank">I</span>
+                  <span className="podium-col__rank">1</span>
                 </div>
                 <span className="podium-col__label">CHAMPION</span>
               </div>
@@ -72,7 +72,7 @@ export default function PrizesPodiumSection() {
               <div className="podium-col podium-col--third" role="listitem">
                 <span className="podium-col__tag">BRONZE LAUREL</span>
                 <div className="podium-col__block">
-                  <span className="podium-col__rank">III</span>
+                  <span className="podium-col__rank">3</span>
                 </div>
                 <span className="podium-col__label">2ND RUNNER-UP</span>
               </div>
@@ -89,7 +89,7 @@ export default function PrizesPodiumSection() {
             </div>
 
             <div className="podium-pool-readout podium-pool-readout--gold" aria-label="Track awards revealing soon">
-              V TRACKS · JURY
+              5 TRACKS · JURY
             </div>
 
             <div className="podium-columns" role="list" aria-label="Special jury award tiers">
@@ -120,7 +120,7 @@ export default function PrizesPodiumSection() {
           </article>
         </div>
 
-        {/* Delegate Perks & Shared Credits Strip (inspired by BeachHack's Sponsor Credits block) */}
+        {/* Delegate Perks & Shared Credits Strip */}
         <aside className="perks-strip reveal-card" aria-label="Shared delegate perks">
           <div className="perks-strip__head">
             <h3>

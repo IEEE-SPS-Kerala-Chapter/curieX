@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { SPEAKER_CATEGORIES, SPEAKERS_LIST } from '../data/eventData.js';
 
 /**
- * Intentional pixel-mosaic silhouette inspired by beachhack.in's teaser aesthetic —
+ * Intentional pixel-mosaic silhouette teaser aesthetic —
  * replaces muddy CSS blur boxes with crisp, deliberate geometric halftone portraits.
  */
 function PixelMosaicPortrait({ seed = 0 }) {

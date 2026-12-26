@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 /**
  * Crisp isometric/architectural line-art icons per session format,
- * inspired by BeachHack's blueprint timeline cards in CURIE X's pearl & gold DNA.
+ * architectural blueprint timeline cards in CURIE X's pearl & gold DNA.
  */
 function SessionBlueprintIcon({ format }) {
   const key = (format || '').toLowerCase();
@@ -495,7 +495,7 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
                 aria-pressed={activeDayOrder === 0}
                 onClick={() => jumpToIndex(0)}
               >
-                <span>Day I</span>
+                <span>Day 1</span>
                 <small>Sat · 9 Jan</small>
               </button>
               <button
@@ -504,7 +504,7 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
                 aria-pressed={activeDayOrder === 1}
                 onClick={() => jumpToIndex(day2StartIdx)}
               >
-                <span>Day II</span>
+                <span>Day 2</span>
                 <small>Sun · 10 Jan</small>
               </button>
             </div>
@@ -589,7 +589,7 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
 
                     <div className="tl-card__copy">
                       <span className="tl-card__chapter">
-                        {item.dayOrder === 0 ? 'DAY I · THE LYCEUM' : 'DAY II · THE ARENA'}
+                        {item.dayOrder === 0 ? 'DAY 1 · THE LYCEUM' : 'DAY 2 · THE ARENA'}
                       </span>
                       <h3 className="tl-card__title">{item.title}</h3>
                       <p className="tl-card__desc">{item.desc}</p>

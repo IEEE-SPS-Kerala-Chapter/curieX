@@ -20,7 +20,7 @@ export default function EntityLogo({ entity, compact = false }) {
   if (entity.logoType === 'rit-crest') {
     if (imgStage === 'primary' && entity.logoSrc) {
       return (
-        <div className={`entity-logo-frame ${compact ? 'is-compact' : ''}`}>
+        <div className={`entity-logo-frame entity-logo-frame--rit ${compact ? 'is-compact' : ''}`}>
           <img
             src={entity.logoSrc}
             alt={entity.logoAlt || entity.name || entity.title}

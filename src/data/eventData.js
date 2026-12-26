@@ -37,7 +37,7 @@ export const ABOUT_ENTITIES = [
     href: '#hero',
     linkLabel: 'Explore the Program',
     description:
-      'Named in tribute to Marie Skłodowska-Curie and guided by the classical wisdom of Athena, CurieX is a two-day women-only flagship event uniting technical talks, panel discussions, an Agentic AI & Signal Processing workshop, and a practical Buildathon where women engineer real-world solutions for women.',
+      'A two-day women-only flagship combining technical talks, an Agentic AI workshop, and a 24-hour Buildathon to build real-world prototypes.',
     highlights: ['Two-Day Women-Only Cohort', 'Keynotes, Panels & Agentic Lab', 'Practical Impact Buildathon'],
   },
   {
@@ -54,7 +54,7 @@ export const ABOUT_ENTITIES = [
     linkLabel: 'Visit ieeespskc.in',
     external: true,
     description:
-      'The IEEE Signal Processing Society Kerala Chapter is one of the most vibrant technical society chapters in IEEE Region 10, advancing research, industrial collaboration, distinguished lectures, and student-driven innovation across audio, biomedical, vision, radar, and AI-driven signal processing.',
+      'Advances signal processing across Kerala through technical events, distinguished lectures, research engagement, and statewide student activities.',
     highlights: ['Distinguished Lectures & Labs', 'Industry–Academia Bridge', 'Statewide Student Network'],
   },
   {
@@ -71,7 +71,7 @@ export const ABOUT_ENTITIES = [
     linkLabel: 'WISP Global Portal',
     external: true,
     description:
-      'Women in Signal Processing (WISP) under the IEEE Signal Processing Society Kerala Chapter champions women students, researchers, and engineers across Kerala—creating inclusive technical arenas, mentorship circles, and leadership pathways in signal processing and intelligent systems.',
+      'Champions women in signal processing across Kerala through mentorship, hands-on technical opportunities, and leadership pathways.',
     highlights: ['Women-Led Technical Mentorship', 'Cross-Campus Peer Sisterhood', 'Research & Career Pathways'],
   },
   {
@@ -88,7 +88,7 @@ export const ABOUT_ENTITIES = [
     linkLabel: 'RIT Kottayam',
     external: true,
     description:
-      'The IEEE Signal Processing Society Student Branch Chapter at Rajiv Gandhi Institute of Technology (RIT), Kottayam fosters hands-on technical curiosity on campus—hosting workshops, peer study groups, and flagship collaborations like CurieX that bridge classroom theory with real engineering prototypes.',
+      'The RIT Kottayam campus chapter driving student-led technical workshops, hands-on prototyping, and local coordination for CurieX.',
     highlights: ['Host Campus Innovation Hub', 'Student-Led Technical Execution', 'Hands-On Prototyping Culture'],
   },
 ];
@@ -100,7 +100,7 @@ export const ABOUT_ENTITIES = [
 export const WOMEN_TRACKS = [
   {
     id: 'womens-health',
-    numeral: 'TRACK I',
+    numeral: 'TRACK 1',
     mythic: 'SANCTUM OF HYGIEIA',
     title: 'Women’s Health, Maternal & Reproductive Care',
     summary:
@@ -108,11 +108,11 @@ export const WOMEN_TRACKS = [
     problemStatement:
       '[Placeholder Problem Statement] Develop a low-cost, privacy-preserving biosignal or symptom-intelligence prototype that detects early maternal, menstrual, or anemia-related health risks from wearable or smartphone sensors.',
     tags: ['Maternal Telemetry', 'PCOS & Anemia Screening', 'Wearable Biosignals'],
-    registerLabel: 'Track I — Women’s Health & Maternal Care',
+    registerLabel: 'Track 1 — Women’s Health & Maternal Care',
   },
   {
     id: 'personal-safety',
-    numeral: 'TRACK II',
+    numeral: 'TRACK 2',
     mythic: 'AEGIS OF PROTECTION',
     title: 'Personal Safety, Transit & Emergency Response',
     summary:
@@ -120,11 +120,11 @@ export const WOMEN_TRACKS = [
     problemStatement:
       '[Placeholder Problem Statement] Craft an edge-capable acoustic distress classifier, discreet wearable SOS trigger, or intelligent route-risk guardian that alerts trusted networks with minimal false positives.',
     tags: ['Acoustic Distress AI', 'Discreet SOS Hardware', 'Offline-First Safety'],
-    registerLabel: 'Track II — Personal Safety & Emergency Response',
+    registerLabel: 'Track 2 — Personal Safety & Emergency Response',
   },
   {
     id: 'workplace-equity',
-    numeral: 'TRACK III',
+    numeral: 'TRACK 3',
     mythic: 'LOOM OF ATHENA',
     title: 'Workplace Equity, Accessibility & Assistive Tech',
     summary:
@@ -132,11 +132,11 @@ export const WOMEN_TRACKS = [
     problemStatement:
       '[Placeholder Problem Statement] Create an assistive speech/vision tool, ergonomic workplace companion, or bias-mitigated communication aid tailored to women engineers, mothers returning to tech, or differently abled professionals.',
     tags: ['Assistive Speech & Vision', 'Inclusive Ergonomics', 'Bias-Aware AI'],
-    registerLabel: 'Track III — Workplace Equity & Assistive Tech',
+    registerLabel: 'Track 3 — Workplace Equity & Assistive Tech',
   },
   {
     id: 'mental-wellbeing',
-    numeral: 'TRACK IV',
+    numeral: 'TRACK 4',
     mythic: 'SERENITY OF MNEMOSYNE',
     title: 'Mental Wellbeing, Stress & Caregiver Support',
     summary:
@@ -144,11 +144,11 @@ export const WOMEN_TRACKS = [
     problemStatement:
       '[Placeholder Problem Statement] Design an on-device stress, sleep-quality, or vocal-fatigue analyzer paired with a compassionate agentic support companion that safeguards user privacy.',
     tags: ['HRV & Sleep Analytics', 'Vocal Stress Signals', 'Postpartum & Burnout Aid'],
-    registerLabel: 'Track IV — Mental Wellbeing & Caregiver Support',
+    registerLabel: 'Track 4 — Mental Wellbeing & Caregiver Support',
   },
   {
     id: 'rural-empowerment',
-    numeral: 'TRACK V',
+    numeral: 'TRACK 5',
     mythic: 'TORCH OF DEMETER',
     title: 'Rural Empowerment, Financial & Digital Inclusion',
     summary:
@@ -156,7 +156,7 @@ export const WOMEN_TRACKS = [
     problemStatement:
       '[Placeholder Problem Statement] Build a low-resource Malayalam/Indic voice-first financial assistant or ultra-low-power sensor-intelligence kit supporting women-led self-help groups and rural enterprises.',
     tags: ['Indic Voice AI', 'Micro-Enterprise IoT', 'Vernacular Accessibility'],
-    registerLabel: 'Track V — Rural Empowerment & Digital Inclusion',
+    registerLabel: 'Track 5 — Rural Empowerment & Digital Inclusion',
   },
 ];
 
@@ -181,7 +181,7 @@ function inferSessionFormat(title) {
 export const SCHEDULE_DAYS = {
   day1: {
     id: 'day1',
-    label: 'DAY I · THE LYCEUM',
+    label: 'DAY 1 · THE LYCEUM',
     sub: CURIEX.schedule.days[0].date,
     dateBadge: 'Sat · 9 Jan 2027 (IST)',
     items: CURIEX.schedule.days[0].sessions.map((s, idx) => ({
@@ -194,7 +194,7 @@ export const SCHEDULE_DAYS = {
   },
   day2: {
     id: 'day2',
-    label: 'DAY II · THE ARENA',
+    label: 'DAY 2 · THE ARENA',
     sub: CURIEX.schedule.days[1].date,
     dateBadge: 'Sun · 10 Jan 2027 (IST)',
     items: CURIEX.schedule.days[1].sessions.map((s, idx) => ({
@@ -247,7 +247,7 @@ export const SPEAKERS_LIST = [
   },
   {
     id: 'spk-panel-1',
-    name: 'Panelist Reveal I',
+    name: 'Panelist Reveal 1',
     initials: 'P1',
     category: 'panel',
     categoryLabel: 'Panel Discussion · LOUD',
@@ -260,7 +260,7 @@ export const SPEAKERS_LIST = [
   },
   {
     id: 'spk-panel-2',
-    name: 'Panelist Reveal II',
+    name: 'Panelist Reveal 2',
     initials: 'P2',
     category: 'panel',
     categoryLabel: 'Panel Discussion',
@@ -273,7 +273,7 @@ export const SPEAKERS_LIST = [
   },
   {
     id: 'spk-workshop-1',
-    name: 'Workshop Lead I',
+    name: 'Workshop Lead 1',
     initials: 'W1',
     category: 'workshop',
     categoryLabel: 'Agentic Workshop Lead',
@@ -286,7 +286,7 @@ export const SPEAKERS_LIST = [
   },
   {
     id: 'spk-workshop-2',
-    name: 'Workshop Lead II',
+    name: 'Workshop Lead 2',
     initials: 'W2',
     category: 'workshop',
     categoryLabel: 'Agentic Workshop Co-Lead',
@@ -375,7 +375,7 @@ export const SPONSOR_TIERS = [
         name: 'Gold Signal Partner',
         role: 'Sponsorship Open · Gold Tier',
         logoType: 'placeholder',
-        monogram: 'AURUM I',
+        monogram: 'AURUM 1',
         href: 'mailto:ieeespskerala@gmail.com?subject=CurieX%20Gold%20Sponsorship%20Inquiry',
       },
       {
@@ -383,7 +383,7 @@ export const SPONSOR_TIERS = [
         name: 'Buildathon Hardware Partner',
         role: 'Sponsorship Open · Gold Tier',
         logoType: 'placeholder',
-        monogram: 'AURUM II',
+        monogram: 'AURUM 2',
         href: 'mailto:ieeespskerala@gmail.com?subject=CurieX%20Hardware%20Partnership%20Inquiry',
       },
     ],

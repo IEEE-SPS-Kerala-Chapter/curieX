@@ -22,9 +22,9 @@ export default function CuriexLogo({ variant = 'hero', ariaLabel = 'CURIEX' }) {
             width="1048"
             height="451"
           >
-            <feMorphology in="SourceAlpha" operator="dilate" radius="2.4" result="expanded" />
+            <feMorphology in="SourceAlpha" operator="dilate" radius="2.0" result="expanded" />
             <feComposite in="expanded" in2="SourceAlpha" operator="out" result="outline" />
-            <feFlood floodColor="#DFB664" floodOpacity="0.42" result="tint" />
+            <feFlood floodColor="#F4D893" floodOpacity="0.28" result="tint" />
             <feComposite in="tint" in2="outline" operator="in" />
           </filter>
         </defs>
