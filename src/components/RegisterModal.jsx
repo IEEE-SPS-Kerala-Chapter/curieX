@@ -4,23 +4,21 @@ import { closeTopLayer } from '../utils/topLayerAnimation.js';
 import { WOMEN_TRACKS } from '../data/eventData.js';
 
 const SHORT_TRACK_NAMES = {
-  'womens-health': 'Women’s Health & Maternal Care',
-  'personal-safety': 'Personal Safety & Emergency',
-  'workplace-equity': 'Workplace Equity & Assistive Tech',
-  'mental-wellbeing': 'Mental Wellbeing & Caregiver Aid',
-  'rural-empowerment': 'Rural & Digital Inclusion',
+  shield: 'SHIELD — Safety & Secure Mobility',
+  vitalis: 'VITALIS — Health & Wellbeing',
+  nova: 'NOVA — Inclusion & Opportunity',
 };
 
-const TRACK_OPTIONS = WOMEN_TRACKS.map((t) => ({
+const TRACK_OPTIONS = WOMEN_TRACKS.map((t, idx) => ({
   value: t.id,
-  code: t.numeral.replace('TRACK ', ''),
+  code: String(idx + 1),
   shortTitle: SHORT_TRACK_NAMES[t.id] || t.title,
   title: t.title,
 }));
 
 const MODE_OPTIONS = [
   { value: 'individual', label: 'Individual' },
-  { value: 'team', label: 'Team (3–4)' },
+  { value: 'team', label: 'Team' },
 ];
 
 const INITIAL_FORM = {
@@ -608,9 +606,7 @@ export default function RegisterModal({ ref }) {
                 </div>
                 <div>
                   <dt>Preferred Track</dt>
-                  <dd>
-                    Track {submittedData.trackObj.code} — {submittedData.trackObj.shortTitle}
-                  </dd>
+                  <dd>{submittedData.trackObj.shortTitle}</dd>
                 </div>
                 <div>
                   <dt>IEEE ID</dt>

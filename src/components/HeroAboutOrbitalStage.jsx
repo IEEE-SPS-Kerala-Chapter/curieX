@@ -366,8 +366,8 @@ export default function HeroAboutOrbitalStage({
                 style={{ '--rest-delay': '40ms' }}
               >
                 <h1 id="hero-title" className="hero-display hero-display--monument">
-                  <span className="hero-display__line hero-display__line--upper">Where wisdom</span>
-                  <span className="hero-display__line hero-display__line--lower"><em>commands the signal.</em></span>
+                  <span className="hero-display__line hero-display__line--upper">Born from curiosity.</span>
+                  <span className="hero-display__line hero-display__line--lower"><em>Built for what’s next.</em></span>
                 </h1>
               </div>
 
@@ -428,9 +428,9 @@ export default function HeroAboutOrbitalStage({
                 className={`hero-poster-right intro-rest-stage ${showRest ? 'is-revealed' : ''}`}
                 style={{ '--rest-delay': '220ms' }}
               >
-                <p className="hero-right-kicker">IEEE SPS KERALA · WISP</p>
+                <p className="hero-right-kicker">CURIE X 2027 · WISP · IEEE SPS KERALA</p>
                 <p className="hero-right-summary">
-                  Two-day women-only Signal Processing symposium &amp; 24-hour Buildathon.
+                  A Women in Technology &amp; Innovation Conclave—two days of technical exploration, mentoring, and hands-on innovation.
                 </p>
                 <div className="hero-actions hero-actions--right">
                   <button
@@ -439,7 +439,7 @@ export default function HeroAboutOrbitalStage({
                     id="hero-register-btn"
                     onClick={onOpenRegistration}
                   >
-                    <span>Register</span>
+                    <span>Register for CURIE X</span>
                     <span className="btn__disc" aria-hidden="true">
                       <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
                         <path
@@ -484,21 +484,23 @@ export default function HeroAboutOrbitalStage({
                 <div className="orbital-panel__content orbital-manifesto-layout">
                   <div className="orbital-manifesto-lead">
                     <h2 id="about-heading" className="orbital-title">
-                      The Wisdom of Athena.
+                      Born from curiosity.
                       <br />
-                      The precision of <em>signals.</em>
+                      Built for <em>what’s next.</em>
                     </h2>
                     <p className="orbital-lead-copy">
-                      Inspired by <strong>Athena</strong>—mythology’s goddess of wisdom, strategic craft, and mathematics—and named in tribute to pioneer Marie Curie,{' '}
-                      <strong>CURIE X</strong> summons women technologists across Kerala to command the signal processing frontier.
+                      <strong>CURIE X</strong> is a Women in Technology &amp; Innovation Conclave organised by{' '}
+                      <strong>WISP, IEEE SPS Kerala Chapter</strong>. Inspired by Madame Marie Curie, it gives women students a supportive space to learn, connect, experiment with Agentic AI, and build real-world solutions.
                     </p>
                   </div>
 
-                  <aside className="orbital-manifesto-card" aria-label="The Aegis Inscription">
+                  <aside className="orbital-manifesto-card" aria-label="Vision and Mission of CURIE X">
                     <p className="manifesto-quote">
-                      “Nothing in life is to be feared, it is only to be understood. Now is the time to understand more, so that we may fear less.”
+                      “To create an inclusive and inspiring community where women explore technology, exchange ideas and contribute to innovation.”
                     </p>
-                    <p className="manifesto-attribution">— Marie Skłodowska-Curie · Inscription of Athena</p>
+                    <p className="manifesto-attribution">
+                      VISION · MISSION — Empowering women students in Signal Processing through hands-on collaboration and real-world innovation.
+                    </p>
 
                     <dl className="orbital-metrics-grid">
                       <div className="metric-item">
@@ -507,15 +509,15 @@ export default function HeroAboutOrbitalStage({
                       </div>
                       <div className="metric-item">
                         <dt>Cohort</dt>
-                        <dd>100% Women</dd>
+                        <dd>50 Seats · Women-Only</dd>
                       </div>
                       <div className="metric-item">
                         <dt>Tracks</dt>
-                        <dd>5 Impact Tracks</dd>
+                        <dd>3 Impact Tracks</dd>
                       </div>
                       <div className="metric-item">
-                        <dt>The Trial</dt>
-                        <dd>24-Hr Buildathon</dd>
+                        <dt>Buildathon</dt>
+                        <dd>24-Hr Challenge</dd>
                       </div>
                     </dl>
                   </aside>

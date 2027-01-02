@@ -1605,15 +1605,42 @@ html.lenis {
 }
 
 .section--pack {
-  padding-block: clamp(7rem, 11vw, 9.75rem) clamp(5.5rem, 9vw, 8.25rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-block-size: 100dvh;
+  block-size: 100dvh;
+  overflow: hidden;
+  padding-block: clamp(4.75rem, 8.4dvh, 5.65rem) clamp(0.95rem, 2.2dvh, 1.55rem);
   background:
     radial-gradient(ellipse 75% 45% at 50% 0%, rgba(101, 22, 43, 0.34), transparent 68%),
     linear-gradient(180deg, #090608 0%, #10080B 100%);
   backdrop-filter: none;
 }
 
+.section--pack > .container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-block-size: 0;
+  block-size: 100%;
+  justify-content: space-between;
+  gap: clamp(0.6rem, 1.35dvh, 1rem);
+}
+
 .section--pack .section-header--center {
-  margin-block-end: clamp(3rem, 6vw, 4.75rem);
+  flex-shrink: 0;
+  margin-block-end: 0;
+}
+
+.section--pack .section-title--editorial {
+  margin-block-end: 0;
+}
+
+.section--pack .section-subtitle {
+  margin-block-start: 0.35rem;
+  font-size: clamp(0.82rem, 0.95vw, 0.95rem);
+  line-height: 1.32;
 }
 
 .section--buildathon {
@@ -2058,14 +2085,17 @@ html.lenis {
    ========================================================================== */
 .pack-bento {
   display: grid;
+  flex: 1;
+  min-block-size: 0;
   grid-template-columns: 1fr;
-  gap: 1.25rem;
+  gap: clamp(0.55rem, 1.15dvh, 0.9rem);
 }
 
 @media (min-width: 700px) {
   .pack-bento {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.5rem;
+    grid-template-rows: minmax(0, 0.95fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.8fr);
+    gap: clamp(0.6rem, 1.15dvh, 0.9rem);
   }
 
   .pack-card--span-7 {
@@ -2076,7 +2106,8 @@ html.lenis {
 @media (min-width: 1024px) {
   .pack-bento {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 1.65rem;
+    grid-template-rows: minmax(0, 1.12fr) minmax(0, 1fr) minmax(0, 0.62fr);
+    gap: clamp(0.65rem, 1.25dvh, 0.95rem);
   }
 
   .pack-card--span-7 { grid-column: span 7; }
@@ -2089,10 +2120,12 @@ html.lenis {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.25rem;
+  gap: clamp(0.28rem, 0.65dvh, 0.52rem);
   min-inline-size: 0;
-  padding: clamp(1.65rem, 2.5vw, 2.25rem);
-  border-radius: 1.5rem;
+  min-block-size: 0;
+  overflow: hidden;
+  padding: clamp(0.72rem, 1.35dvh, 1.1rem) clamp(0.95rem, 1.45vw, 1.35rem);
+  border-radius: 1.15rem;
   border: 1px solid rgba(195, 179, 173, 0.15);
   background: linear-gradient(160deg, rgba(25, 11, 16, 0.96), rgba(13, 7, 10, 0.98));
   transition:
@@ -2138,19 +2171,20 @@ html.lenis {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  flex-shrink: 0;
 }
 
 .pack-stat-pill {
   display: inline-flex;
   align-items: center;
-  padding: 0.24rem 0.62rem;
+  padding: 0.18rem 0.54rem;
   border-radius: var(--radius-pill);
   border: 1px solid rgba(244, 216, 147, 0.3);
   background: rgba(12, 6, 9, 0.5);
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: 0.62rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
   color: var(--gold-bright);
   inline-size: fit-content;
@@ -2160,36 +2194,42 @@ html.lenis {
   display: grid;
   place-items: center;
   flex: 1;
-  padding-block: 0.75rem;
+  min-block-size: 0;
+  overflow: hidden;
+  padding-block: 0.1rem;
 }
 
 .pack-art {
-  inline-size: 100%;
-  max-inline-size: 220px;
-  block-size: auto;
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: 100%;
+  max-block-size: clamp(56px, 10.2dvh, 98px);
 }
 
 .pack-art--wide {
-  max-inline-size: 400px;
+  max-block-size: clamp(64px, 12.2dvh, 116px);
 }
 
 .pack-art--compact {
-  max-inline-size: 132px;
+  max-inline-size: 100%;
+  max-block-size: 100%;
 }
 
 .pack-card--horizontal {
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  gap: 1.6rem;
+  gap: 1.05rem;
 }
 
 .pack-card__side-art {
-  flex: 0 0 124px;
+  flex: 0 0 clamp(78px, 10dvh, 104px);
+  block-size: 100%;
+  max-block-size: clamp(58px, 9.2dvh, 84px);
   display: grid;
   place-items: center;
-  padding: 0.6rem;
-  border-radius: 1rem;
+  padding: 0.35rem;
+  border-radius: 0.85rem;
   background: rgba(12, 6, 9, 0.48);
   border: 1px solid rgba(223, 182, 100, 0.16);
 }
@@ -2197,52 +2237,62 @@ html.lenis {
 .pack-card__caption {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.24rem;
   min-inline-size: 0;
+  flex-shrink: 0;
 }
 
 .pack-card--horizontal .pack-card__caption .pack-stat-pill {
-  margin-block-end: 0.35rem;
+  margin-block-end: 0.12rem;
 }
 
 .pack-card__caption h3 {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(1.32rem, 1.1rem + 0.65vw, 1.72rem);
-  line-height: 1.06;
-  letter-spacing: -0.025em;
+  font-size: clamp(1.04rem, 1.25vw, 1.32rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   color: var(--pearl-ivory);
 }
 
 .pack-card--crimson .pack-card__caption h3 {
-  font-size: clamp(1.6rem, 1.25rem + 1vw, 2.15rem);
+  font-size: clamp(1.22rem, 1.5vw, 1.56rem);
 }
 
 .pack-card__caption p {
   margin: 0;
-  font-size: 0.86rem;
-  line-height: 1.45;
+  font-size: clamp(0.73rem, 0.84vw, 0.82rem);
+  line-height: 1.34;
   color: rgba(232, 212, 206, 0.78);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .pack-footer-cta {
-  margin-block-start: 2.35rem;
+  flex-shrink: 0;
+  margin-block-start: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1.25rem 1.75rem;
-  padding: 1.45rem 1.85rem;
-  border-radius: 1.25rem;
+  gap: 0.75rem 1.25rem;
+  padding: clamp(0.55rem, 1.05dvh, 0.85rem) clamp(1rem, 1.6vw, 1.45rem);
+  border-radius: 1rem;
   border: 1px solid rgba(223, 182, 100, 0.24);
   background: rgba(24, 10, 15, 0.72);
+}
+
+.pack-footer-cta .btn {
+  padding-block: 0.45rem;
 }
 
 .pack-footer-note {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: clamp(0.68rem, 0.82vw, 0.78rem);
   letter-spacing: 0.06em;
   color: var(--warm-pearl);
 }
@@ -3701,80 +3751,155 @@ dialog.modal-dialog::backdrop {
     overflow: hidden;
   }
 
-  /* Experience Pack Mobile Bento — generously spaced 2-col visual-first Bento */
+  /* Experience Pack Mobile Bento — exact 100dvh compact 2-col visual Bento */
   .section--pack {
-    padding-block: 4.25rem 3.75rem;
+    min-block-size: 100dvh;
+    block-size: 100dvh;
+    overflow: hidden;
+    padding-block: clamp(4.25rem, 8.6dvh, 4.85rem) clamp(0.65rem, 1.6dvh, 1rem);
+  }
+
+  .section--pack > .container {
+    gap: clamp(0.42rem, 1dvh, 0.65rem);
   }
 
   .section--pack .section-header--center {
-    margin-block-end: 2.25rem;
+    margin-block-end: 0;
+  }
+
+  .section--pack .section-title--editorial {
+    margin-block-end: 0;
+  }
+
+  .section--pack .section-subtitle {
+    margin-block-start: 0.25rem;
+    font-size: 0.72rem;
+    line-height: 1.24;
   }
 
   .pack-bento {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    grid-template-rows: minmax(0, 0.84fr) minmax(0, 1.02fr) minmax(0, 1.02fr) minmax(0, 0.98fr);
+    gap: 0.4rem;
   }
 
-  .pack-card--span-7,
-  .pack-card--span-6 {
+  .pack-card--span-7 {
     grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    align-items: center;
+    column-gap: 0.6rem;
+    row-gap: 0.14rem;
+  }
+
+  .pack-card--span-7 .pack-card__canvas {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    block-size: 100%;
+    padding-block: 0;
+  }
+
+  .pack-card--span-7 .pack-card__topbar {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-start;
+  }
+
+  .pack-card--span-7 .pack-card__caption {
+    grid-column: 2;
+    grid-row: 2;
   }
 
   .pack-card--span-5,
-  .pack-card--span-4 {
+  .pack-card--span-4,
+  .pack-card--span-6 {
     grid-column: span 1;
   }
 
   .pack-card {
-    padding: 1.2rem 1.15rem;
-    border-radius: 1.15rem;
-    gap: 0.85rem;
+    padding: 0.44rem 0.56rem;
+    border-radius: 0.85rem;
+    gap: 0.16rem;
+  }
+
+  .pack-art {
+    max-block-size: clamp(26px, 4.4dvh, 42px);
+  }
+
+  .pack-art--wide {
+    max-block-size: clamp(38px, 6.2dvh, 56px);
   }
 
   .pack-stat-pill {
-    font-size: 0.56rem;
-    padding: 0.18rem 0.48rem;
+    font-size: 0.48rem;
+    padding: 0.1rem 0.34rem;
+    letter-spacing: 0.09em;
+  }
+
+  .pack-card__caption {
+    gap: 0.1rem;
   }
 
   .pack-card__caption h3,
   .pack-card--crimson .pack-card__caption h3 {
-    font-size: 1.15rem;
-    line-height: 1.08;
+    font-size: 0.84rem;
+    line-height: 1.06;
   }
 
   .pack-card__caption p {
-    font-size: 0.74rem;
-    line-height: 1.44;
+    font-size: 0.63rem;
+    line-height: 1.22;
+    -webkit-line-clamp: 2;
   }
 
   .pack-card--horizontal {
-    flex-direction: row;
-    align-items: center;
-    gap: 1.1rem;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.16rem;
   }
 
   .pack-card__side-art {
-    flex: 0 0 88px;
-    padding: 0.35rem;
-    border-radius: 0.8rem;
+    flex: 0 0 auto;
+    inline-size: 40px;
+    block-size: 26px;
+    max-block-size: 26px;
+    padding: 0.14rem;
+    border-radius: 0.45rem;
+  }
+
+  .pack-card--horizontal .pack-card__caption .pack-stat-pill {
+    margin-block-end: 0.08rem;
   }
 
   .pack-footer-cta {
-    margin-block-start: 1.75rem;
-    justify-content: center;
-    text-align: center;
-    gap: 0.85rem;
-    padding: 1.15rem 1.2rem;
-    border-radius: 1.05rem;
+    margin-block-start: 0;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    text-align: left;
+    gap: 0.55rem;
+    padding: 0.5rem 0.72rem;
+    border-radius: 0.85rem;
   }
 
   .pack-footer-note {
-    font-size: 0.68rem;
+    font-size: 0.58rem;
+    line-height: 1.25;
   }
 
   .pack-footer-cta .btn {
-    inline-size: 100%;
-    justify-content: space-between;
+    flex-shrink: 0;
+    inline-size: auto;
+    padding: 0.38rem 0.5rem 0.38rem 0.78rem;
+    font-size: 0.74rem;
+    gap: 0.45rem;
+  }
+
+  .pack-footer-cta .btn__disc {
+    inline-size: 24px;
+    block-size: 24px;
   }
 
   /* Buildathon Mobile Polish — collapse inactive rubric descriptions to cut text clutter */
@@ -4305,10 +4430,5 @@ dialog.modal-dialog::backdrop {
   .nav-mobile-register {
     padding: 0.3rem 0.72rem;
     font-size: 0.73rem;
-  }
-
-  .pack-card--horizontal {
-    flex-direction: row;
-    align-items: flex-start;
   }
 }

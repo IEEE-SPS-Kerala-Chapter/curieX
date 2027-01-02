@@ -95,61 +95,89 @@ const RUBRIC_ITEMS = [
 
 const CHECKER_PATHS = {
   solo: {
-    badge: 'SOLO DELEGATE PATH',
-    headline: 'Arrive solo, leave with a squad.',
+    badge: 'JOINING SOLO',
+    headline: 'Bring your curiosity, build your squad.',
     summary:
-      'Register individually—you will be matched into a balanced 3–4 member interdisciplinary team during the Day 1 Team Formation & Brainstorming Mixer.',
+      'Day 1 includes a dedicated Team Formation and Brainstorming Phase so you can collaborate with fellow women innovators before the Buildathon kicks off.',
     points: [
-      'Guided matchmaking during Day 1 evening',
-      'Balanced skills across DSP, AI & prototyping',
+      'Guided Team Formation on Day 1 (10:30 PM – 12:00 AM)',
+      'Team size & pre-formed team rules to be confirmed',
       'Full access to workshops & WeSat mentoring circles',
     ],
   },
   team: {
-    badge: 'ALLIANCE PATH · 3–4 WOMEN',
-    headline: 'Bring your crew into the Arena.',
+    badge: 'COLLABORATIVE BUILDATHON',
+    headline: 'Turn ideas into working prototypes.',
     summary:
-      'Existing teams of 3–4 women can register with a shared Team Name, attend Day 1 labs together, and lock in their preferred Women’s Impact Track.',
+      'Build hardware, software, or hybrid projects across AI, Machine Learning, Signal Processing, IoT, Embedded Systems, Robotics, and Computer Vision.',
     points: [
-      'Register with a shared Team Name in the form',
-      'Pick from five women-centered Buildathon tracks',
-      'Dedicated IEEE SPS mentor check-ins overnight',
+      'Choose from SHIELD, VITALIS, or NOVA tracks',
+      '24-hour collaborative challenge with mentor guidance',
+      'Demonstrate and present your prototype to the panel',
     ],
   },
   beginner: {
-    badge: 'FIRST-TIME DSP BUILDER',
-    headline: 'Curiosity over prior mastery.',
+    badge: 'NO PRIOR EXPERTISE REQUIRED',
+    headline: 'Welcoming students at every stage.',
     summary:
-      'No advanced Signal Processing background required—Day 1 introductory sessions, the Agentic AI workshop, and starter notebooks prepare you before kickoff.',
+      'Whether you are exploring technical fields for the first time or already developing projects, Day 1 sessions and the 3-hour Agentic AI workshop prepare you to build.',
     points: [
-      'Day 1 SPS Domain Masterclass from first principles',
-      'Curated starter Python notebooks & sample datasets',
-      'Hands-on mentor guidance from idea to live demo',
+      'Introductory Session to the SPS Domain on Day 1',
+      '3-hour hands-on Workshop on Agentic AI (Codex Collab)',
+      'Mentoring circles & peer guidance from concept to demo',
     ],
   },
 };
 
 const FAQS = [
   {
-    q: 'Who is eligible to participate in Curie X?',
-    a: 'Curie X is a women-only program open to women undergraduate and postgraduate students, researchers, and early-career engineers passionate about Signal Processing, technology, and hands-on innovation.',
+    q: 'What is CURIE X?',
+    a: 'CURIE X is a two-day Women in Technology & Innovation Conclave organised by Women in Signal Processing (WISP), IEEE Signal Processing Society Kerala Chapter. It features Signal Processing sessions, inspiring talks, mentoring, an Agentic AI workshop, and a 24-hour Buildathon.',
     defaultOpen: true,
   },
   {
-    q: 'Do I need to form a team before registering?',
-    a: 'No! You can register individually or with an existing team of 3–4 women. Solo participants will be matched into balanced interdisciplinary teams during Day 1’s Team Formation session.',
+    q: 'When and where will CURIE X take place?',
+    a: 'CURIE X 2027 is scheduled for 21–22 February 2027 at Rajiv Gandhi Institute of Technology (RIT), Kottayam, Kerala.',
   },
   {
-    q: 'What level of Signal Processing experience is required?',
-    a: 'All skill levels are welcome. Day 1 features foundational masterclasses and guided hands-on workshops designed to equip every participant before the Day 2 Buildathon begins.',
+    q: 'Who can register?',
+    a: 'CURIE X is a women-only initiative for women students. Any additional eligibility conditions will be confirmed by the organisers.',
   },
   {
-    q: 'What should participants bring for the Buildathon?',
-    a: 'Bring your laptop, charger, college or IEEE membership ID, and curiosity. Sample datasets, starter DSP notebooks, and mentor support will be provided on-site.',
+    q: 'Do I need prior technical or Buildathon experience?',
+    a: 'No prior expertise is required. CURIE X welcomes women students at every stage of their technology journey, including those exploring technical fields for the first time.',
   },
   {
-    q: 'Do I need to be an IEEE member to attend?',
-    a: 'Both IEEE / IEEE Signal Processing Society members and non-members are welcome to apply. IEEE SPS members receive priority verification during seat confirmation.',
+    q: 'What will happen during the event?',
+    a: 'Participants attend Signal Processing sessions, hear from women in technology, interact with mentors, join a panel discussion with women entrepreneurs, take part in a three-hour Agentic AI workshop, and collaborate in the Buildathon.',
+  },
+  {
+    q: 'What is the Buildathon duration?',
+    a: 'The CURIE X Buildathon is a 24-hour collaborative challenge. Exact build and submission cutoff times (IST) will be announced by the organisers.',
+  },
+  {
+    q: 'What are the Buildathon tracks?',
+    a: 'The three tracks are SHIELD (Women’s Safety and Secure Mobility), VITALIS (Women’s Health and Wellbeing), and NOVA (Inclusion and Opportunity).',
+  },
+  {
+    q: 'Will teams be formed before or during the event?',
+    a: 'Team formation is scheduled on Day 1 ahead of the Buildathon. Exact team size and rules for pre-formed teams will be confirmed by the organisers.',
+  },
+  {
+    q: 'What should I bring or prepare?',
+    a: 'Bring a laptop, charger, and valid student ID. Any additional hardware, software, or preparation checklist will be communicated by the organisers ahead of the event.',
+  },
+  {
+    q: 'How do I register, and what is the deadline?',
+    a: 'Registration is expected to open in late January 2027 through the official CURIE X website. The official registration link and closing date will be published once confirmed.',
+  },
+  {
+    q: 'How many participants can attend?',
+    a: '50 seats are available for CURIE X 2027. Final seat capacity and any selection criteria will be confirmed by the organisers.',
+  },
+  {
+    q: 'Where can I ask questions?',
+    a: 'Email curiexwisp@gmail.com or reach out directly to Bharath Krishna, Delna Mariya Saji, or Sivapriya P H using the phone numbers in the Contact section.',
   },
 ];
 
@@ -889,12 +917,10 @@ export default function App() {
           <div className="container">
             <header className="section-header section-header--center reveal-header">
               <h2 id="buildathon-heading" className="section-title section-title--editorial">
-                Unite under the Aegis.
-                <br />
-                Forge what’s <em>next.</em>
+                The <CuriexLogo variant="inline" ariaLabel="CURIE X" /> <em>Buildathon.</em>
               </h2>
               <p className="section-subtitle">
-                The climax of <strong>CURIE X</strong> is an intensive 24-hour practical Buildathon where alliances of <strong>3 to 4 women</strong> engineer working signal-driven prototypes guided by IEEE SPS mentors.
+                A 24-hour collaborative innovation challenge bringing women students together to build hardware, software, or hybrid prototypes across AI, Machine Learning, Signal Processing, IoT, Embedded Systems, Robotics, and Computer Vision.
               </p>
 
               <dl className="buildathon-stats-strip" aria-label="Buildathon format overview">
@@ -903,12 +929,12 @@ export default function App() {
                   <dd>24 Hours</dd>
                 </div>
                 <div>
-                  <dt>Squad Size</dt>
-                  <dd>3–4 Women</dd>
+                  <dt>Tracks</dt>
+                  <dd>3 Impact Tracks</dd>
                 </div>
                 <div>
-                  <dt>Evaluation</dt>
-                  <dd>100-Pt Scale</dd>
+                  <dt>Capacity</dt>
+                  <dd>50 Seats</dd>
                 </div>
               </dl>
             </header>
@@ -1030,20 +1056,20 @@ export default function App() {
               </div>
             </div>
 
-            {/* Buildathon Eligibility, Submission Requirements & Official Rules & Charter */}
-            <aside id="rules" className="aegis-charter-bar reveal-card" aria-label="Buildathon eligibility, submissions, and official rules">
+            {/* Buildathon Eligibility, Participation Flow, Submission Requirements & Official Rules */}
+            <aside id="rules" className="aegis-charter-bar reveal-card" aria-label="Buildathon eligibility, workflow, submissions, and official rules">
               <div className="aegis-charter-bar__cols">
                 <div className="aegis-charter-item">
-                  <span className="aegis-panel__kicker">ELIGIBILITY</span>
+                  <span className="aegis-panel__kicker">WHO CAN PARTICIPATE &amp; TEAM FORMATION</span>
                   <p>
-                    100% women-only cohort open to undergraduate &amp; postgraduate students, researchers, and early-career engineers. Both IEEE and non-IEEE participants are welcome.
+                    A women-only initiative welcoming women students at every stage—no prior expertise required. Team formation takes place on Day 1 ahead of the challenge (team size and pre-formed team rules to be confirmed).
                   </p>
                 </div>
 
                 <div className="aegis-charter-item">
-                  <span className="aegis-panel__kicker">SUBMISSION REQUIREMENTS</span>
+                  <span className="aegis-panel__kicker">WHAT PARTICIPANTS WILL DO &amp; SUBMISSIONS</span>
                   <p>
-                    Every squad submits a working signal-processing prototype or live demo, judge-accessible source repository, short technical brief, and a live pitch before Day 2 presentations.
+                    1) Identify a challenge in SHIELD, VITALIS, or NOVA · 2) Shape a practical solution concept · 3) Build and refine a prototype over 24 hours · 4) Demonstrate and present to the evaluation panel. Final deliverables, submission method, and IST deadline will be confirmed by the organisers.
                   </p>
                 </div>
               </div>
@@ -1076,7 +1102,7 @@ export default function App() {
           <PrizesPodiumSection />
         </Suspense>
 
-        {/* FIVE WOMEN-CENTERED BUILDATHON TRACKS — STACKING MINERVA DOSSIER FOLDERS */}
+        {/* THREE WOMEN-CENTERED BUILDATHON TRACKS — STACKING DOSSIER FOLDERS */}
         <Suspense fallback={null}>
           <TracksFolderDeck onRegisterTrack={openRegistration} />
         </Suspense>
@@ -1172,22 +1198,22 @@ export default function App() {
                   <CuriexLogo variant="nav" />
                 </a>
                 <p className="footer-editorial-lead">
-                  <em>Born from wisdom. Built for what’s next.</em> A two-day women-only Signal Processing flagship &amp; 24-hour Buildathon hosted by{' '}
-                  <a href="https://www.ieeespskc.in/" target="_blank" rel="noopener noreferrer" className="inline-link">
-                    IEEE SPS Kerala Chapter
-                  </a>
-                  ,{' '}
+                  <em>Born from curiosity. Built for what’s next.</em> Organised by{' '}
                   <a
                     href="https://signalprocessingsociety.org/community-involvement/women-signal-processing"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-link"
                   >
-                    WISP Kerala
+                    Women in Signal Processing (WISP)
                   </a>
-                  , and{' '}
+                  ,{' '}
+                  <a href="https://www.ieeespskc.in/" target="_blank" rel="noopener noreferrer" className="inline-link">
+                    IEEE Signal Processing Society Kerala Chapter
+                  </a>
+                  , with the{' '}
                   <a href="https://www.rit.ac.in/" target="_blank" rel="noopener noreferrer" className="inline-link">
-                    IEEE SPS SBC RIT
+                    IEEE Student Branch, RIT Kottayam
                   </a>
                   .
                 </p>
@@ -1221,11 +1247,11 @@ export default function App() {
                 <nav aria-label="The Event" className="footer-nav-col">
                   <p className="footer-col-label">The Event</p>
                   <ul>
-                    <li><a href="#about">About CURIE X</a></li>
+                    <li><a href="#about">About</a></li>
                     <li><a href="#experience">The Experience</a></li>
-                    <li><a href="#prizes">Prizes &amp; Laurels</a></li>
-                    <li><a href="#tracks">Five Tracks</a></li>
-                    <li><a href="#schedule">Two-Day Timeline</a></li>
+                    <li><a href="#buildathon">Buildathon</a></li>
+                    <li><a href="#tracks">Tracks</a></li>
+                    <li><a href="#schedule">Schedule</a></li>
                     <li><a href="#venue">Venue &amp; Travel</a></li>
                   </ul>
                 </nav>
@@ -1233,10 +1259,10 @@ export default function App() {
                 <nav aria-label="Get Involved" className="footer-nav-col">
                   <p className="footer-col-label">Get Involved</p>
                   <ul>
-                    <li><a href="#sponsors">Sponsorships</a></li>
+                    <li><a href="#faq">FAQs</a></li>
+                    <li><a href="#contact">Contact</a></li>
                     <li><a href="#rules">Official Rules</a></li>
-                    <li><a href="#contact">Organiser Contact</a></li>
-                    <li><a href="#labyrinth">Minotaur’s Labyrinth</a></li>
+                    <li><a href="#sponsors">Sponsorships</a></li>
                     <li>
                       <a
                         href="https://www.ieee.org/membership-catalog/productdetail/showProductDetailPage.html?product=MEMSP001&refProd=MEMSP001"
@@ -1364,7 +1390,7 @@ export default function App() {
             </div>
 
             <div className="footer-bottom">
-              <span className="footer-tagline">UNDER THE AEGIS OF ATHENA · CURIE X · WISP KERALA</span>
+              <span className="footer-tagline">© 2027 CURIE X. ALL RIGHTS RESERVED · WISP KERALA · RIT KOTTAYAM</span>
               <div className="footer-bottom__right">
                 <a
                   className="footer-site-link"

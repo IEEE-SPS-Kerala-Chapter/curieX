@@ -124,12 +124,12 @@ picture {
   filter: drop-shadow(0 -14px 28px rgba(0, 0, 0, 0.44));
 }
 
-/* Physical 1/5-cut folder top tab — exact 5-column equal grid alignment */
+/* Physical 1/3-cut folder top tab — exact 3-column equal grid alignment */
 .dossier-folder__tab-row {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.35rem;
   margin-block-end: -1px;
   pointer-events: none;
@@ -337,6 +337,36 @@ picture {
   line-height: 1.66;
   color: var(--folder-muted);
   max-inline-size: 50ch;
+}
+
+.dossier-folder__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0;
+}
+
+.dossier-folder__tags li {
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  background: var(--folder-chip-bg);
+  border: 1px solid var(--folder-border);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--folder-fg);
+}
+
+.dossier-deck__release-note {
+  margin: 2rem auto 0;
+  max-inline-size: 56ch;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: rgba(242, 231, 225, 0.64);
 }
 
 .dossier-folder__foot {
@@ -700,22 +730,54 @@ picture {
 
 .tl-card__visual {
   position: relative;
-  display: grid;
-  place-items: center;
-  block-size: clamp(112px, 16svh, 142px);
-  padding: 0.85rem;
+  display: block;
+  overflow: hidden;
+  block-size: clamp(144px, 20svh, 176px);
+  padding: 0;
   background: radial-gradient(75% 85% at 50% 45%, rgba(127, 18, 45, 0.38), rgba(10, 4, 7, 0.72));
-  border-block-end: 1px solid rgba(244, 216, 147, 0.14);
+  border-block-end: 1px solid rgba(244, 216, 147, 0.16);
+}
+
+.tl-card__visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(16, 5, 9, 0.22) 0%, rgba(16, 5, 9, 0.06) 44%, rgba(15, 6, 10, 0.78) 100%),
+    radial-gradient(85% 90% at 50% 35%, rgba(223, 182, 100, 0.05), rgba(34, 8, 16, 0.28));
+}
+
+.tl-card__img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+  filter: contrast(1.04) saturate(0.92) brightness(0.93);
+  transform: scale(1.001);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+}
+
+.tl-node-col.is-current .tl-card__img,
+.tl-card:hover .tl-card__img {
+  transform: scale(1.055);
+  filter: contrast(1.06) saturate(1.02) brightness(1);
 }
 
 .tl-card__num {
   position: absolute;
+  z-index: 2;
   inset-block-start: 0.65rem;
-  inset-inline-end: 0.8rem;
+  inset-inline-end: 0.7rem;
+  padding: 0.18rem 0.52rem;
+  border-radius: 999px;
+  background: rgba(14, 5, 9, 0.74);
+  border: 1px solid rgba(244, 216, 147, 0.32);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   letter-spacing: 0.14em;
-  color: rgba(244, 216, 147, 0.62);
+  color: #F4D893;
 }
 
 .tl-card-art {
@@ -1945,6 +2007,16 @@ picture {
     line-height: 1.48;
   }
 
+  .dossier-folder__tags {
+    gap: 0.3rem;
+    margin-block-start: 0.15rem;
+  }
+
+  .dossier-folder__tags li {
+    padding: 0.18rem 0.48rem;
+    font-size: 0.58rem;
+  }
+
   .dossier-folder:first-child .dossier-folder__body {
     border-top-left-radius: 0;
   }
@@ -2348,7 +2420,7 @@ picture {
   }
 
   .tl-card__visual {
-    block-size: 96px;
+    block-size: 142px;
   }
 
   .tl-card__copy {

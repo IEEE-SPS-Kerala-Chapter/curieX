@@ -45,7 +45,7 @@ export default function PrizesPodiumSection() {
 
             <div className="podium-card__head">
               <h3>Overall Laurels</h3>
-              <p>Awarded to the top three prototypes across all five Women’s Impact Tracks.</p>
+              <p>Awarded to the top three prototypes across SHIELD, VITALIS, and NOVA.</p>
             </div>
 
             <div className="podium-pool-readout" aria-label={isConfirmed ? EVENT_PRIZES.prizePool : 'Prize pool revealing soon'}>
@@ -81,7 +81,7 @@ export default function PrizesPodiumSection() {
 
           {/* Card 2: Track & Special Jury Honors (Obsidian Velvet + Burnished Gold) */}
           <article className="podium-card podium-card--obsidian">
-            <span className="podium-ribbon podium-ribbon--crimson" aria-hidden="true">FIVE TRACKS</span>
+            <span className="podium-ribbon podium-ribbon--crimson" aria-hidden="true">THREE TRACKS</span>
 
             <div className="podium-card__head">
               <h3>Track &amp; Jury Honors</h3>
@@ -89,7 +89,7 @@ export default function PrizesPodiumSection() {
             </div>
 
             <div className="podium-pool-readout podium-pool-readout--gold" aria-label="Track awards revealing soon">
-              5 TRACKS · JURY
+              3 TRACKS · JURY
             </div>
 
             <div className="podium-columns" role="list" aria-label="Special jury award tiers">

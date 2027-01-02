@@ -10,9 +10,9 @@ const TOP_TILES = [
     id: 'buildathon',
     span: 'span-7',
     accent: 'crimson',
-    stat: '24 HRS',
-    title: 'Women-Only Buildathon',
-    caption: 'Squads of 3–4 · Five tracks · Live jury pitch',
+    stat: 'INNOVATE · 24 HRS',
+    title: 'Build Together',
+    caption: 'Collaborate in an overnight 24-hour Buildathon to turn ideas into working prototypes with mentors.',
     visual: (
       <svg viewBox="0 0 420 156" className="pack-art pack-art--wide pack-iso" aria-hidden="true">
         {/* Isometric ground grid */}
@@ -63,9 +63,9 @@ const TOP_TILES = [
     id: 'cohort',
     span: 'span-5',
     accent: 'gold-rim',
-    stat: 'OPEN TO ALL',
-    title: '100% Women Cohort',
-    caption: 'Solo matchmaking · Beginner DSP kits',
+    stat: 'GET INSPIRED',
+    title: 'Learn from Women in Tech',
+    caption: 'Hear pioneering women share their journeys, experiences, and insights.',
     visual: (
       <svg viewBox="0 0 280 156" className="pack-art pack-art--wide pack-iso" aria-hidden="true">
         {/* Isometric Delegate Pass + Badge Lanyard */}
@@ -100,9 +100,9 @@ const TOP_TILES = [
 const MID_TILES = [
   {
     id: 'agentic',
-    stat: '3 HRS',
-    title: 'Agentic AI Lab',
-    caption: 'Hands-on autonomous signal pipelines',
+    stat: 'EXPERIMENT · 3 HRS',
+    title: 'Try Agentic AI',
+    caption: 'Three-hour hands-on workshop introducing Agentic AI and intelligent systems.',
     visual: (
       <svg viewBox="0 0 220 116" className="pack-art pack-iso" aria-hidden="true">
         {/* Isometric neural cube assembly */}
@@ -123,9 +123,9 @@ const MID_TILES = [
   },
   {
     id: 'sps-intro',
-    stat: 'DSP',
-    title: 'SPS Masterclass',
-    caption: 'Audio, vision & biosignals from scratch',
+    stat: 'EXPLORE · DSP',
+    title: 'Discover Signal Processing',
+    caption: 'Learn Signal Processing fundamentals and real-world signal applications.',
     visual: (
       <svg viewBox="0 0 220 116" className="pack-art pack-art--spectrum pack-iso" aria-hidden="true">
         {/* Isometric oscilloscope base deck */}
@@ -154,9 +154,9 @@ const MID_TILES = [
   },
   {
     id: 'mentors',
-    stat: '1 : 1',
-    title: 'WeSat & IEEE Mentors',
-    caption: 'Guidance from kickoff to final demo',
+    stat: 'CONNECT',
+    title: 'Meet, Discuss & Mentors',
+    caption: 'Women entrepreneurs panel and mentoring circles on careers and opportunities.',
     visual: (
       <svg viewBox="0 0 220 116" className="pack-art pack-iso" aria-hidden="true">
         {/* Isometric mentoring round table blueprint */}
@@ -185,9 +185,9 @@ const MID_TILES = [
 const BOTTOM_TILES = [
   {
     id: 'campfire',
-    stat: 'NIGHT 01',
+    stat: 'NIGHT 1',
     title: 'Campfire & Denoise',
-    caption: 'Bonfire, icebreakers & SP game',
+    caption: 'Dinner, campfire session & midnight Signal Processing game.',
     visual: (
       <svg viewBox="0 0 132 92" className="pack-art pack-art--compact pack-iso" aria-hidden="true">
         {/* Isometric stone fire ring + crossed logs */}
@@ -212,9 +212,9 @@ const BOTTOM_TILES = [
   },
   {
     id: 'meals',
-    stat: '4 MEALS',
-    title: 'Meals & Refreshments',
-    caption: 'Lunch, tea, dinner & Day 2 breakfast',
+    stat: '50 SEATS',
+    title: 'Women-Only Conclave',
+    caption: 'Supportive peer learning, collaboration & full event refreshments.',
     visual: (
       <svg viewBox="0 0 132 92" className="pack-art pack-art--compact pack-iso" aria-hidden="true">
         {/* Isometric stacked 3-tier tiffin vessel + steaming tea tumbler */}
@@ -243,7 +243,7 @@ export default function ExperiencePackSection({ onRegister }) {
             The <CuriexLogo variant="inline" ariaLabel="CURIE X" /> <em>experience.</em>
           </h2>
           <p className="section-subtitle">
-            Two days of signals, Agentic AI, mentorship, and overnight building.
+            A two-day experience built around five connected opportunities.
           </p>
         </header>
 
@@ -290,9 +290,9 @@ export default function ExperiencePackSection({ onRegister }) {
         </div>
 
         <div className="pack-footer-cta">
-          <p className="pack-footer-note">Solo or squad of 3–4 · RIT Kottayam</p>
+          <p className="pack-footer-note">21–22 February 2027 · RIT Kottayam · 50 Seats</p>
           <button type="button" className="btn btn--primary" onClick={onRegister}>
-            <span>Reserve Your Seat</span>
+            <span>Register for CURIE X</span>
             <span className="btn__disc" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M9 4.5L12.5 8L9 11.5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />

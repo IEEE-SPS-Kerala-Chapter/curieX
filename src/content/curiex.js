@@ -5,83 +5,88 @@
  * the timings against the organiser spreadsheet before launch.
  */
 /** @type {string | null} Set only after the official IST opening time is confirmed; retain the +05:30 offset. */
-export const EVENT_START_ISO = null;
+export const EVENT_START_ISO = '2027-02-21T08:00:00+05:30';
 /** @type {string | null} */
-export const EVENT_END_ISO = null;
-export const VENUE_CONFIRMED = false;
+export const EVENT_END_ISO = '2027-02-22T15:00:00+05:30';
+export const VENUE_CONFIRMED = true;
 
-/** @type {{ name: string, phone: string, showPhone: boolean, email: string, eventLead: string | null, organisingCommittee: string[] }} */
+/** @type {{ name: string, phone: string, showPhone: boolean, email: string, eventLead: string | null, organisingCommittee: Array<{ name: string, role: string, phone: string }> }} */
 export const CONTACT = Object.freeze({
-  name: 'Delna',
-  phone: '790 270 27049',
+  name: 'Delna Mariya Saji',
+  phone: '7510825890',
   showPhone: true,
   email: 'curiexwisp@gmail.com',
-  eventLead: null,
-  organisingCommittee: [],
+  eventLead: 'Delna Mariya Saji & Sivapriya P H',
+  organisingCommittee: [
+    { name: 'Bharath Krishna', role: 'Technical Coordinator', phone: '7902270491' },
+    { name: 'Delna Mariya Saji', role: 'Event Lead', phone: '7510825890' },
+    { name: 'Sivapriya P H', role: 'Event Lead', phone: '8848783282' },
+  ],
 });
 
 /** @typedef {{ brandName: string, tier: string, logo: string | null, officialUrl: string | null, shortDescription: string | null, bannerArtwork: string | null, ctaDestination: string | null, approved: boolean }} SponsorItem */
 /** @type {SponsorItem[]} */
 export const SPONSORS = Object.freeze([]);
 
-/** @typedef {{ time: string, title: string, description: string, verified: false }} ScheduleSession */
+/** @typedef {{ time: string, title: string, description: string, verified: boolean }} ScheduleSession */
 /** @type {{ day1: ScheduleSession[], day2: ScheduleSession[] }} */
 const scheduleRows = {
   day1: [
-    { time: '8:00 AM', title: 'Registration', description: 'Participant check-in and registration.', verified: false },
-    { time: '8:30 AM', title: 'Inauguration Ceremony', description: 'Formal opening of CURIE X.', verified: false },
-    { time: '9:00 AM – 12:00 PM', title: 'Introductory Session to SPS Domain', description: 'Introduction to Signal Processing and its domains and applications. Speaker/topic to be announced.', verified: false },
-    { time: '12:00 – 12:45 PM', title: 'Lunch', description: 'Lunch break.', verified: false },
-    { time: '1:00 – 2:00 PM', title: 'Icebreaking (Adil Chottan)', description: 'Interactive icebreaking session.', verified: false },
-    { time: '2:00 – 3:00 PM', title: 'LOUD Session', description: 'Description and speaker to be announced.', verified: false },
-    { time: '3:00 – 4:00 PM', title: 'Influencer Session (Arunima Mam)', description: 'Influencer session.', verified: false },
-    { time: '4:00 – 5:00 PM', title: 'Mentoring Circle (WeSat – Sheril Che…)', description: 'Mentoring circle. Mentor details to be announced.', verified: false },
-    { time: '5:00 – 5:15 PM', title: 'Tea Break', description: 'Refreshments.', verified: false },
-    { time: '5:15 – 8:15 PM', title: 'Workshop based on Agentic AI', description: 'Hands-on Agentic AI workshop. Tools, prerequisites and learning outcomes to be announced.', verified: false },
-    { time: '8:15 – 10:00 PM', title: 'Dinner + Campfire + Session', description: 'Dinner and informal community/campfire session.', verified: false },
-    { time: '10:00 – 11:00 PM', title: 'Game (Denoise or SP-related activity)', description: 'Interactive game/activity related to denoising or Signal Processing. Final activity to be announced.', verified: false },
-    { time: '11:00 PM – 12:00 AM', title: 'Team formation and brainstorming phase', description: 'Team formation and initial problem exploration.', verified: false },
+    { time: '8:00 AM', title: 'Registration', description: 'Delegate check-in, welcome desk, and onboarding at RIT Kottayam.', verified: true },
+    { time: '9:30 AM', title: 'Inauguration Ceremony', description: 'Formal opening of CURIE X 2027 with IEEE SPS Kerala Chapter & WISP.', verified: true },
+    { time: '11:00 AM – 12:00 PM', title: 'Introductory Session to the SPS Domain (Seema)', description: 'Explore the fundamentals of Signal Processing and how signal-based technologies power real-world applications.', verified: true },
+    { time: '12:00 PM – 12:45 PM', title: 'Lunch', description: 'Lunch break and networking.', verified: true },
+    { time: '1:00 PM – 2:30 PM', title: 'Ice Breaking (Adil)', description: 'Interactive ice breaking session connecting women students across campuses.', verified: true },
+    { time: '2:30 PM – 3:30 PM', title: 'Panelist Session', description: 'Panel discussion with women entrepreneurs and innovators on building ventures and leading technology.', verified: true },
+    { time: '3:30 PM – 4:30 PM', title: 'Influencer Session (Arunima)', description: 'Inspiring session with pioneering voices sharing journeys, experiences, and insights in tech.', verified: true },
+    { time: '4:30 PM – 4:45 PM', title: 'Tea Break', description: 'Evening refreshments.', verified: true },
+    { time: '4:45 PM – 7:45 PM', title: 'Workshop on Agentic AI (Codex Collab)', description: 'Three-hour hands-on workshop introducing Agentic AI and intelligent systems through practical learning.', verified: true },
+    { time: '7:45 PM – 9:30 PM', title: 'Dinner, Campfire and Session', description: 'Dinner and an informal community campfire session.', verified: true },
+    { time: '9:30 PM – 10:30 PM', title: 'Mentoring Circle (WeSat – Sheril Chechi)', description: 'Mentoring circles connecting participants with experienced professionals to discuss careers and opportunities.', verified: true },
+    { time: '10:30 PM – 12:00 AM', title: 'Team Formation and Brainstorming Phase', description: 'Collaborate with fellow women innovators, form teams, and shape your Buildathon concept.', verified: true },
   ],
   day2: [
-    { time: '12:00 – 8:00 AM', title: 'Buildathon phase', description: 'Overnight project development.', verified: false },
-    { time: '8:00 – 9:30 AM', title: 'Breakfast + Refreshment', description: 'Breakfast and refreshment.', verified: false },
-    { time: '9:30 AM – 12:30 PM', title: 'Presentation Phase', description: 'Team presentations and project demonstrations.', verified: false },
-    { time: '12:30 – 1:15 PM', title: 'Lunch', description: 'Lunch break.', verified: false },
-    { time: '1:15 – 3:00 PM', title: 'Award + Closing Ceremony', description: 'Recognition, awards and closing ceremony.', verified: false },
+    { time: '12:00 AM – 3:00 AM', title: 'Buildathon Phase', description: 'Kick off the overnight collaborative 24-hour Buildathon and start prototyping.', verified: true },
+    { time: '3:00 AM – 3:30 AM', title: 'Game (Denoise or Signal Processing-related activity)', description: 'Interactive midnight activity themed around denoising and Signal Processing.', verified: true },
+    { time: '3:30 AM – 8:00 AM', title: 'Buildathon Phase 2', description: 'Iterate, test, and refine working hardware, software, or hybrid prototypes with mentor support.', verified: true },
+    { time: '8:00 AM – 9:30 AM', title: 'Breakfast and Refreshments', description: 'Morning breakfast and recharge before final demos.', verified: true },
+    { time: '9:30 AM – 12:30 PM', title: 'Presentation Phase', description: 'Teams demonstrate and present their prototypes to the evaluation panel.', verified: true },
+    { time: '12:30 PM – 1:15 PM', title: 'Lunch', description: 'Lunch break while evaluations conclude.', verified: true },
+    { time: '1:15 PM – 3:00 PM', title: 'Awards and Closing Ceremony', description: 'Recognition, Buildathon awards, and closing ceremony.', verified: true },
   ],
 };
 
 export const CURIEX = Object.freeze({
   event: {
-    name: 'CURIE X — Women in Signal Processing',
+    name: 'CURIE X 2027 — Women in Technology & Innovation Conclave',
     shortName: 'CURIE X',
-    organiser: 'IEEE Signal Processing Society (SPS) Kerala Chapter, through Women in Signal Processing (WISP)',
+    organiser: 'Women in Signal Processing (WISP), IEEE Signal Processing Society Kerala Chapter',
     organiserName: 'IEEE Signal Processing Society Kerala Chapter',
     initiative: 'Women in Signal Processing (WISP)',
     organizerLabel: 'Organiser',
     formatLabel: 'Format',
-    kicker: 'IEEE SIGNAL PROCESSING SOCIETY · KERALA CHAPTER',
-    headline: ['Where wisdom', 'commands the signal.'],
-    tagline: "Born from Curiosity. Built for What's Next.",
-    supportingLine: 'A two-day experience of learning, exploration, innovation and collaboration — featuring a 24-hour women-only Buildathon.',
-    format: 'Two-day, in-person event featuring a 24-hour women-only Buildathon, technical learning, workshops, mentoring, networking and project presentations.',
+    kicker: 'WISP · IEEE SIGNAL PROCESSING SOCIETY KERALA CHAPTER',
+    headline: ['Born from curiosity.', 'Built for what’s next.'],
+    tagline: 'Born from curiosity. Built for what’s next.',
+    supportingLine: 'A Women in Technology & Innovation Conclave bringing women students together for two days of technical exploration, inspiring conversations, mentorship, and hands-on innovation.',
+    format: 'Two-day women-only conclave featuring expert Signal Processing sessions, panel discussions, mentoring circles, a 3-hour Agentic AI workshop, and a 24-hour Buildathon.',
     womenOnlyBuildathonLabel: 'Women-only Buildathon',
-    dateRange: '9–10 January 2027 (tentative)',
-    startDateLabel: '9 January 2027',
-    endDateLabel: '10 January 2027',
-    endDateIso: '2027-01-10',
-    startDateTentative: '9 January 2027 (tentative)',
-    endDateTentative: '10 January 2027 (tentative)',
-    venueLabel: 'Venue to be announced',
+    dateRange: '21–22 February 2027',
+    startDateLabel: '21 February 2027',
+    endDateLabel: '22 February 2027',
+    endDateIso: '2027-02-22',
+    startDateTentative: '21 February 2027',
+    endDateTentative: '22 February 2027',
+    venueLabel: 'Rajiv Gandhi Institute of Technology (RIT), Kottayam, Kerala',
   },
-  name: 'CURIE X — Women in Signal Processing',
-  tagline: "Born from Curiosity. Built for What's Next.",
-  dates: { startLabel: '9 January 2027', endLabel: '10 January 2027', tentative: true },
+  name: 'CURIE X 2027 — Women in Technology & Innovation Conclave',
+  tagline: 'Born from curiosity. Built for what’s next.',
+  dates: { startLabel: '21 February 2027', endLabel: '22 February 2027', tentative: false },
   content: {
-    eventDescription: 'CURIE X is a women-only, 24-hour Buildathon and technology experience organised by the IEEE Signal Processing Society Kerala Chapter under its Women in Signal Processing initiative. Bringing together curious women students to learn, collaborate and build, the event combines introductions to Signal Processing, expert and community sessions, hands-on workshops, mentoring, team formation and an intensive Buildathon. Participants will explore challenges across safety and security, health and wellbeing, and inclusive future-facing innovation, then develop and present ideas or prototypes with guidance from mentors. CURIE X aims to create an encouraging space for women to engage with technology, build confidence through practical experience, and connect with a wider technical community.',
-    whyWomenOnly: 'CURIE X is intentionally designed as a women-only space to encourage participation, visibility, peer learning and collaboration among women in technology. It aims to make room for participants to explore unfamiliar domains, ask questions, experiment, learn from mentors and take ownership of technical ideas. The event is not based on the assumption that all women share the same experiences; it is a focused opportunity to strengthen representation and build a supportive technical community.',
-    vision: null,
-    mission: null,
+    eventDescription: 'CURIE X is a Women in Technology & Innovation Conclave organised by Women in Signal Processing (WISP), IEEE Signal Processing Society Kerala Chapter. Inspired by the legacy of Madame Marie Curie, the conclave creates a space for women students to learn, connect, experiment and build. Through expert sessions on Signal Processing, conversations with women innovators and entrepreneurs, mentoring circles, a hands-on Agentic AI workshop and a 24-hour Buildathon, participants can connect ideas with practical applications.',
+    whyWomenOnly: 'CURIE X is designed as a women-only learning and innovation space that encourages participation, visibility, peer learning and collaboration. It gives participants room to explore unfamiliar domains, ask questions, learn from mentors and take ownership of technical projects—while building a community that supports women’s representation in technology.',
+    vision: 'To create an inclusive and inspiring community where women explore technology, exchange ideas and contribute to innovation.',
+    mission: 'To encourage learning in Signal Processing, promote hands-on experiences and collaboration, and create opportunities that empower women students to explore ideas and develop solutions to real-world challenges.',
   },
   navigation: {
     tabs: [
@@ -107,28 +112,31 @@ export const CURIEX = Object.freeze({
     externalLinksLabel: 'Official Portals',
   },
   registration: {
-    opens: '2026-12-15',
-    opensLabel: '15 December 2026',
+    opens: '2027-01-25',
+    opensLabel: 'Expected late January 2027',
+    seatsLabel: '50 Seats (to be reconfirmed)',
+    deadlineLabel: 'To be confirmed',
+    selectionLabel: 'To be confirmed',
     url: null,
     fee: null,
-    note: 'Registration opens on 15 December 2026. Registration link will be announced.',
+    note: 'Registration is expected to open in late January 2027 through the official CURIE X website.',
   },
   EVENT_START_ISO,
   EVENT_END_ISO,
   timeline: {
     milestones: [
-      { title: 'Registration opens', date: '15 December 2026', dateIso: '2026-12-15' },
-      { title: 'Shortlist / selection announcement', date: 'To be confirmed / if applicable', dateIso: null },
-      { title: 'Team confirmation', date: 'To be confirmed / if applicable', dateIso: null },
-      { title: 'CURIE X begins', date: '9 January 2027 (tentative)', dateIso: '2027-01-09' },
-      { title: 'CURIE X concludes', date: '10 January 2027 (tentative)', dateIso: '2027-01-10' },
+      { title: 'Registration opens', date: 'Expected late January 2027', dateIso: '2027-01-25' },
+      { title: 'Shortlist / selection announcement', date: 'To be confirmed', dateIso: null },
+      { title: 'Team confirmation', date: 'To be confirmed', dateIso: null },
+      { title: 'CURIE X begins', date: '21 February 2027', dateIso: '2027-02-21' },
+      { title: 'CURIE X concludes', date: '22 February 2027', dateIso: '2027-02-22' },
     ],
   },
   schedule: {
-    timezone: 'All times in IST (Asia/Kolkata).',
+    timezone: 'All times in Indian Standard Time (IST).',
     days: [
-      { id: 'day1', label: 'Day 1', date: 'Saturday, 9 January 2027 (tentative)', sessions: scheduleRows.day1 },
-      { id: 'day2', label: 'Day 2', date: 'Sunday, 10 January 2027 (tentative)', sessions: scheduleRows.day2 },
+      { id: 'day1', label: 'Day 1', date: 'Sunday, 21 February 2027', sessions: scheduleRows.day1 },
+      { id: 'day2', label: 'Day 2', date: 'Monday, 22 February 2027', sessions: scheduleRows.day2 },
     ],
   },
   experience: {
@@ -312,7 +320,7 @@ export const CURIEX = Object.freeze({
   },
   labels: {
     registrationFallback: 'Registration link will be announced',
-    registrationOpens: 'Opens 15 December 2026',
+    registrationOpens: 'Expected late January 2027',
     registrationOpen: 'Registration Open',
     register: 'Register',
     joinCommunity: 'Join Community',
@@ -385,9 +393,9 @@ export const CURIEX = Object.freeze({
   },
   faq: [
     { question: 'Who can participate?', answer: 'CURIE X is planned as a women-only Buildathon. Final student eligibility criteria will be published by the organisers.' },
-    { question: 'When is CURIE X?', answer: 'The event is tentatively scheduled for 9–10 January 2027.' },
-    { question: 'When does registration open?', answer: 'Registration is scheduled to open on 15 December 2026. The official registration link will be published here.' },
-    { question: 'Where will the event take place?', answer: 'The venue is yet to be announced.' },
+    { question: 'When is CURIE X?', answer: 'The event is scheduled for 21–22 February 2027.' },
+    { question: 'When does registration open?', answer: 'Registration is expected to open in late January 2027 through the official CURIE X website.' },
+    { question: 'Where will the event take place?', answer: 'Rajiv Gandhi Institute of Technology (RIT), Kottayam, Kerala.' },
     { question: 'Is CURIE X a Buildathon or a workshop?', answer: 'It is a two-day event featuring a 24-hour women-only Buildathon alongside technical sessions, workshops, mentoring and networking.' },
     { question: 'Do I need prior Signal Processing knowledge?', answer: 'The programme includes an introductory session. Final prerequisites, if any, will be announced by the organisers.' },
     { question: 'What are the Buildathon tracks?', answer: 'The proposed tracks are SHIELD, VITALIS and NOVA. Final track descriptions and rules will be published here.' },
@@ -400,8 +408,8 @@ export const CURIEX = Object.freeze({
     { question: 'How can I contact the organisers?', answer: 'Contact the organisers at the number listed in the Contact section for event-related discrepancies and queries.' },
   ],
   seo: {
-    title: 'CURIE X — Women in Signal Processing | IEEE SPS Kerala Chapter',
-    description: "CURIE X is a women-only 24-hour Buildathon by IEEE SPS Kerala Chapter's WISP initiative. Curious women students learn, collaborate and build.",
+    title: 'CURIE X 2027 — Women in Technology & Innovation Conclave | WISP IEEE SPS Kerala',
+    description: 'Born from curiosity. Built for what’s next. Two days of technical exploration, mentoring, an Agentic AI workshop, and a 24-hour Buildathon on 21–22 February 2027 at RIT Kottayam.',
     openGraphImage: '/assets/minerva-hero-bg.jpg',
   },
   accessibility: {

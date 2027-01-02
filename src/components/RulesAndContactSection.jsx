@@ -12,10 +12,8 @@ import {
  */
 export default function RulesAndContactSection() {
   const wispEmailId = useId();
-  const spsEmailId = useId();
-  const phoneId = useId();
-
-  const cleanTel = EVENT_CONTACT.phone ? EVENT_CONTACT.phone.replace(/\s+/g, '') : '';
+  const basePhoneId = useId();
+  const teamContacts = EVENT_CONTACT.organisingCommittee || [];
 
   return (
     <section id="contact" className="section section--sheet section--rules-contact" aria-labelledby="rules-contact-heading">
@@ -25,37 +23,37 @@ export default function RulesAndContactSection() {
             Contact &amp; <em>organisers.</em>
           </h2>
           <p className="section-subtitle">
-            Direct organiser contacts for delegate, team, and partnership inquiries.
+            For information and enquiries, reach out directly to the CURIE X organising team.
           </p>
         </header>
 
         <div className="rules-contact-grid rules-contact-grid--single">
           {/* Organiser Contact & Registration Desk Card */}
           <div className="rc-card rc-card--contact reveal-card">
-            <p className="rc-card__kicker">EVENT CONTACT &amp; QUERIES</p>
-            <h3>Reach the <CuriexLogo variant="inline" ariaLabel="CURIE X" /> Organising Desk</h3>
+            <p className="rc-card__kicker">CONTACT THE ORGANISING TEAM</p>
+            <h3>Reach the <CuriexLogo variant="inline" ariaLabel="CURIE X" /> Organising Team</h3>
             <p className="body-copy">
-              Questions on eligibility, solo matchmaking, sponsorship, or campus logistics? Connect directly with WISP Kerala &amp; IEEE SPS SBC RIT.
+              Questions on registration, eligibility, tracks, or venue logistics at RIT Kottayam? Connect directly with our coordinators.
             </p>
 
             <dl className="rc-contact-dl">
+              {teamContacts.map((member, idx) => {
+                const phoneElId = `${basePhoneId}-${idx}`;
+                const cleanTel = member.phone.replace(/\s+/g, '');
+                return (
+                  <div key={member.phone}>
+                    <dt>{member.name} · {member.role}</dt>
+                    <dd className="rc-copy-dd">
+                      <a id={phoneElId} href={`tel:+91${cleanTel}`} className="inline-link">
+                        {member.phone}
+                      </a>
+                      <CopyButton targetId={phoneElId} ariaLabel={`Copy ${member.name}'s phone number`} />
+                    </dd>
+                  </div>
+                );
+              })}
               <div>
-                <dt>Event Contact</dt>
-                <dd>{EVENT_CONTACT.name}</dd>
-              </div>
-              {EVENT_CONTACT.showPhone && EVENT_CONTACT.phone && (
-                <div>
-                  <dt>Phone</dt>
-                  <dd className="rc-copy-dd">
-                    <a id={phoneId} href={`tel:${cleanTel}`} className="inline-link">
-                      {EVENT_CONTACT.phone}
-                    </a>
-                    <CopyButton targetId={phoneId} ariaLabel="Copy organiser phone number" />
-                  </dd>
-                </div>
-              )}
-              <div>
-                <dt>CURIE X WISP Desk</dt>
+                <dt>Official Email</dt>
                 <dd className="rc-copy-dd">
                   <a id={wispEmailId} href={`mailto:${EVENT_CONTACT.email}`} className="inline-link">
                     {EVENT_CONTACT.email}
@@ -64,23 +62,18 @@ export default function RulesAndContactSection() {
                 </dd>
               </div>
               <div>
-                <dt>IEEE SPS Kerala Chapter</dt>
-                <dd className="rc-copy-dd">
-                  <a id={spsEmailId} href="mailto:ieeespskerala@gmail.com" className="inline-link">
-                    ieeespskerala@gmail.com
-                  </a>
-                  <CopyButton targetId={spsEmailId} ariaLabel="Copy IEEE SPS Kerala Chapter email address" />
-                </dd>
+                <dt>Venue</dt>
+                <dd>Rajiv Gandhi Institute of Technology (RIT), Kottayam, Kerala</dd>
               </div>
               <div>
-                <dt>Registration Opens</dt>
-                <dd>{EVENT_REGISTRATION.opensLabel}</dd>
+                <dt>Registration &amp; Seats</dt>
+                <dd>{EVENT_REGISTRATION.opensLabel} · 50 Seats Available</dd>
               </div>
             </dl>
 
             <div className="rc-card__actions">
               <a
-                href={`mailto:${EVENT_CONTACT.email}?subject=CURIE%20X%20Event%20Query`}
+                href={`mailto:${EVENT_CONTACT.email}?subject=CURIE%20X%202027%20Event%20Enquiry`}
                 className="btn btn--primary"
               >
                 <span>Email Organisers</span>

@@ -108,11 +108,11 @@ export default function MobileNavDrawer({ ref, activeSection = '', onOpenRegiste
         </div>
 
         <p className="mobile-drawer__meta-strip">
-          <span>9–10 Jan 2027</span>
+          <span>21–22 Feb 2027</span>
           <span aria-hidden="true">·</span>
           <span>RIT Kottayam</span>
           <span aria-hidden="true">·</span>
-          <span>Women-Only</span>
+          <span>50 Seats</span>
         </p>
 
         <nav className="mobile-drawer__nav" aria-label="Mobile navigation">

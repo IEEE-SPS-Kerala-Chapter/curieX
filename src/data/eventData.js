@@ -9,10 +9,10 @@ export const SPS_LOGO_ONLINE = '/assets/logos/ieee-sps-kerala.webp';
 export const EVENT_DETAILS = {
   dateLabel: 'Event Dates',
   dateValue: CURIEX.event.dateRange,
-  countdownTargetIso: EVENT_START_ISO || '2027-01-09T08:00:00+05:30',
+  countdownTargetIso: EVENT_START_ISO || '2027-02-21T08:00:00+05:30',
   registrationNote: CURIEX.registration.opensLabel,
   venueLabel: 'Venue',
-  venueValue: 'RIT Kottayam, Kerala (TBA)',
+  venueValue: 'RIT Kottayam, Kerala',
   venueSub: 'Rajiv Gandhi Institute of Technology',
 };
 
@@ -30,20 +30,20 @@ export const EVENT_REGISTRATION = CURIEX.registration;
 export const ABOUT_ENTITIES = [
   {
     id: 'curiex',
-    badge: 'THE FLAGSHIP SYMPOSIUM',
-    title: 'About CurieX',
-    subtitle: 'Women in Signal Processing & Buildathon',
+    badge: 'WOMEN IN TECH CONCLAVE',
+    title: 'About CURIE X',
+    subtitle: 'Women in Technology & Innovation Conclave',
     logoType: 'curiex',
     href: '#hero',
     linkLabel: 'Explore the Program',
     description:
-      'A two-day women-only flagship combining technical talks, an Agentic AI workshop, and a 24-hour Buildathon to build real-world prototypes.',
-    highlights: ['Two-Day Women-Only Cohort', 'Keynotes, Panels & Agentic Lab', 'Practical Impact Buildathon'],
+      'A two-day women-only conclave by WISP, IEEE SPS Kerala Chapter uniting Signal Processing talks, mentoring, an Agentic AI workshop, and a 24-hour Buildathon.',
+    highlights: ['Two-Day Women-Only Conclave', 'Talks, Mentoring & Agentic AI', '24-Hour Buildathon'],
   },
   {
     id: 'spskc',
     badge: 'PARENT SOCIETY CHAPTER',
-    title: 'About IEEE SPS KC',
+    title: 'IEEE SPS Kerala Chapter',
     subtitle: 'IEEE Signal Processing Society Kerala Chapter',
     logoType: 'image',
     logoSrc: SPS_LOGO_ONLINE,
@@ -54,14 +54,14 @@ export const ABOUT_ENTITIES = [
     linkLabel: 'Visit ieeespskc.in',
     external: true,
     description:
-      'Advances signal processing across Kerala through technical events, distinguished lectures, research engagement, and statewide student activities.',
-    highlights: ['Distinguished Lectures & Labs', 'Industry–Academia Bridge', 'Statewide Student Network'],
+      'Brings together students and professionals interested in Signal Processing, supporting technical learning, professional development, and real-world applications.',
+    highlights: ['Technical Learning', 'Professional Development', 'Signal Processing Community'],
   },
   {
     id: 'wisp',
     badge: 'WOMEN IN SIGNAL PROCESSING',
-    title: 'About IEEE SPS KC WISP',
-    subtitle: 'IEEE SPS Kerala Chapter WISP Initiative',
+    title: 'WISP, Kerala',
+    subtitle: 'Women in Signal Processing, Kerala',
     logoType: 'image',
     logoSrc: '/assets/logos/wisp-kerala.webp',
     logoAlt: 'IEEE SPS Kerala Chapter WISP — Women in Signal Processing',
@@ -71,92 +71,83 @@ export const ABOUT_ENTITIES = [
     linkLabel: 'WISP Global Portal',
     external: true,
     description:
-      'Champions women in signal processing across Kerala through mentorship, hands-on technical opportunities, and leadership pathways.',
-    highlights: ['Women-Led Technical Mentorship', 'Cross-Campus Peer Sisterhood', 'Research & Career Pathways'],
+      'The women-focused initiative of IEEE SPS Kerala Chapter creating supportive opportunities to learn, connect, collaborate, and build technical capabilities.',
+    highlights: ['Supportive Community', 'Technical Exploration', 'Mentorship & Innovation'],
   },
   {
     id: 'sbscrit',
-    badge: 'HOST STUDENT BRANCH CHAPTER',
-    title: 'About IEEE SPS SBC RIT',
+    badge: 'HOST STUDENT BRANCH',
+    title: 'IEEE Student Branch, RIT Kottayam',
     subtitle: 'Rajiv Gandhi Institute of Technology, Kottayam',
     logoType: 'rit-crest',
     logoSrc: '/assets/logos/ieee-sps-sbc-rit.webp',
-    logoAlt: 'IEEE SB RIT — IEEE SPS Student Branch Chapter RIT Kottayam',
+    logoAlt: 'IEEE SB RIT — IEEE Student Branch RIT Kottayam',
     logoWidth: 165,
     logoHeight: 40,
     href: 'https://www.rit.ac.in/',
     linkLabel: 'RIT Kottayam',
     external: true,
     description:
-      'The RIT Kottayam campus chapter driving student-led technical workshops, hands-on prototyping, and local coordination for CurieX.',
-    highlights: ['Host Campus Innovation Hub', 'Student-Led Technical Execution', 'Hands-On Prototyping Culture'],
+      'The student community at Rajiv Gandhi Institute of Technology, Kottayam, contributing to student-led technical engagement and local coordination for CURIE X.',
+    highlights: ['Host Campus', 'Student-Led Engagement', 'Local Coordination'],
   },
 ];
 
 /**
- * Five women-centered Buildathon tracks.
- * Problem statements are marked as editable placeholders ready for final curation.
+ * Three women-centered Buildathon tracks (SHIELD, VITALIS, NOVA).
  */
 export const WOMEN_TRACKS = [
   {
-    id: 'womens-health',
-    numeral: 'TRACK 1',
-    mythic: 'SANCTUM OF HYGIEIA',
-    title: 'Women’s Health, Maternal & Reproductive Care',
+    id: 'shield',
+    numeral: 'TRACK 1 · SHIELD',
+    shortCode: 'SHIELD',
+    mythic: 'WOMEN’S SAFETY & SECURE MOBILITY',
+    title: 'SHIELD — Women’s Safety and Secure Mobility',
     summary:
-      'Design non-invasive, affordable signal-processing and intelligent sensing tools addressing under-researched gaps in women’s clinical, maternal, hormonal, and preventive healthcare.',
-    problemStatement:
-      '[Placeholder Problem Statement] Develop a low-cost, privacy-preserving biosignal or symptom-intelligence prototype that detects early maternal, menstrual, or anemia-related health risks from wearable or smartphone sensors.',
-    tags: ['Maternal Telemetry', 'PCOS & Anemia Screening', 'Wearable Biosignals'],
-    registerLabel: 'Track 1 — Women’s Health & Maternal Care',
+      'Develop technologies that strengthen women’s safety and independence in public spaces, workplaces, campuses and transportation. The track focuses on secure mobility and effective emergency response.',
+    tags: [
+      'Smart SOS wearables',
+      'Discreet distress alerts',
+      'AI-based safer-route planning',
+      'Public transport & campus safety',
+      'Emergency response & privacy-focused location sharing',
+    ],
+    registerLabel: 'SHIELD — Women’s Safety & Secure Mobility',
   },
   {
-    id: 'personal-safety',
-    numeral: 'TRACK 2',
-    mythic: 'AEGIS OF PROTECTION',
-    title: 'Personal Safety, Transit & Emergency Response',
+    id: 'vitalis',
+    numeral: 'TRACK 2 · VITALIS',
+    shortCode: 'VITALIS',
+    mythic: 'WOMEN’S HEALTH & WELLBEING',
+    title: 'VITALIS — Women’s Health and Wellbeing',
     summary:
-      'Engineer resilient, low-latency safety systems that empower women during daily commutes, campus movement, and solo travel—even in noisy or low-connectivity environments.',
-    problemStatement:
-      '[Placeholder Problem Statement] Craft an edge-capable acoustic distress classifier, discreet wearable SOS trigger, or intelligent route-risk guardian that alerts trusted networks with minimal false positives.',
-    tags: ['Acoustic Distress AI', 'Discreet SOS Hardware', 'Offline-First Safety'],
-    registerLabel: 'Track 2 — Personal Safety & Emergency Response',
+      'Create technology-driven solutions for women’s health needs, including menstrual, reproductive, maternal and preventive healthcare. The goal is to make healthcare more accessible and personalised.',
+    tags: [
+      'Smart menstrual tracking',
+      'Wearable health monitoring',
+      'Pregnancy & postpartum support',
+      'Early health-risk detection',
+      'AI-assisted & reproductive healthcare',
+      'Menopause management tools',
+    ],
+    registerLabel: 'VITALIS — Women’s Health & Wellbeing',
   },
   {
-    id: 'workplace-equity',
-    numeral: 'TRACK 3',
-    mythic: 'LOOM OF ATHENA',
-    title: 'Workplace Equity, Accessibility & Assistive Tech',
+    id: 'nova',
+    numeral: 'TRACK 3 · NOVA',
+    shortCode: 'NOVA',
+    mythic: 'INCLUSION & OPPORTUNITY',
+    title: 'NOVA — Inclusion and Opportunity',
     summary:
-      'Build inclusive engineering tools that dismantle barriers for women in STEM, hybrid workplaces, and accessibility contexts through bias-aware audio, vision, and assistive interfaces.',
-    problemStatement:
-      '[Placeholder Problem Statement] Create an assistive speech/vision tool, ergonomic workplace companion, or bias-mitigated communication aid tailored to women engineers, mothers returning to tech, or differently abled professionals.',
-    tags: ['Assistive Speech & Vision', 'Inclusive Ergonomics', 'Bias-Aware AI'],
-    registerLabel: 'Track 3 — Workplace Equity & Assistive Tech',
-  },
-  {
-    id: 'mental-wellbeing',
-    numeral: 'TRACK 4',
-    mythic: 'SERENITY OF MNEMOSYNE',
-    title: 'Mental Wellbeing, Stress & Caregiver Support',
-    summary:
-      'Combine physiological signals, voice prosody, and empathetic agentic workflows to recognize burnout, postpartum fatigue, and invisible caregiving load before crisis points.',
-    problemStatement:
-      '[Placeholder Problem Statement] Design an on-device stress, sleep-quality, or vocal-fatigue analyzer paired with a compassionate agentic support companion that safeguards user privacy.',
-    tags: ['HRV & Sleep Analytics', 'Vocal Stress Signals', 'Postpartum & Burnout Aid'],
-    registerLabel: 'Track 4 — Mental Wellbeing & Caregiver Support',
-  },
-  {
-    id: 'rural-empowerment',
-    numeral: 'TRACK 5',
-    mythic: 'TORCH OF DEMETER',
-    title: 'Rural Empowerment, Financial & Digital Inclusion',
-    summary:
-      'Unlock economic independence and digital agency for women in semi-urban and rural communities using vernacular speech interfaces, smart agri-sensing, and accessible micro-enterprise tools.',
-    problemStatement:
-      '[Placeholder Problem Statement] Build a low-resource Malayalam/Indic voice-first financial assistant or ultra-low-power sensor-intelligence kit supporting women-led self-help groups and rural enterprises.',
-    tags: ['Indic Voice AI', 'Micro-Enterprise IoT', 'Vernacular Accessibility'],
-    registerLabel: 'Track 5 — Rural Empowerment & Digital Inclusion',
+      'Build inclusive technologies that address barriers in education, employment, accessibility and financial independence—helping women access equal opportunities to learn, work and lead.',
+    tags: [
+      'Gender-bias detection in AI',
+      'Technology-learning platforms',
+      'Financial independence tools',
+      'Assistive technologies',
+      'Accessible workplace & entrepreneur tools',
+    ],
+    registerLabel: 'NOVA — Inclusion & Opportunity',
   },
 ];
 
@@ -164,43 +155,69 @@ function inferSessionFormat(title) {
   const lower = title.toLowerCase();
   if (lower.includes('agentic') || lower.includes('workshop')) return 'Agentic Workshop';
   if (lower.includes('mentor')) return 'Mentoring Circle';
+  if (lower.includes('panelist') || lower.includes('panel')) return 'Panel';
   if (lower.includes('buildathon')) return '24-Hr Buildathon';
   if (lower.includes('presentation')) return 'Jury Demos';
   if (lower.includes('award') || lower.includes('closing')) return 'Valedictory';
   if (lower.includes('inauguration') || lower.includes('registration')) return 'Ceremony';
   if (lower.includes('team formation')) return 'Matchmaking';
   if (lower.includes('lunch') || lower.includes('tea break') || lower.includes('breakfast') || lower.includes('dinner')) return 'Refreshments';
-  if (lower.includes('game') || lower.includes('icebreaking')) return 'Interactive';
+  if (lower.includes('game') || lower.includes('ice breaking') || lower.includes('icebreaking')) return 'Interactive';
   return 'Session';
 }
 
+function inferSessionImage(title) {
+  const lower = title.toLowerCase();
+  if (lower.includes('registration')) return '/assets/schedule/registration.jpg';
+  if (lower.includes('inauguration')) return '/assets/schedule/inauguration.jpg';
+  if (lower.includes('sps domain') || lower.includes('introductory session')) return '/assets/schedule/sps-session.jpg';
+  if (lower.includes('ice breaking') || lower.includes('icebreaking')) return '/assets/schedule/ice-breaking.jpg';
+  if (lower.includes('panelist') || lower.includes('panel')) return '/assets/schedule/panel-session.jpg';
+  if (lower.includes('influencer')) return '/assets/schedule/influencer-session.jpg';
+  if (lower.includes('tea break')) return '/assets/schedule/tea-break.jpg';
+  if (lower.includes('agentic') || lower.includes('workshop')) return '/assets/schedule/agentic-ai-workshop.jpg';
+  if (lower.includes('campfire') || lower.includes('dinner')) return '/assets/schedule/campfire.jpg';
+  if (lower.includes('mentor')) return '/assets/schedule/mentoring-circle.jpg';
+  if (lower.includes('team formation') || lower.includes('brainstorming')) return '/assets/schedule/team-brainstorming.jpg';
+  if (lower.includes('buildathon phase 2')) return '/assets/schedule/sprint-phase2.jpg';
+  if (lower.includes('buildathon')) return '/assets/schedule/sprint-phase1.jpg';
+  if (lower.includes('game') || lower.includes('denoise')) return '/assets/schedule/signal-game.jpg';
+  if (lower.includes('breakfast')) return '/assets/schedule/breakfast.jpg';
+  if (lower.includes('presentation')) return '/assets/schedule/presentation-phase.jpg';
+  if (lower.includes('award') || lower.includes('closing')) return '/assets/schedule/awards-closing.jpg';
+  if (lower.includes('lunch')) return '/assets/schedule/lunch.jpg';
+  return '/assets/schedule/sps-session.jpg';
+}
+
 /**
- * Chronological two-day schedule sourced from `src/content/curiex.js` (origin/main)
- * and formatted for the auto-scrolling horizontal timeline UI.
+ * Chronological two-day schedule sourced from `src/content/curiex.js`
+ * and formatted for the timeline UI (all timings in IST).
  */
 export const SCHEDULE_DAYS = {
   day1: {
     id: 'day1',
-    label: 'DAY 1 · THE LYCEUM',
+    label: 'DAY 1 · 21 FEBRUARY 2027',
     sub: CURIEX.schedule.days[0].date,
-    dateBadge: 'Sat · 9 Jan 2027 (IST)',
+    dateBadge: 'Sun · 21 Feb 2027 (IST)',
     items: CURIEX.schedule.days[0].sessions.map((s, idx) => ({
       step: String(idx + 1).padStart(2, '0'),
       time: s.time,
       format: inferSessionFormat(s.title),
+      image: inferSessionImage(s.title),
       title: s.title,
       desc: s.description,
     })),
   },
   day2: {
     id: 'day2',
-    label: 'DAY 2 · THE ARENA',
+    label: 'DAY 2 · 22 FEBRUARY 2027',
     sub: CURIEX.schedule.days[1].date,
-    dateBadge: 'Sun · 10 Jan 2027 (IST)',
+    dateBadge: 'Mon · 22 Feb 2027 (IST)',
     items: CURIEX.schedule.days[1].sessions.map((s, idx) => ({
       step: String(idx + 1).padStart(2, '0'),
       time: s.time,
       format: inferSessionFormat(s.title),
+      image: inferSessionImage(s.title),
       title: s.title,
       desc: s.description,
     })),
@@ -212,7 +229,7 @@ export const SPEAKER_CATEGORIES = [
   { id: 'talk', label: 'Talk Sessions' },
   { id: 'panel', label: 'Panel Discussions' },
   { id: 'workshop', label: 'Agentic Workshop' },
-  { id: 'mentor', label: 'Buildathon Mentors' },
+  { id: 'mentor', label: 'Mentoring Circles' },
 ];
 
 /**
@@ -220,106 +237,93 @@ export const SPEAKER_CATEGORIES = [
  */
 export const SPEAKERS_LIST = [
   {
+    id: 'spk-talk-seema',
+    name: 'Seema',
+    initials: 'SE',
+    category: 'talk',
+    categoryLabel: 'SPS Domain · Talk',
+    role: 'Signal Processing Domain Speaker',
+    org: 'Day 1 · 11:00 AM – 12:00 PM',
+    sessionTitle: 'Introductory Session to the SPS Domain',
+    bio: 'Introduces the fundamentals of Signal Processing and explores how signal-based technologies are applied to solve real-world challenges.',
+    photo: null,
+    isPlaceholder: false,
+  },
+  {
     id: 'spk-talk-arunima',
-    name: 'Arunima Mam',
+    name: 'Arunima',
     initials: 'AR',
     category: 'talk',
     categoryLabel: 'Influencer Session · Talk',
     role: 'Featured Guest Speaker',
-    org: 'CURIE X Day 1 · 3:00 – 4:00 PM',
-    sessionTitle: 'Influencer Session: Inspiring Women in Engineering & Tech',
-    bio: 'Featured Day 1 guest session celebrating women’s leadership, creative problem solving, and career journeys in technology.',
+    org: 'Day 1 · 3:30 – 4:30 PM',
+    sessionTitle: 'Influencer Session: Inspiring Women in Technology',
+    bio: 'Featured Day 1 guest session celebrating women’s journeys, creative problem solving, and leadership in technology.',
     photo: null,
     isPlaceholder: false,
   },
   {
     id: 'spk-talk-adil',
-    name: 'Adil Chottan',
-    initials: 'AC',
+    name: 'Adil',
+    initials: 'AD',
     category: 'talk',
-    categoryLabel: 'Interactive · Icebreaking',
+    categoryLabel: 'Interactive · Ice Breaking',
     role: 'Session Facilitator',
-    org: 'CURIE X Day 1 · 1:00 – 2:00 PM',
-    sessionTitle: 'Interactive Icebreaking & Community Energizer',
-    bio: 'Leads the Day 1 interactive icebreaking session bringing together participants across colleges before technical circles and the Buildathon.',
+    org: 'Day 1 · 1:00 – 2:30 PM',
+    sessionTitle: 'Ice Breaking & Community Energizer',
+    bio: 'Leads the Day 1 interactive ice breaking session bringing together participants across colleges before technical circles and the Buildathon.',
+    photo: null,
+    isPlaceholder: false,
+  },
+  {
+    id: 'spk-workshop-codex',
+    name: 'Codex Collab',
+    initials: 'CX',
+    category: 'workshop',
+    categoryLabel: 'Agentic AI Workshop · 3 Hrs',
+    role: 'Hands-On Workshop Partner',
+    org: 'Day 1 · 4:45 – 7:45 PM',
+    sessionTitle: 'Workshop on Agentic AI',
+    bio: 'Three-hour hands-on workshop introducing Agentic AI and intelligent systems through practical, guided learning.',
+    photo: null,
+    isPlaceholder: false,
+  },
+  {
+    id: 'spk-mentor-wesat',
+    name: 'Sheril Chechi (WeSat)',
+    initials: 'SC',
+    category: 'mentor',
+    categoryLabel: 'Mentoring Circle · Day 1',
+    role: 'WeSat Mentor',
+    org: 'Day 1 · 9:30 – 10:30 PM',
+    sessionTitle: 'Mentoring Circle (WeSat)',
+    bio: 'Connects participants with experienced professionals to discuss career pathways, technical ownership, and Buildathon strategy.',
     photo: null,
     isPlaceholder: false,
   },
   {
     id: 'spk-panel-1',
-    name: 'Panelist Reveal 1',
-    initials: 'P1',
+    name: 'Women Entrepreneurs Panel',
+    initials: 'WP',
     category: 'panel',
-    categoryLabel: 'Panel Discussion · LOUD',
-    role: 'Signal Processing Academic Lead',
-    org: 'IEEE SPS Kerala Chapter',
-    sessionTitle: 'LOUD Session & Panel: Women Shaping Deep-Tech Frontiers',
-    bio: 'Distinguished academic and industry panel voices on signal processing research, ethics, and deep-tech leadership.',
+    categoryLabel: 'Panelist Session · Day 1',
+    role: 'Women Innovators & Entrepreneurs',
+    org: 'Day 1 · 2:30 – 3:30 PM',
+    sessionTitle: 'Panelist Session: Building Ventures & Leading Innovation',
+    bio: 'Conversations with women innovators and entrepreneurs on building ventures, overcoming barriers, and leading technology teams.',
     photo: null,
     isPlaceholder: true,
-  },
-  {
-    id: 'spk-panel-2',
-    name: 'Panelist Reveal 2',
-    initials: 'P2',
-    category: 'panel',
-    categoryLabel: 'Panel Discussion',
-    role: 'Engineering Director & WISP Advocate',
-    org: 'Semiconductor & Embedded Industry',
-    sessionTitle: 'Panel: From Student Branch Chapters to Tech Leadership',
-    bio: 'Industry leadership perspectives on women in hardware, R&D teams, and patent mentorship.',
-    photo: null,
-    isPlaceholder: true,
-  },
-  {
-    id: 'spk-workshop-1',
-    name: 'Workshop Lead 1',
-    initials: 'W1',
-    category: 'workshop',
-    categoryLabel: 'Agentic Workshop Lead',
-    role: 'Applied AI & Agent Systems Engineer',
-    org: 'Day 1 · 5:15 – 8:15 PM Agentic AI Lab',
-    sessionTitle: 'Workshop based on Agentic AI & Signal Pipelines',
-    bio: 'Hands-on session exploring autonomous AI agents paired with real-time audio, biomedical, and sensor signal workflows.',
-    photo: null,
-    isPlaceholder: true,
-  },
-  {
-    id: 'spk-workshop-2',
-    name: 'Workshop Lead 2',
-    initials: 'W2',
-    category: 'workshop',
-    categoryLabel: 'Agentic Workshop Co-Lead',
-    role: 'ML Systems Researcher',
-    org: 'Edge AI & Signal Lab',
-    sessionTitle: 'Workshop: Deploying Lightweight Agentic Copilots on Edge Devices',
-    bio: 'Practical walkthrough of quantized inference, streaming agents, and Buildathon starter kits.',
-    photo: null,
-    isPlaceholder: true,
-  },
-  {
-    id: 'spk-mentor-wesat',
-    name: 'WeSat Mentoring Circle',
-    initials: 'WS',
-    category: 'mentor',
-    categoryLabel: 'Mentoring Circle · Day 1',
-    role: 'WeSat Mentors',
-    org: 'Day 1 · 4:00 – 5:00 PM Mentoring Circle',
-    sessionTitle: 'WeSat Mentoring Circle & Buildathon Guidance',
-    bio: 'Dedicated peer and domain mentoring circle guiding participants on engineering ownership, problem framing, and prototype strategy.',
-    photo: null,
-    isPlaceholder: false,
   },
   {
     id: 'spk-mentor-2',
-    name: 'Buildathon Mentor Circle',
+    name: 'Buildathon Mentors & Panel',
     initials: 'BM',
     category: 'mentor',
-    categoryLabel: 'Buildathon Mentors',
+    categoryLabel: 'Buildathon Guidance',
     role: 'IEEE SPS Domain & Industry Mentors',
     org: 'Day 2 · Overnight Buildathon',
-    sessionTitle: 'Mentoring Across All Five Women’s Impact Tracks',
-    bio: 'One-on-one technical guidance on signal processing depth, hardware-software integration, and jury demos.',
+    sessionTitle: 'Mentoring Across SHIELD, VITALIS & NOVA',
+    bio: 'Guidance on problem framing, hardware/software prototyping, and live demonstrations across all three Buildathon tracks.',
     photo: null,
     isPlaceholder: true,
   },

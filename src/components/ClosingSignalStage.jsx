@@ -223,18 +223,18 @@ export default function ClosingSignalStage({ onRegister }) {
 
       <div className="container closing-stage__inner">
         <h2 id="closing-stage-heading" className="closing-stage__title">
-          See you under
+          Ready to explore,
           <br />
-          the <em>Aegis.</em>
+          connect &amp; <em>create?</em>
         </h2>
 
         <p className="closing-stage__meta">
-          {EVENT_DETAILS.dateValue} · {EVENT_DETAILS.venueValue} · Women-Only Buildathon
+          {EVENT_DETAILS.dateValue} · {EVENT_DETAILS.venueValue} · 50 Seats · Expected Late January 2027
         </p>
 
         <div className="closing-stage__actions">
           <button type="button" className="btn btn--pearl" onClick={onRegister}>
-            <span>Register Your Spot</span>
+            <span>Register for CURIE X</span>
             <span className="btn__disc" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                 <path d="M3.5 8H12.5M9 4.5L12.5 8L9 11.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

@@ -44,21 +44,18 @@ function LazyHologramStage({ trackId, theme, holoLabel }) {
 }
 
 /**
- * Distinct Minerva jewel palettes & topic-specific 3D hologram descriptors
- * for the five stacking dossier folders.
+ * Distinct jewel palettes & topic-specific 3D hologram descriptors
+ * for the three stacking Buildathon track folders (SHIELD, VITALIS, NOVA).
  */
 const FOLDER_THEMES = [
-  { theme: 'crimson', tabOffset: '0%', holoLabel: '3D HOLOGRAM · HEART & ECG BIOSIGNAL' },
-  { theme: 'obsidian', tabOffset: '18%', holoLabel: '3D HOLOGRAM · AEGIS SHIELD & SOS RADAR' },
-  { theme: 'gold', tabOffset: '36%', holoLabel: '3D HOLOGRAM · SCALES OF EQUITY' },
-  { theme: 'marble', tabOffset: '54%', holoLabel: '3D HOLOGRAM · SERENITY LOTUS' },
-  { theme: 'plum', tabOffset: '72%', holoLabel: '3D HOLOGRAM · SIGNAL TOWER & GLOBE' },
+  { theme: 'crimson', tabOffset: '0%', holoLabel: '3D HOLOGRAM · SHIELD & SOS RADAR' },
+  { theme: 'obsidian', tabOffset: '33%', holoLabel: '3D HOLOGRAM · VITALIS HEART & ECG' },
+  { theme: 'gold', tabOffset: '66%', holoLabel: '3D HOLOGRAM · INCLUSION & OPPORTUNITY' },
 ];
 
 /**
- * Scroll-stacking Minerva Dossier Folder Deck for CURIE X's Five Women's Impact Tracks.
- * Each folder pairs clean editorial copy at the top with a live rotating 3D dot-matrix
- * topic hologram directly underneath.
+ * Scroll-stacking Dossier Folder Deck for CURIE X's Three Buildathon Tracks
+ * (SHIELD, VITALIS, NOVA), pairing track scope and example areas with a live 3D hologram.
  */
 export default function TracksFolderDeck({ onRegisterTrack }) {
   return (
@@ -66,11 +63,11 @@ export default function TracksFolderDeck({ onRegisterTrack }) {
       <div className="container">
         <header className="section-header section-header--center reveal-header">
           <h2 id="tracks-heading" className="section-title section-title--editorial">
-            Five tracks for <em>women.</em>
+            Three tracks for <em>women.</em>
           </h2>
         </header>
 
-        <div className="dossier-deck" role="list" aria-label="Five Women's Impact Tracks">
+        <div className="dossier-deck" role="list" aria-label="CURIE X Buildathon Tracks">
           {WOMEN_TRACKS.map((track, idx) => {
             const meta = FOLDER_THEMES[idx % FOLDER_THEMES.length];
             return (
@@ -87,12 +84,19 @@ export default function TracksFolderDeck({ onRegisterTrack }) {
                   </div>
                 </div>
 
-                {/* Folder body: clean editorial header row + 3D dot hologram stage directly beneath */}
+                {/* Folder body: editorial copy + example areas + 3D dot hologram stage */}
                 <div className="dossier-folder__body">
                   <div className="dossier-folder__top">
                     <div className="dossier-folder__copy">
                       <h3 className="dossier-folder__title">{track.title}</h3>
                       <p className="dossier-folder__summary">{track.summary}</p>
+                      {track.tags?.length > 0 && (
+                        <ul className="dossier-folder__tags" aria-label={`${track.shortCode} example areas`}>
+                          {track.tags.map((tag) => (
+                            <li key={tag}>{tag}</li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
 
                     <div className="dossier-folder__foot">
@@ -101,7 +105,7 @@ export default function TracksFolderDeck({ onRegisterTrack }) {
                         className="dossier-folder__cta"
                         onClick={() => onRegisterTrack?.(track.id)}
                       >
-                        <span>Register for {track.numeral}</span>
+                        <span>Register for {track.shortCode || track.numeral}</span>
                         <span className="dossier-folder__cta-disc" aria-hidden="true">
                           <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
                             <path
@@ -123,6 +127,10 @@ export default function TracksFolderDeck({ onRegisterTrack }) {
             );
           })}
         </div>
+
+        <p className="dossier-deck__release-note">
+          Problem statement release date and selection process will be confirmed by the organisers.
+        </p>
       </div>
     </section>
   );

@@ -6,11 +6,11 @@ import { useEffect, useMemo, useRef } from 'react';
  */
 function buildTrackPointCloud(trackId) {
   const pts = [];
-  const push = (x, y, z, accent = 0, size = 1) => {
-    pts.push({ x, y, z, accent, size });
+  const push = (x, y, z, accent = 0, size = 1, orbit = false) => {
+    pts.push({ x, y, z, accent, size, orbit });
   };
 
-  if (trackId === 'womens-health') {
+  if (trackId === 'vitalis' || trackId === 'womens-health') {
     // High-density 3D Sculpted Heart + Equatorial ECG Heartbeat Ring
     const rings = 18;
     const steps = 40;
@@ -43,7 +43,7 @@ function buildTrackPointCloud(trackId) {
       else if (p1 < 0.21) spike = -0.07;
       push(Math.cos(a) * rad, 0.05 + spike, Math.sin(a) * rad, Math.abs(spike) > 0.1 ? 1 : 0.4, Math.abs(spike) > 0.1 ? 1.25 : 0.85);
     }
-  } else if (trackId === 'personal-safety') {
+  } else if (trackId === 'shield' || trackId === 'personal-safety') {
     // High-density 3D Convex Heraldic Aegis Shield + Expanding 3D SOS Radar Ripples
     const rows = 26;
     for (let r = 0; r < rows; r++) {
@@ -74,6 +74,137 @@ function buildTrackPointCloud(trackId) {
         push(x, y, z, rIdx === 0 ? 1 : 0.35, rIdx === 0 ? 1.05 : 0.75);
       }
     });
+  } else if (trackId === 'nova') {
+    // High-density 3D Universal Inclusion & Accessibility Emblem + 3-Tier Opportunity Pedestal + 360° Orbiting Opportunity Network
+    const cy = -0.06;
+
+    // 1. Sculpted 3D Universal Inclusion / Accessibility Human Figure (outstretched welcoming arms)
+    // Head sphere centered at y = -0.50
+    const headCy = cy - 0.44;
+    const headR = 0.155;
+    for (let lat = 1; lat <= 7; lat++) {
+      const phi = (lat / 8) * Math.PI - Math.PI / 2;
+      const r = Math.cos(phi) * headR;
+      const y = headCy + Math.sin(phi) * headR;
+      const n = Math.max(8, Math.round(24 * Math.cos(phi)));
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        push(Math.cos(a) * r, y, Math.sin(a) * r, 1, 1.15);
+      }
+    }
+
+    // Sculpted 3D torso (y from -0.29 down to +0.11)
+    for (let row = 0; row <= 13; row++) {
+      const f = row / 13;
+      const y = cy - 0.23 + f * 0.36;
+      const rx = 0.165 - Math.sin(f * Math.PI) * 0.045;
+      const rz = 0.105 - Math.sin(f * Math.PI) * 0.025;
+      const n = 20;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        push(Math.cos(a) * rx, y, Math.sin(a) * rz, row === 0 || row === 13 ? 1 : 0.78, 1.02);
+      }
+    }
+
+    // Outstretched welcoming arms reaching upward-outward to the inclusion ring
+    [-1, 1].forEach((side) => {
+      for (let s = 0; s <= 20; s++) {
+        const f = s / 20;
+        const ax = side * (0.14 + f * 0.52);
+        const ay = cy - 0.20 - Math.sin(f * Math.PI * 0.55) * 0.14;
+        const armR = 0.052 * (1 - f * 0.26);
+        for (let k = 0; k < 6; k++) {
+          const ka = (k / 6) * Math.PI * 2;
+          push(ax, ay + Math.cos(ka) * armR, Math.sin(ka) * armR, f > 0.85 ? 1 : 0.85, f > 0.85 ? 1.2 : 0.98);
+        }
+      }
+    });
+
+    // Grounded stance legs reaching down to the stepped opportunity pedestal
+    [-1, 1].forEach((side) => {
+      for (let s = 0; s <= 16; s++) {
+        const f = s / 16;
+        const lx = side * (0.07 + f * 0.21);
+        const ly = cy + 0.13 + f * 0.48;
+        const legR = 0.055 * (1 - f * 0.25);
+        for (let k = 0; k < 6; k++) {
+          const ka = (k / 6) * Math.PI * 2;
+          push(lx + Math.cos(ka) * legR, ly, Math.sin(ka) * legR, f > 0.88 ? 1 : 0.8, 0.98);
+        }
+      }
+    });
+
+    // 2. Double 3D Inclusion Frame Ring framing the figure (with front/back thickness)
+    [
+      { rad: 0.78, zOff: 0, count: 96, accent: 1, size: 1.18 },
+      { rad: 0.86, zOff: 0.055, count: 84, accent: 0.62, size: 0.92 },
+      { rad: 0.86, zOff: -0.055, count: 84, accent: 0.62, size: 0.92 },
+    ].forEach((ring) => {
+      for (let i = 0; i < ring.count; i++) {
+        const a = (i / ring.count) * Math.PI * 2;
+        push(Math.cos(a) * ring.rad, cy + Math.sin(a) * ring.rad, ring.zOff, ring.accent, ring.size);
+      }
+    });
+
+    // 3. Circular 3-Tier Ascending Opportunity Pedestal (360° volumetric base)
+    const tiers = [
+      { rad: 0.36, y: 0.62, n: 32, accent: 1 },
+      { rad: 0.54, y: 0.71, n: 44, accent: 0.7 },
+      { rad: 0.72, y: 0.80, n: 56, accent: 0.45 },
+    ];
+    tiers.forEach((tier, tIdx) => {
+      for (let i = 0; i < tier.n; i++) {
+        const a = (i / tier.n) * Math.PI * 2;
+        push(Math.cos(a) * tier.rad, tier.y, Math.sin(a) * tier.rad, tier.accent, tIdx === 0 ? 1.08 : 0.92);
+      }
+    });
+
+    // 4. 360° Orbiting Horizontal Opportunity Network Ring + 4 Pillar Nodes (Education · Career · Accessibility · Finance)
+    const primaryRad = 1.18;
+    const primaryCount = 108;
+    for (let i = 0; i < primaryCount; i++) {
+      const a = (i / primaryCount) * Math.PI * 2;
+      const ox = Math.cos(a) * primaryRad;
+      const oz = Math.sin(a) * primaryRad;
+      const oy = cy + Math.sin(a) * 0.16;
+      push(ox, oy, oz, 0.82, 0.96, true);
+    }
+
+    // Subtle counter-tilted secondary opportunity orbit
+    const secRad = 1.3;
+    const secCount = 72;
+    for (let i = 0; i < secCount; i++) {
+      const a = (i / secCount) * Math.PI * 2;
+      const ox = Math.cos(a) * secRad;
+      const oz = Math.sin(a) * secRad;
+      const oy = cy - Math.sin(a) * 0.24;
+      push(ox, oy, oz, 0.38, 0.78, true);
+    }
+
+    // 4 sculpted 3D opportunity milestone nodes orbiting on the primary ring
+    for (let nodeIdx = 0; nodeIdx < 4; nodeIdx++) {
+      const na = (nodeIdx / 4) * Math.PI * 2;
+      const ncx = Math.cos(na) * primaryRad;
+      const ncz = Math.sin(na) * primaryRad;
+      const ncy = cy + Math.sin(na) * 0.16;
+      // Node core sphere
+      const nodeR = 0.082;
+      for (let lat = 1; lat <= 4; lat++) {
+        const phi = (lat / 5) * Math.PI - Math.PI / 2;
+        const r = Math.cos(phi) * nodeR;
+        const y = ncy + Math.sin(phi) * nodeR;
+        const n = Math.max(6, Math.round(14 * Math.cos(phi)));
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          push(ncx + Math.cos(a) * r, y, ncz + Math.sin(a) * r, 1, 1.15, true);
+        }
+      }
+      // Subtle horizontal halo ring around each node
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        push(ncx + Math.cos(a) * 0.14, ncy, ncz + Math.sin(a) * 0.14, 0.65, 0.82, true);
+      }
+    }
   } else if (trackId === 'workplace-equity') {
     // High-density 3D Classical Scales of Equity
     for (let r = 0; r < 4; r++) {
@@ -314,8 +445,13 @@ export default function TrackHologramCanvas({ trackId, theme = 'crimson' }) {
       ctx.stroke();
       ctx.restore();
 
-      const cosY = Math.cos(rotY);
-      const sinY = Math.sin(rotY);
+      const isNova = trackId === 'nova';
+      const emblemRotY = isNova ? Math.sin(t * 0.45 + 0.48) * 0.56 : rotY;
+      const orbitRotY = isNova ? rotY * 1.45 : rotY;
+      const cosEmblemY = Math.cos(emblemRotY);
+      const sinEmblemY = Math.sin(emblemRotY);
+      const cosOrbitY = Math.cos(orbitRotY);
+      const sinOrbitY = Math.sin(orbitRotY);
       const cosX = Math.cos(rotX);
       const sinX = Math.sin(rotX);
       const breath = trackId === 'mental-wellbeing' ? 1 + Math.sin(t * 0.9) * 0.035 : 1;
@@ -326,8 +462,10 @@ export default function TrackHologramCanvas({ trackId, theme = 'crimson' }) {
         const py = p.y * breath;
         const pz = p.z * breath;
 
-        const x1 = px * cosY - pz * sinY;
-        const z1 = px * sinY + pz * cosY;
+        const cY = p.orbit ? cosOrbitY : cosEmblemY;
+        const sY = p.orbit ? sinOrbitY : sinEmblemY;
+        const x1 = px * cY - pz * sY;
+        const z1 = px * sY + pz * cY;
         const y2 = py * cosX - z1 * sinX;
         const z2 = py * sinX + z1 * cosX;
 

@@ -496,7 +496,7 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
                 onClick={() => jumpToIndex(0)}
               >
                 <span>Day 1</span>
-                <small>Sat · 9 Jan</small>
+                <small>Sun · 21 Feb</small>
               </button>
               <button
                 type="button"
@@ -505,7 +505,7 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
                 onClick={() => jumpToIndex(day2StartIdx)}
               >
                 <span>Day 2</span>
-                <small>Sun · 10 Jan</small>
+                <small>Mon · 22 Feb</small>
               </button>
             </div>
 
@@ -577,19 +577,31 @@ export default function HorizontalTimeline({ days, onRegister, scrollPageTo }) {
                   {/* Editorial Time & Day Subheader above card (uniform 1-line baseline) */}
                   <div className="tl-time-row">
                     <strong className="tl-time-big">{item.time}</strong>
-                    <span className="tl-time-day">{item.dayOrder === 0 ? 'Sat · 9 Jan' : 'Sun · 10 Jan'}</span>
+                    <span className="tl-time-day">{item.dayOrder === 0 ? 'Sun · 21 Feb' : 'Mon · 22 Feb'}</span>
                   </div>
 
-                  {/* Redesigned Blueprint Milestone Card */}
+                  {/* Editorial Milestone Card with Session Photography */}
                   <article className="tl-card" onClick={() => jumpToIndex(item.globalIdx)}>
                     <div className="tl-card__visual">
                       <span className="tl-card__num">{item.globalStep}</span>
-                      <SessionBlueprintIcon format={item.format} />
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt={item.title}
+                          width={720}
+                          height={405}
+                          loading="lazy"
+                          decoding="async"
+                          className="tl-card__img"
+                        />
+                      ) : (
+                        <SessionBlueprintIcon format={item.format} />
+                      )}
                     </div>
 
                     <div className="tl-card__copy">
                       <span className="tl-card__chapter">
-                        {item.dayOrder === 0 ? 'DAY 1 · THE LYCEUM' : 'DAY 2 · THE ARENA'}
+                        {item.dayOrder === 0 ? 'DAY 1 · 21 FEB 2027 (IST)' : 'DAY 2 · 22 FEB 2027 (IST)'}
                       </span>
                       <h3 className="tl-card__title">{item.title}</h3>
                       <p className="tl-card__desc">{item.desc}</p>
